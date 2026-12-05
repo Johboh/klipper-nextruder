@@ -5,9 +5,10 @@
 ---
 
 ## 1. Mechanical Constraints
-- **Board Outline (`Edge.Cuts`):** Defined by this project, derived from the mounting interface and PCB envelope (see `README.md`). Until the outline is agreed with the user it may change; once agreed it is **locked**: never resize, reshape, or shift it without explicit instruction.
+- **Board Outline (`Edge.Cuts`):** Defined by this project, derived from the mounting interface and PCB envelope (see `README.md` and `cad/README.md`). **Agreed and locked on 2026-12-05** (80 x 43 mm, KiCad `x 100..180`, `y 100..143`, 2 mm corner radius): never resize, reshape, or shift it without explicit instruction.
+- **Mounting Holes (2x M3):** Not locked yet. Layout may move them where it needs (inside the outline, clear of the connector zones), because the printed PCB carrier they mount to is designed later. They lock together with the carrier design.
 - **Connector Sides:** ClickMate/Micro-Fit connectors need not match stock LoveBoard positions exactly, but each must sit on the agreed board edge/side so the stock Nextruder cable reaches it. Never move a connector to another edge or side without explicit instruction.
-- **Locked Mechanical Footprints (once outline is agreed):** Never move, rotate, or change the side of **mounting holes**, **external harness/edge connectors**, or **carrier/cover-mating THT headers** unless explicitly instructed.
+- **Locked Mechanical Footprints (once placed and agreed):** Never move, rotate, or change the side of **external harness/edge connectors**, **carrier/cover-mating THT headers**, or (once locked with the carrier) **mounting holes** unless explicitly instructed.
 - **Snapshot Before Editing (once outline is agreed):** Before modifying any `.kicad_pcb`, record the exact `(x, y, rotation, layer)` of all connectors and mounting holes plus the `Edge.Cuts` bounding box. Assert zero delta after routing.
 - **Single-Sided SMT:** All SMD components go on `F.Cu` only (JLCPCB Economic PCBA). Only hand-soldered THT headers/connectors may be placed on `B.Cu`.
 

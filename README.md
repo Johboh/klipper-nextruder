@@ -16,12 +16,14 @@ This project is a variant of [`can-loveboard`](https://github.com/Johboh/can-lov
 - **Electrically sound over identical:** the board must be correct, not a copy. Components may change where the larger board allows, as long as the circuit stays correct and earlier review feedback is not undone.
 - **Cost:** prefer JLCPCB **Basic** parts (and Preferred parts, which also carry no setup fee) wherever the specs allow. Each remaining Extended part must be justified.
 - **Manufacturing:** JLCPCB 4-layer, single-sided SMT, Economic PCBA. Through-hole connectors are hand-soldered.
-- **Board outline is ours to define**, but not freely: it is constrained by the mount (see below), by cable reach to the Nextruder, and by JLCPCB rules.
+- **Board outline:** 80 x 43 mm, vertical behind the extruder motor in the stock Loveboard plane, with all SMT parts and the Nextruder connectors on F.Cu facing the motor (parts in the motor's shadow at most 6 mm tall). The outline and the connector edges are **locked** (agreed 2026-12-05). The board mounts with 2x M3 holes. Their positions stay free until the printed PCB carrier is designed, and are locked with it. The space below the board is left to the printer-specific mount. Details and drawings: [`cad/README.md`](cad/README.md).
 - **Nextruder connector placement** follows the stock Loveboard closely (not exactly), so the stock Nextruder cables reach: hotend thermistor, print fan and heatsink fan on the left edge (heatbreak thermistor just inboard of them), the heater Micro-Fit at the top left, the extruder motor on the top edge, and load cell and filament sensor on the right edge. Everything else (CAN + 24 V, USB flashing, SWD, endstop, aux fan, jumper, buttons) can go wherever the layout needs it.
 
 ### Mechanical (`cad/`)
 
-- The **Nextruder is the reference frame** for all generic parts. The printer-specific mount holds the Nextruder (stock `3x` M3 standoff pattern) and provides the documented mounting points for the PCB carrier and printed parts.
+- The **Nextruder is the reference frame** for all generic parts (origin at the nozzle tip). The interface is in [`cad/interface.py`](cad/interface.py) and [`cad/README.md`](cad/README.md).
+- The printer-specific mount holds the Nextruder on three M3 holes in the heatsink rear face with **15 mm standoffs** (10 + 5 mm), and carries the PCB carrier and printed parts.
+- **Sovol Zero:** the nozzle stays at the stock height, because the bed has only ~2.5 mm of travel left above it. The stock belt clamps stay exactly in place.
 - Part cooling reuses the existing Core One `5015` 5V blower.
 
 ## Repository layout
@@ -29,23 +31,20 @@ This project is a variant of [`can-loveboard`](https://github.com/Johboh/can-lov
 Follows the can-loveboard structure:
 
 - `hardware/v1/` - KiCad project, custom symbols and footprints, 3D models, schematic PDF, BOM, board STEP and renders (`bom/`), and the JLCPCB package (`fab/`).
-- `cad/` - generic Nextruder parts (PCB carrier/cover, part cooling), shared helpers, reference models (`references/`), and one folder per printer-specific mount (`sovol_zero/`).
+- `cad/` - mounting interface (`interface.py`), generic Nextruder parts (PCB carrier/cover, part cooling), shared helpers, reference models and loaders (`references/`), and one folder per printer-specific mount (`sovol_zero/`).
 - `config/` - Katapult and Klipper/Kalico configuration (later).
 
 ## To do
 
-1. **Mounting interface and PCB envelope:**
-   - Measure the Nextruder reference: standoff pattern, and the cable exits and lengths for each ClickMate connector.
-   - Define the generic interface (Nextruder pattern plus PCB/printed-part mounting points) and a PCB envelope that fits both a Sovol Zero top-rail mount and a front-rail (Voron 2.4 / Trident) mount.
-   - Fix the board outline, mounting holes and which edge each connector goes on.
-2. **PCB layout and routing:** placement, routing, and all verification gates in the PCB rules.
-3. **Printed PCB carrier/cover:**
+1. **PCB layout and routing:** placement, routing, and all verification gates in the PCB rules.
+2. **Printed PCB carrier/cover:**
+   - Fix the two M3 board holes together with the carrier (the holes move to suit it, then lock).
    - Keep the ClickMate connectors accessible.
    - Provide outlets for the endstop, CAN + 24 V umbilical, 24 V aux fan, CAN termination jumper, and access to the BOOT/RESET buttons.
    - Securely clamp (strain-relieve) the 24 V and CAN cables.
-4. **Sovol Zero mount:** small, simple CNC part(s) implementing the interface, plus an X-endstop.
-5. **Part cooling:** around the Core One `5015` 5V blower.
-6. **Fabrication outputs and documentation:** Gerbers, BOM/CPL, THT parts list, renders, README updates; later `config/`.
+3. **Sovol Zero mount:** small, simple CNC part(s) implementing the interface, plus an X-endstop.
+4. **Part cooling:** around the Core One `5015` 5V blower.
+5. **Fabrication outputs and documentation:** Gerbers, BOM/CPL, THT parts list, renders, README updates; later `config/`.
 
 ## Design guidance
 
