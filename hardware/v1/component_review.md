@@ -1,0 +1,65 @@
+# v1 Component Review (JLCPCB Basic/Preferred pass)
+
+Baseline: can-loveboard schematic at `4164743`, imported unchanged (ERC 0 violations, netlist identical: 168 components, 123 nets).
+
+**Status: applied 2026-12-05** (everything below except removing `TH1`, which is kept). After the changes: ERC 0 errors / 0 warnings. A netlist diff against the baseline shows only the listed value/footprint/part changes, the `U2` pinout change, `JP2` replaced by `SW1`, and the new `SW2`. BOM: [`bom/klipper-nextruder_v1_bom.csv`](bom/klipper-nextruder_v1_bom.csv). Schematic: [`bom/klipper-nextruder_v1_schematic.pdf`](bom/klipper-nextruder_v1_schematic.pdf).
+
+JLCPCB Economic PCBA charges a feeder setup fee (~$3) for every unique **Extended** line, **per order**. Basic and Preferred lines carry no fee. The baseline has **23 Extended lines** (one, `D1`, without an LCSC number).
+
+Part status source: [CDFER jlcpcb-parts-database](https://github.com/CDFER/jlcpcb-parts-database) Basic/Preferred export (fetched 2026-11-20) and [jlcsearch](https://jlcsearch.tscircuit.com). Re-check Basic/Preferred status and stock on jlcpcb.com before ordering.
+
+## Proposed changes
+
+| Ref(s) | Now | Proposed | Type now → new | Electrical rationale |
+|---|---|---|---|---|
+| `FB1`–`FB13` | `BLM15AG121SN1D` 0402 (`C85812`) | `BLM18PG121SN1D` 0603 (`C14709`) | Ext → **Basic** | Same Murata 120 Ω @ 100 MHz family, 2 A / 50 mΩ (better than 0402). Larger board takes 0603. |
+| `C32` | 10 nF C0G 0603 (`C2894187`) | 2.2 nF C0G 0805 (`C28260`) | Ext → **Basic** | CS1237 anti-aliasing filter with 1 kΩ series `R13`/`R14`. Keeps C0G (no X7R microphonics on a vibrating toolhead). Differential corner ≈ 35 kHz instead of 7.6 kHz: still far below the sigma-delta modulator rate and far above the 1280 SPS output rate. |
+| `C33`, `C34` | 1 nF C0G 0402 (`C113780`) | 100 pF C0G 0603 (`C14858`) | Ext → **Basic** | Common-mode caps. Keeps the differential/common-mode ratio ≥ 10 (2.2 nF / 100 pF = 22), so common-mode cap mismatch does not convert to a differential error. |
+| `C48` | 2.2 µF 25 V 0402 (`C159814`) | 2.2 µF 16 V X5R 0603 (`C23630`) | Ext → **Basic** | TMC2209 `5VOUT` cap. Same value. 16 V 0603 meets the DC-bias rule (≥ 16 V) on a 5 V node. |
+| `U2` | `AP2112K-3.3` 600 mA SOT-23-5 (`C51118`) | `XC6206P332MR-G` 200 mA SOT-23-3 (`C5446`) | Ext → **Basic** | Estimated +3V3 load < 60 mA (STM32G0B1, LIS2DW12, CS1237 + load-cell bridge, A1304 Hall, NTC dividers, TJA1051 `VIO`, endstop), so 200 mA gives > 3× margin. Input ≈ 4.7 V after the `D3`/`D5` diode-OR. Dropout ≈ 0.1 V at 50 mA. Max input 6 V. Stable with the existing 10 µF ceramics. The analog rails are ratiometric (load cell, NTCs), so LDO noise largely cancels. EN pin is dropped (it was tied to VIN). |
+| `D1` | `SMF26A` SOD-123F (no LCSC) | `SMAJ26A` SMA (`C19077543`) | Ext → **Preferred** | Resolves SMF26A vs SMF28A. **26 V** standoff is required: 24 V PSUs are often trimmed up to ~25 V, so a 24 V standoff would leak, while 28 V raises the clamp from 42.1 V to 45.4 V for no benefit. SMA gives 400 W vs 200 W surge rating at the same clamp. (`SMF26A` `C41376090` is also Preferred and in stock if SOD-123F is preferred.) |
+| `Q7` | `AO3401A` 30 V P-FET (Basic) | `HL2309` 60 V 1.25 A P-FET (`C28646263`) | Basic → **Preferred** | 24 V aux fan high-side switch. A 30 V FET is below the TVS clamp (42 V), so it is the weakest part on the 24 V rail. HL2309 has 60 V Vds. The gate drive (10 V Zener `D15`) is within ±20 V Vgs. The fan current (< 0.3 A) is well within 1.25 A. No fee. |
+| `C21` | 4.7 µF 10 V 0402 (`C23733`) | 4.7 µF 16 V 0603 (`C19666`) | Basic → Basic | +3V3 bulk. Less DC-bias loss now that size is not constrained. |
+| `JP2` (THT jumper) | 2.54 mm 1×2 header, hand-soldered | `BOOT` tactile switch `TS-1187A-B-A-B` (`C318884`) | THT → **Basic** SMD | Same nets (`SWCLK/BOOT0` via `R53` 1 kΩ to +3V3). JLCPCB places it, so there is nothing to hand-solder. |
+| *(new)* `SW2` | – | `RESET` tactile switch, same part (`C318884`) | – → **Basic** (same line) | `NRST` to GND (alongside `C28`). DFU entry becomes hold BOOT + tap RESET, with no power cycle needed. No extra fee (same line as the BOOT switch). |
+| `U9` | `SRV05-4` (`C7420376`) | `SRV05-4-P-T7` (`C85364`) | ? → **Preferred** | `C7420376` is missing from the current Preferred export. `C85364` is the ProTek SRV05-4: datasheet pinout 1 IO1, 2 GND, 3 IO2, 4 IO3, 5 REF, 6 IO4, which matches the existing wiring (D− on 1/6, D+ on 3/4, VBUS on 5). |
+
+## Kept as Extended (justified)
+
+| Ref(s) | Part | Why it stays |
+|---|---|---|
+| `U4` | `STM32G0B1CCU7` | MCU (FDCAN + USB). No Basic equivalent. |
+| `U8` | `TMC2209-LA-T` | Stepper driver. No Basic equivalent. |
+| `U6` | `CS1237` | 24-bit load-cell ADC (Klipper `cs1237`). |
+| `U5` | `LIS2DW12TR-MS` | Accelerometer on dedicated SPI. The only Preferred accelerometer (`MPU-6050`) is I²C-only and would mean an MCU-side redesign. |
+| `U3` | `TJA1051TK/3/1J` | Needs a 3.3 V `VIO` and **±58 V** bus-pin tolerance (24 V shares the umbilical). The Preferred alternatives fail: `SN65HVD230` bus pins are only rated −4 V to +16 V, and `TJA1050` has no `VIO` (5 V logic). |
+| `U1` | `LMR51430XFDDCR` | Synchronous 3 A buck. The Basic `TPS5430` would work but is non-synchronous: it needs an extra Schottky diode, a larger inductor (still Extended) and has more loss in a hot chamber. It saves one line (~$3/order); not recommended. |
+| `L1` | `SWPA4030S6R8MT` | No Basic/Preferred power inductors exist. During layout, re-check saturation current against the buck load, and consider a larger 5040/6045 size now that space allows. |
+| `Q1` | `ZD015PG-C` | Reverse-polarity P-FET. Needs ≥ 40 V and several amps; the only Preferred ≥ 40 V P-FET (`HL2309`) is 1.25 A. |
+| `Q2` | `WSD4070DN33` | Heater low-side FET. Needs ≥ 40 V and low Rds(on). The Basic `AO3400A` is only 30 V (below the 42 V TVS clamp), and the Preferred `HL2310A` (60 V SOT-23) would run too hot at 2–3 A. |
+| `U10` | `SN74AHCT1G125DCKR` | 3.3 V → 5 V gate driver for `Q2`. No single-gate Basic/Preferred logic buffer exists. |
+| `TH1` | `NCP15WF104F03RC` 100 k NTC | Board temperature sensor (kept by decision). No Basic/Preferred NTC exists. |
+| `F1` | `0467005.NRHF` 5 A | No Basic/Preferred fuses. Re-check the rating against the heater wattage during layout. |
+| `P1`, `J1`/`J12`, `J2`, `J4`/`J14`, `J5`/`J6` | Molex Micro-Fit / CLIK-Mate | Must mate with stock Nextruder cables (5 lines). |
+
+## Remaining hand-soldered THT
+
+`J7` XT30(2+2), `J8` JST-XH USB, `J9` SWD, `J10` endstop, `J11` aux fan, `JP1` CAN termination jumper. No connectors are Basic/Preferred, so SMD variants would each add an Extended line. `XT30` has no SMD version. `JP1` stays a jumper because termination is chosen per installation.
+
+## Result
+
+| | Baseline | Proposed |
+|---|---|---|
+| Extended lines | 23 | **17** (12 ICs/passives + 5 Molex) |
+| Preferred lines (no fee) | 6 | 8 |
+| Basic lines | 27 | 33 |
+| Setup fees per order (≈ $3/line) | ≈ $69 | ≈ $51 |
+| Hand-soldered THT parts | 7 | 6 |
+
+## Verification notes
+
+- `XC6206P332MR-G` (Torex datasheet): SOT-23 pins 1 VSS, 2 VOUT, 3 VIN, matching KiCad `Regulator_Linear:XC6206PxxxMR`. VIN 1.8–6.0 V; 200 mA; dropout 250 mV typ @ 100 mA; Pd 250 mW (≈ 85 mW at 60 mA, 4.7 V in).
+- `HL2309` (Hongjiacheng datasheet): SOT-23 pins 1 G, 2 S, 3 D (same as `AO3401A`). −60 V, ±20 V Vgs, 275 mΩ typ @ −10 V.
+- `TS-1187A-B-A-B` (XKB drawing): 5.1 × 5.1 × 1.6 mm, 4 pads 1.0 × 0.75 mm at (±3.0, ±1.875). A–B and C–D are internally connected. Custom footprint: `klipper-nextruder.pretty/SW_TS-1187A_5.1x5.1mm`. Switch placement (reachable through the cover) is a layout task.
+- `D1` uses KiCad `Diode:SMAJ26A`: pin 1 is the cathode (bar), which is on the fused +24 V side. Footprint `D_SMA` pad 1 is the cathode.
+- Root-sheet notes updated (part list, buttons, J4 pinout `1=A2, 2=A1, 3=B1, 4=B2`; the coil groups are swapped by design, see the TMC2209 sheet note).

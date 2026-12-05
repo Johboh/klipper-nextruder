@@ -1,14 +1,15 @@
-# PCB Design, Routing & Validation Rules (KiCad 10.8 + Freerouting 2.6.0)
+# PCB Design, Routing & Validation Rules (KiCad 10.0.8 + Freerouting 2.x)
 
 > **Purpose:** Prevent recurring electrical, layout, and manufacturing defects while minimizing agent token churn. Follow these rules on every schematic, BOM, or PCB change.
 
 ---
 
-## 1. Hard Mechanical Constraints (Never Violate)
-- **Board Outline (`Edge.Cuts`):** Locked to the existing custom enclosure dimensions. Never resize, reshape, or shift `Edge.Cuts`.
-- **Locked Mechanical Footprints:** Never move, rotate, or change the side of **mounting holes**, **external harness/edge connectors**, or **enclosure-mating THT headers** unless explicitly instructed.
-- **Snapshot Before Editing:** Before modifying any `.kicad_pcb`, record the exact `(x, y, rotation, layer)` of all connectors and mounting holes plus the `Edge.Cuts` bounding box. Assert zero delta after routing.
-- **Single-Sided SMT:** All SMD components go on `F.Cu` only (JLCPCB Economic PCBA). Only THT headers/connectors may be placed on `B.Cu`.
+## 1. Mechanical Constraints
+- **Board Outline (`Edge.Cuts`):** Defined by this project, derived from the mounting interface and PCB envelope (see `README.md`). Until the outline is agreed with the user it may change; once agreed it is **locked**: never resize, reshape, or shift it without explicit instruction.
+- **Connector Sides:** ClickMate/Micro-Fit connectors need not match stock LoveBoard positions exactly, but each must sit on the agreed board edge/side so the stock Nextruder cable reaches it. Never move a connector to another edge or side without explicit instruction.
+- **Locked Mechanical Footprints (once outline is agreed):** Never move, rotate, or change the side of **mounting holes**, **external harness/edge connectors**, or **carrier/cover-mating THT headers** unless explicitly instructed.
+- **Snapshot Before Editing (once outline is agreed):** Before modifying any `.kicad_pcb`, record the exact `(x, y, rotation, layer)` of all connectors and mounting holes plus the `Edge.Cuts` bounding box. Assert zero delta after routing.
+- **Single-Sided SMT:** All SMD components go on `F.Cu` only (JLCPCB Economic PCBA). Only hand-soldered THT headers/connectors may be placed on `B.Cu`.
 
 ---
 
@@ -44,16 +45,17 @@
 
 ---
 
-## 4. KiCad 10.8 + Freerouting 2.6.0 Workflow
+## 4. KiCad 10.0.8 + Freerouting 2.x Workflow
 To avoid wasting tokens fixing autorouter messes, **never let Freerouting route everything blindly**:
 1. **Define Netclasses First:** In KiCad `.kicad_pro`, assign explicit netclasses (`Power_24V`, `Power_5V`, `Motor_Phase`, `Diff_USB`, `Diff_CAN`, `Default`) with required widths and clearances *before* exporting `.dsn`.
 2. **Pre-Route & Lock Critical Nets in KiCad:**
    - Manually route and **lock**: buck `SW` node, crystal + load caps, differential pairs (`USB`, `CAN`), and short decoupling/sense loops.
    - Add `In1.Cu` (`GND`) and `In2.Cu` (`+24V`, `+5V`, `+3V3`) zones and place power/GND stitching vias.
-3. **Run Freerouting 2.6.0 (Headless CLI):**
-   - Export Specctra `.dsn` from KiCad 10.8.
+3. **Run Freerouting 2.x (Headless CLI):**
+   - Binary: `tools/freerouting/cli/freerouting-cli.exe` (`tools/` is gitignored). If missing, download `freerouting-cli-<version>-windows-x64.zip` from the [Freerouting GitHub releases](https://github.com/freerouting/freerouting/releases), verify it against the release checksums file, and extract it there. The CLI build bundles its runtime (no Java needed).
+   - Export Specctra `.dsn` from KiCad 10.0.8.
    - Run Freerouting with strict pass limits and board clearances so it does not cram vias against pads.
-   - Import `.ses` back into KiCad 10.8.
+   - Import `.ses` back into KiCad 10.0.8.
 4. **Post-Freerouting Mandatory Cleanup:**
    - Refill all copper zones (`B` in KiCad / `kicad-cli` zone refill).
    - Inspect and fix any **via-to-pad clearances `< 0.127 mm`** (Freerouting frequently places vias too close to SMD/THT pads).
@@ -71,7 +73,7 @@ kicad-cli sch erc --severity-all --exit-code-violations <project>.kicad_sch
 ```
 - **Pass:** `0` errors; netlist synced to PCB with `0` pad-to-net mismatches.
 
-### Gate 2 — KiCad 10.8 DRC
+### Gate 2 — KiCad 10.0.8 DRC
 ```bash
 kicad-cli pcb drc --schematic-parity --severity-all --exit-code-violations <project>.kicad_pcb
 ```
@@ -80,7 +82,7 @@ kicad-cli pcb drc --schematic-parity --severity-all --exit-code-violations <proj
 
 ### Gate 3 — Automated Python Regression Check
 Run a quick Python check against the `.kicad_pcb` asserting:
-1. **Mechanical Lock:** `Edge.Cuts` bounding box unchanged; `(dx, dy, drot) == (0, 0, 0)` for all locked connectors and mounting holes.
+1. **Mechanical Lock (once outline is agreed):** `Edge.Cuts` bounding box unchanged; `(dx, dy, drot) == (0, 0, 0)` for all locked connectors and mounting holes.
 2. **Physical Bodies:** `0` overlapping `F.Fab` / `B.Fab` component bodies on the same layer.
 3. **Clearance Double-Check:** `0` different-net via-to-pad, via-to-via, or trace-to-pad clearances `< 0.12 mm`.
 4. **Power/Motor Widths:** No `24V`, `5V`, or stepper phase segment below its Section 3 minimum (excluding low-current pull-up/LED branches).

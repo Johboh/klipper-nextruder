@@ -1,0 +1,194 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "fe023c51-980f-53a6-8bf2-e40035c3def8")
+	(paper "A3")
+	(title_block
+		(title "Klipper Nextruder - v1 Overview")
+		(date "2026-12-05")
+		(rev "v1")
+		(company "CORE One Nextruder -> Klipper/Kalico over CAN")
+		(comment 1 "JLCPCB Economic Single-Sided SMT | 4L 1.6mm 1oz/0.5oz LF-HASL | All Stock Molex SMT Populated")
+		(comment 2 "Verified against Prusa FDM-MK4-LoveBoard-38 & FDM-xBUDDY-44")
+		(comment 3 "Inter-sheet nets connected via Global Labels & Power Symbols")
+	)
+	(lib_symbols)
+	(text "KLIPPER NEXTRUDER - ARCHITECTURE OVERVIEW (v1)\nCAN toolhead board for a stock Prusa CORE One Nextruder on Klipper/Kalico printers (Katapult over CAN)"
+		(exclude_from_sim no)
+		(at 35.0 25.0 0)
+		(effects (font (size 2.6 2.6) (bold yes)) (justify left top))
+		(uuid "efd59221-08f8-539c-9b7e-b4f214af5aa4")
+	)
+	(sheet
+		(at 35.00 45.00)
+		(size 160.00 65.00)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.3) (type solid) (color 40 70 140 1))
+		(fill (color 242 246 255 1))
+		(uuid "fbf53999-5392-5836-b3b1-dfa0d5263889")
+		(property "Sheetname" "1. Power, USB-C & CAN Bus"
+			(at 35.00 43.00 0)
+			(effects (font (size 2.0 2.0) (bold yes)) (justify left bottom))
+		)
+		(property "Sheetfile" "power_can.kicad_sch"
+			(at 35.00 112.50 0)
+			(effects (font (size 1.4 1.4)) (justify left top))
+		)
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "XT30(2+2) | 5A 0603 Fuse + SMAJ26A + ZD015PG-C (-40V)\nLMR51430XFDDCR (24V->5.1V 3A) | XC6206P332MR\nTJA1051TK/3/1J (HVSON-8) + H24VNT2B + 120R (JP1), C20 split DNP\n4-pin JST-XH USB_FLASH (J8, B4B-XH-A) + SRV05-4 + FB1/FB2"
+		(exclude_from_sim no)
+		(at 40.00 55.00 0)
+		(effects (font (size 1.6 1.6)) (justify left top))
+		(uuid "7f7325e3-1774-5bf5-bb45-0290661f5a7d")
+	)
+	(sheet
+		(at 215.00 45.00)
+		(size 160.00 65.00)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.3) (type solid) (color 40 70 140 1))
+		(fill (color 242 246 255 1))
+		(uuid "3ec1a579-83a0-5ccf-93f8-ece4241661d9")
+		(property "Sheetname" "2. STM32G0B1CCU7 & LIS2DW12 IMU"
+			(at 215.00 43.00 0)
+			(effects (font (size 2.0 2.0) (bold yes)) (justify left bottom))
+		)
+		(property "Sheetfile" "mcu_imu.kicad_sch"
+			(at 215.00 112.50 0)
+			(effects (font (size 1.4 1.4)) (justify left top))
+		)
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8"
+					(page "3")
+				)
+			)
+		)
+	)
+	(text "STM32G0B1CCU7 (UFQFPN-48, 256KB, 105C) | 12MHz HSE\nNative FDCAN (PB0/PB1) & USB FS (PA11/12)\nLIS2DW12TR-MS Accelerometer (Dedicated SPI1)\nOptional X-Endstop (PB2, 3-pin JST-XH)\nBOOT (SW1) + RESET (SW2) buttons"
+		(exclude_from_sim no)
+		(at 220.00 55.00 0)
+		(effects (font (size 1.6 1.6)) (justify left top))
+		(uuid "b92f94d8-9796-566e-b843-3fda1506cc4a")
+	)
+	(sheet
+		(at 35.00 130.00)
+		(size 160.00 65.00)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.3) (type solid) (color 40 70 140 1))
+		(fill (color 242 246 255 1))
+		(uuid "24ffb670-ae6b-5827-9dba-b4e1d1d74062")
+		(property "Sheetname" "3. Analog Sensors & Load Cell"
+			(at 35.00 128.00 0)
+			(effects (font (size 2.0 2.0) (bold yes)) (justify left bottom))
+		)
+		(property "Sheetfile" "analog_sensors.kicad_sch"
+			(at 35.00 197.50 0)
+			(effects (font (size 1.4 1.4)) (justify left top))
+		)
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "CS1237 (SOIC-8, 24-bit 1280SPS) Load Cell (J14)\nHotend (J1), Heatbreak (J12) & PCB NTCs\nHall Filament Sensor (J2, A1304ELHLX-T)\nPA3 ADC Tap + LMV321 -> PB12 (FIL_TRIG)"
+		(exclude_from_sim no)
+		(at 40.00 140.00 0)
+		(effects (font (size 1.6 1.6)) (justify left top))
+		(uuid "5dadadde-1817-5732-80fb-eaec5f977efb")
+	)
+	(sheet
+		(at 215.00 130.00)
+		(size 160.00 65.00)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.3) (type solid) (color 40 70 140 1))
+		(fill (color 242 246 255 1))
+		(uuid "baf5773e-08e6-54ab-97c4-a4386ce5ce25")
+		(property "Sheetname" "4. Extruder Stepper (TMC2209)"
+			(at 215.00 128.00 0)
+			(effects (font (size 2.0 2.0) (bold yes)) (justify left bottom))
+		)
+		(property "Sheetfile" "extruder_tmc2209.kicad_sch"
+			(at 215.00 197.50 0)
+			(effects (font (size 1.4 1.4)) (justify left top))
+		)
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8"
+					(page "5")
+				)
+			)
+		)
+	)
+	(text "TMC2209-LA-T (QFN-28 5x5) Single-Wire UART (PA15)\n0.10R 1% 1206 Basic Sense Resistors\nJ4 Motor Pinout (1=A2,2=A1,3=B1,4=B2; coil groups swapped, dir inverted in cfg)"
+		(exclude_from_sim no)
+		(at 220.00 140.00 0)
+		(effects (font (size 1.6 1.6)) (justify left top))
+		(uuid "d0146268-8d33-51a5-b6d9-26046806c690")
+	)
+	(sheet
+		(at 125.00 212.00)
+		(size 160.00 65.00)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke (width 0.3) (type solid) (color 40 70 140 1))
+		(fill (color 242 246 255 1))
+		(uuid "8a5087d5-ca2c-5fcf-8643-5965c812bf70")
+		(property "Sheetname" "5. Heater & Fans (5V + 24V Aux)"
+			(at 125.00 210.00 0)
+			(effects (font (size 2.0 2.0) (bold yes)) (justify left bottom))
+		)
+		(property "Sheetfile" "heater_fans.kicad_sch"
+			(at 125.00 279.50 0)
+			(effects (font (size 1.4 1.4)) (justify left top))
+		)
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8"
+					(page "6")
+				)
+			)
+		)
+	)
+	(text "24V Heater (P1 43650-0212 + SN74AHCT1G125 + WSD4070DN33 + B5819W)\nStock 5V High-Side Print Fan (J5 502584-0360)\nStock 5V High-Side Heatsink Fan (J6 502584-0360)\nExtra 24V 3-Pin High-Side Aux Fan (J11, PB14/PB3)"
+		(exclude_from_sim no)
+		(at 130.00 222.00 0)
+		(effects (font (size 1.6 1.6)) (justify left top))
+		(uuid "5e8e21ca-4cc5-55dd-9009-bb03808ee646")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

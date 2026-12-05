@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "klipper-nextruder")(type "KiCad")(uri "${KIPRJMOD}/klipper-nextruder.kicad_sym")(options "")(descr "Project-local custom symbols for Klipper Nextruder"))
+)
