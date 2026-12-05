@@ -31,7 +31,7 @@
 		(stroke (width 0.3) (type solid) (color 40 70 140 1))
 		(fill (color 242 246 255 1))
 		(uuid "fbf53999-5392-5836-b3b1-dfa0d5263889")
-		(property "Sheetname" "1. Power, USB-C & CAN Bus"
+		(property "Sheetname" "1. Power, USB & CAN Bus"
 			(at 35.00 43.00 0)
 			(effects (font (size 2.0 2.0) (bold yes)) (justify left bottom))
 		)
@@ -47,7 +47,7 @@
 			)
 		)
 	)
-	(text "XT30(2+2) | 5A 0603 Fuse + SMAJ26A + ZD015PG-C (-40V)\nLMR51430XFDDCR (24V->5.1V 3A) | XC6206P332MR\nTJA1051TK/3/1J (HVSON-8) + H24VNT2B + 120R (JP1), C20 split DNP\n4-pin JST-XH USB_FLASH (J8, B4B-XH-A) + SRV05-4 + FB1/FB2"
+	(text "XT30(2+2) | 5A 0603 Fuse + SMBJ26CA + ZD015PG-C (-40V)\nLMR51430XFDDCR (24V->5.1V 3A) | AP2112K-3.3\nTJA1051TK/3/1J (HVSON-8) + H24VNT2B + 120R (JP1), C20 split DNP\n4-pin JST-XH USB_FLASH (J8, B4B-XH-A) + SRV05-4 + FB1/FB2"
 		(exclude_from_sim no)
 		(at 40.00 55.00 0)
 		(effects (font (size 1.6 1.6)) (justify left top))

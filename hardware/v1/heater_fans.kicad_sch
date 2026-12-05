@@ -4560,7 +4560,7 @@
 		(fill (type none))
 		(uuid "a10589fa-6769-5dc1-afff-c7400127f062")
 	)
-	(text "2. Optional 24V 3-Pin High-Side Aux Fan + TACH (J11, DNP, PB14/PB3)"
+	(text "2. Optional 24V 3-Pin High-Side Aux Fan + TACH (J11, optional, hand-soldered, PB14/PB3)"
 		(exclude_from_sim no)
 		(at 213.36 24.82 0)
 		(effects (font (size 2.2 2.2) (bold yes)) (justify left bottom))
