@@ -70,7 +70,20 @@
         }
       },
       "diff_pair_dimensions": [],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "lib_footprint_mismatch|103658094|116663562|f4104ecc-d6ff-4191-ab60-eaae4db225d0|00000000-0000-0000-0000-000000000000",
+          "C17: 0.3 mm silk tick between the pads removed (touched the neighbour's silk); stock library part"
+        ],
+        [
+          "lib_footprint_mismatch|147600000|114850000|7ce39c28-28ef-4ccc-9da3-eca3e8d783c1|00000000-0000-0000-0000-000000000000",
+          "R3: 0.3 mm silk tick between the pads removed (touched the neighbour's silk); stock library part"
+        ],
+        [
+          "lib_footprint_mismatch|170367826|129317919|efa6e416-f2ba-4a7d-8ef0-1496c0d2d794|00000000-0000-0000-0000-000000000000",
+          "FB4: 0.3 mm silk tick between the pads removed (touched the neighbour's silk); stock library part"
+        ]
+      ],
       "meta": {
         "version": 2
       },

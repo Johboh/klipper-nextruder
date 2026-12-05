@@ -4353,7 +4353,7 @@
 		(uuid "f44dc5b3-6458-5d1f-a3d5-57ae09704977")
 		(property "Reference" "P1" (at 180.8000 54.9600 0) (effects (font (size 1.27 1.27)) (justify left)))
 		(property "Value" "HEATER" (at 181.8000 71.4600 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "Connector_Molex:Molex_Micro-Fit_3.0_43650-0212_1x02-1MP_P3.00mm_Horizontal" (at 177.8000 60.9600 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "klipper-nextruder:Molex_Micro-Fit_3.0_43650-0212_1x02-1MP_P3.00mm_Horizontal" (at 177.8000 60.9600 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "" (at 177.8000 60.9600 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C240839" (at 177.8000 60.9600 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "MPN" "43650-0212" (at 177.8000 60.9600 0) (effects (font (size 1.27 1.27)) (hide yes)))

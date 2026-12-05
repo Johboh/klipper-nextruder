@@ -100,11 +100,18 @@ To avoid wasting tokens fixing autorouter messes, **never let Freerouting route 
    - **Acceptance: the run must end with `0` unrouted connections.** If it does not, fix the setup (netclasses, pre-routes blocking escapes, placement) and re-run — do not hand-patch a partial result. Only `≤ 2` leftover connections may be finished by hand, in KiCad, with DRC.
    - Import `.ses` back into KiCad 10.0.8 (`pcbnew.ImportSpecctraSES`) and verify every locked pre-routed track/via is still present.
    - **Scripted routing or clearance checks** (anything not done by KiCad or Freerouting) must take clearance as `max(netclass clearance of both nets)` and widths from the netclass/board rules — never a hard-coded value — and must be confirmed by DRC.
+   - **KiCad 10 Python pitfalls:** `board.Remove(item)` breaks later SWIG wrapping in the same session (`ZONE.Outline()` returns garbage, `GetFootprints()` crashes): build new items first and remove old ones last, or reload the board. `net.GetNetClass()` returns an unusable object; resolve classes from the `.kicad_pro` `netclass_patterns`. `fp.GraphicalItems()` must be bound to a variable before iterating. Write `.kicad_pro` / `.kicad_pcb` / `.kicad_mod` with `newline="\n"` (Python on Windows writes CRLF otherwise).
 4. **Post-Freerouting Mandatory Cleanup:**
    - Refill all copper zones (`B` in KiCad / `kicad-cli` zone refill).
    - Inspect and fix any **via-to-pad clearances `< 0.127 mm`** (Freerouting frequently places vias too close to SMD/THT pads).
    - Verify no high-current net was necked down to signal width (`0.15 mm`).
    - Verify silkscreen (`F.SilkS` / `B.SilkS`) is unclipped and all pinout labels match actual pad nets.
+5. **Silkscreen & Labels (after routing, before fab outputs):**
+   - **Reference designators go to `F.Fab`/`B.Fab`, hidden** (as can-loveboard). On this density the visible refs made `~400` silk overlaps; JLCPCB assembly works from the CPL, not from silk refs.
+   - **Footprint silk that clashes** (edge clearance, over pads, touching a neighbour) is fixed in the **project library** (`klipper-nextruder.pretty`) and in every board instance of that footprint, so the board copy still matches the library (`lib_footprint_mismatch` stays `0`). A stock KiCad footprint that needs a change is copied into the project library first and the schematic `Footprint` field repointed. Keep pin-1 markers; trim the outline segment instead.
+   - **Labels name what plugs in, taken from the nets, not from the symbol value:** trace each LED/jumper/connector pin (`D6` is driven by `STAT_LED`, so it is `STAT`, not `PWR`). Front (`F.SilkS`): short function names next to each connector, button, LED and jumper. Back (`B.SilkS`, mirrored): board name with `${REVISION}`, `${ISSUE_DATE}` and the repo URL (title-block variables, so the silk follows the title block), a pin label beside every THT pin, the connector names behind their connectors, and a short pinout legend for the SMD connectors.
+   - **Text:** height `≥ 0.8 mm` (board minimum, DRC `text_height`); a narrower width is allowed where a gap is tight. Place labels by script against the real ink box (`PCB_TEXT.GetEffectiveShape().BBox()`, not `GetBoundingBox()`, which adds `~50 %` line spacing) with clearance to pads, other silk, part courtyards (connector `Fab` bodies + `0.25 mm`) and the edge, and `≥ 0.5 mm` between labels so neighbours do not read as one.
+   - **Check the 3D render of both sides**: a label beside a connector can still sit under its 3D body or read as belonging to the neighbour. Then re-run all gates.
 
 ---
 
@@ -119,9 +126,11 @@ kicad-cli sch erc --severity-all --exit-code-violations <project>.kicad_sch
 
 ### Gate 2 — KiCad 10.0.8 DRC
 ```bash
-kicad-cli pcb drc --schematic-parity --severity-all --exit-code-violations <project>.kicad_pcb
+kicad-cli pcb drc --schematic-parity --severity-error --severity-warning --exit-code-violations <project>.kicad_pcb
 ```
-- **Pass:** `0` unconnected items/airwires, `0` clearance/short/drill/annular-ring/edge-clearance errors, `0` schematic parity errors.
+- **Pass:** `0` errors and `0` warnings (silkscreen included), `0` unconnected items/airwires, `0` schematic parity errors.
+- *Exclusions:* `--severity-all` also counts excluded items, so it can never pass with a waiver. A waiver is a DRC exclusion in `.kicad_pro` (`drc_exclusions`) **with a comment naming the part and the reason**, and it is a last resort: fix the library first (see the silkscreen step). List the waivers with `--severity-exclusions` and review them. Current waivers: `R3`, `FB4`, `C17` (stock `0402`/`0603` footprints, a `0.3 mm` silk tick between the pads removed because it touched a neighbour's silk).
+- *KiCad 10 exclusion matching:* for some footprints (here every connector) a correctly written `lib_footprint_mismatch` exclusion is not applied; fix those in the library instead.
 - *Courtyard Trade-off:* On tight enclosures, courtyard overlaps inside connector L-recesses are acceptable **only if** physical `F.Fab`/`B.Fab` bodies have `≥ 0.25 mm` clearance and pads have `≥ 0.20 mm` solder-mask web.
 
 ### Gate 3 — Automated Python Regression Check

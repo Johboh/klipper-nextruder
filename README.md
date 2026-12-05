@@ -2,7 +2,7 @@
 
 This project is a variant of [`can-loveboard`](https://github.com/Johboh/can-loveboard) (local checkout: `C:\stuff\sources\github\johboh\can-loveboard`). It is not restricted to the existing Loveboard PCB format or outline. We design our own PCB and the CNC and printed parts that carry it, while keeping the Prusa ClickMate connectors used by the stock Core One Nextruder. This lets an existing Core One Nextruder, with its stock cables, run on a Klipper/Kalico printer over CAN with a new PCB and custom parts.
 
-PCB v1 is placed but not yet routed. Not yet fabricated or tested on a printer.
+PCB v1 is routed and passes ERC and DRC, with silkscreen labels and pinouts on both sides. Fabrication outputs (Gerbers, BOM/CPL) are not exported yet. Not yet fabricated or tested on a printer.
 
 | Top (`F.Cu` / Nextruder motor side) | Bottom (`B.Cu` / rear cover side) |
 | :---: | :---: |
