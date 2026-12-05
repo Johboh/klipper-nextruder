@@ -1,6 +1,6 @@
 # Klipper Nextruder
 
-This project is a variant of `C:\stuff\sources\github\johboh\can-loveboard`, but it is not restricted to the existing Loveboard PCB format or outline. We will design a PCB and print custom parts to fit it, while retaining the Prusa ClickMate connectors used by the stock Core One Nextruder. This lets an existing Core One Nextruder be used with a new PCB and custom printed parts.
+This project is a variant of [`C:\stuff\sources\github\johboh\can-loveboard`](https://github.com/Johboh/can-loveboard), but it is not restricted to the existing Loveboard PCB format or outline. We will design a PCB and print custom parts to fit it, while retaining the Prusa ClickMate connectors used by the stock Core One Nextruder. This lets an existing Core One Nextruder be used with a new PCB and custom printed parts.
 
 The PCB outline and size have not been defined yet. Mechanical mounting constraints and component placement must be established before the board outline is fixed.
 
