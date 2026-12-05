@@ -6,7 +6,7 @@ This project is a variant of [`can-loveboard`](https://github.com/Johboh/can-lov
 
 - **Primary target: Sovol Zero.** This project provides a complete Sovol Zero mount.
 - **Printer-agnostic by design.** Nothing generic (PCB, PCB carrier/cover, part cooling) may depend on the Sovol Zero. Other printers, such as the Voron 2.4 and Trident, which mount the toolhead on a front-facing X rail instead of the Sovol Zero's top rail, must be supportable with a new printer-specific mount alone. We document the mounting interface; we do not provide mounts for other printers.
-- **CNC parts stay small and simple**, suitable for a home desktop CNC (2.5D, few setups, no exotic tooling). CNC parts may include mounting features for the PCB or for printed parts.
+- **CNC parts stay small and simple**, suitable for a home desktop CNC (2.5D, few setups, no exotic tooling), and are cut from **5 mm** plate only. CNC parts may include mounting features for the PCB or for printed parts.
 
 ## Design decisions
 
@@ -17,7 +17,7 @@ This project is a variant of [`can-loveboard`](https://github.com/Johboh/can-lov
 - **Cost:** prefer JLCPCB **Basic** parts (and Preferred parts, which also carry no setup fee) wherever the specs allow. Each remaining Extended part must be justified.
 - **Manufacturing:** JLCPCB 4-layer, single-sided SMT, Economic PCBA. Through-hole connectors are hand-soldered.
 - **Board outline is ours to define**, but not freely: it is constrained by the mount (see below), by cable reach to the Nextruder, and by JLCPCB rules.
-- **ClickMate connector placement** does not need to match the stock Loveboard exactly. Each connector must be on the correct side of the board, so the stock Nextruder cables reach it.
+- **Nextruder connector placement** follows the stock Loveboard closely (not exactly), so the stock Nextruder cables reach: hotend thermistor, print fan and heatsink fan on the left edge (heatbreak thermistor just inboard of them), the heater Micro-Fit at the top left, the extruder motor on the top edge, and load cell and filament sensor on the right edge. Everything else (CAN + 24 V, USB flashing, SWD, endstop, aux fan, jumper, buttons) can go wherever the layout needs it.
 
 ### Mechanical (`cad/`)
 
