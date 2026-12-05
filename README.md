@@ -2,6 +2,14 @@
 
 This project is a variant of [`can-loveboard`](https://github.com/Johboh/can-loveboard) (local checkout: `C:\stuff\sources\github\johboh\can-loveboard`). It is not restricted to the existing Loveboard PCB format or outline. We design our own PCB and the CNC and printed parts that carry it, while keeping the Prusa ClickMate connectors used by the stock Core One Nextruder. This lets an existing Core One Nextruder, with its stock cables, run on a Klipper/Kalico printer over CAN with a new PCB and custom parts.
 
+PCB v1 is placed but not yet routed. Not yet fabricated or tested on a printer.
+
+| Top (`F.Cu` / Nextruder motor side) | Bottom (`B.Cu` / rear cover side) |
+| :---: | :---: |
+| ![Klipper Nextruder v1 Top](hardware/v1/bom/klipper-nextruder_v1_pcb_top.png) | ![Klipper Nextruder v1 Bottom](hardware/v1/bom/klipper-nextruder_v1_pcb_bottom.png) |
+
+The Nextruder connectors use the same pinout as the stock Prusa LoveBoard (checked against [`FDM-MK4-LoveBoard-38.pdf`](https://www.prusa3d.com/downloads/Electronics_drawings/FDM-MK4-LoveBoard-38.pdf)), so the stock cables plug in unchanged.
+
 ## Scope
 
 - **Primary target: Sovol Zero.** This project provides a complete Sovol Zero mount.
@@ -16,8 +24,9 @@ This project is a variant of [`can-loveboard`](https://github.com/Johboh/can-lov
 - **Electrically sound over identical:** the board must be correct, not a copy. Components may change where the larger board allows, as long as the circuit stays correct and earlier review feedback is not undone.
 - **Cost:** prefer JLCPCB **Basic** parts (and Preferred parts, which also carry no setup fee) wherever the specs allow. Each remaining Extended part must be justified.
 - **Manufacturing:** JLCPCB 4-layer, single-sided SMT, Economic PCBA. Through-hole connectors are hand-soldered.
-- **Board outline:** 80 x 43 mm, vertical behind the extruder motor in the stock Loveboard plane, with all SMT parts and the Nextruder connectors on F.Cu facing the motor (parts in the motor's shadow at most 6 mm tall). The outline and the connector edges are **locked** (agreed 2026-12-05). The board mounts with 2x M3 holes. Their positions stay free until the printed PCB carrier is designed, and are locked with it. The space below the board is left to the printer-specific mount. Details and drawings: [`cad/README.md`](cad/README.md).
-- **Nextruder connector placement** follows the stock Loveboard closely (not exactly), so the stock Nextruder cables reach: hotend thermistor, print fan and heatsink fan on the left edge (heatbreak thermistor just inboard of them), the heater Micro-Fit at the top left, the extruder motor on the top edge, and load cell and filament sensor on the right edge. Everything else (CAN + 24 V, USB flashing, SWD, endstop, aux fan, jumper, buttons) can go wherever the layout needs it.
+- **Board outline:** 80 x 43 mm, vertical behind the extruder motor in the stock Loveboard plane, with all SMT parts and the Nextruder connectors on F.Cu facing the motor (parts in the motor's shadow at most 6 mm tall). The outline is **locked** (agreed 2026-12-05; shifted 2 mm right of centre the same day so the vertical right-edge connectors clear the motor). The board mounts with 2x M3 holes. Their positions stay free until the printed PCB carrier is designed, and are locked with it. The space below the board is left to the printer-specific mount. Details and drawings: [`cad/README.md`](cad/README.md).
+- **Nextruder connector placement** follows the stock Loveboard closely (not exactly), so the stock Nextruder cables reach: hotend thermistor, print fan and heatsink fan on the left edge with the heater Micro-Fit above them (mouth at the edge), heatbreak thermistor just inboard, the extruder motor in the strip above the motor, and load cell and filament sensor on the right edge. Everything else (CAN + 24 V, USB flashing, SWD, endstop, aux fan, jumper, buttons) can go wherever the layout needs it.
+- **All connectors and buttons are on F.Cu and plug in from the front or from above.** Nothing is plugged in behind the motor: vertical connectors sit left of the motor, outside it on the right, or in the strip above it. The USB-C and the XT30 (CAN + 24 V) are right angle on the top edge, with the cables leaving upward.
 
 ### Mechanical (`cad/`)
 
@@ -40,7 +49,7 @@ Follows the can-loveboard structure:
 2. **Printed PCB carrier/cover:**
    - Fix the two M3 board holes together with the carrier (the holes move to suit it, then lock).
    - Keep the ClickMate connectors accessible.
-   - Provide outlets for the endstop, CAN + 24 V umbilical, 24 V aux fan, CAN termination jumper, and access to the BOOT/RESET buttons.
+   - Provide openings for the endstop, 24 V aux fan and SWD headers (front side, left of the motor), for the USB-C port and the CAN + 24 V XT30 (top edge, cables upward), the BOOT/RESET buttons (pressed from the front, above the motor), and room for the heater plug, which hangs off the left edge.
    - Securely clamp (strain-relieve) the 24 V and CAN cables.
 3. **Sovol Zero mount:** small, simple CNC part(s) implementing the interface, plus an X-endstop.
 4. **Part cooling:** around the Core One `5015` 5V blower.

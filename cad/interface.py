@@ -47,8 +47,9 @@ PCB_FCU_Y: float = 32.5
 PCB_BCU_Y: float = PCB_FCU_Y + PCB_THICKNESS
 # Board envelope (X, Z).  Bottom at Z = 75 leaves the space below/behind the
 # motor to the printer-specific carriage (Sovol Zero rail block + bridge,
-# Voron MGN12H + belts).
-PCB_X: tuple[float, float] = (-40.0, 40.0)
+# Voron MGN12H + belts).  X is offset 2 mm right of centre so the vertical
+# right-edge connectors (J14, J2) sit fully outside the motor (X > 33).
+PCB_X: tuple[float, float] = (-38.0, 42.0)
 PCB_Z: tuple[float, float] = (75.0, 118.0)
 # Gap between motor back and F.Cu: parts inside the motor's shadow must be lower.
 MOTOR_SHADOW_MAX_HEIGHT: float = PCB_FCU_Y - MOTOR_REAR_Y - 1.0  # 6.0 mm
@@ -65,9 +66,9 @@ CARRIAGE_ZONE_Y: tuple[float, float] = (MOTOR_REAR_Y, GENERIC_MAX_Y + 10.0)
 CARRIAGE_ZONE_MAX_Z: float = PCB_Z[0]
 
 # --- KiCad board coordinates ---------------------------------------------------
-# KiCad top view looks at F.Cu from the motor side: kicad x = X + 140,
+# KiCad top view looks at F.Cu from the motor side: kicad x = X + 138,
 # kicad y = 218 - Z (KiCad y points down).  The envelope is x 100..180, y 100..143.
-KICAD_ORIGIN: tuple[float, float] = (140.0, 218.0)
+KICAD_ORIGIN: tuple[float, float] = (138.0, 218.0)
 
 
 def kicad_to_nextruder(x: float, y: float) -> tuple[float, float]:

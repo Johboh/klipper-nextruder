@@ -26,7 +26,7 @@
 			(at -5.08 -7.62 0)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-			(property "Footprint" "klipper-nextruder:AMASS_XT30PB-2plus2-M_Vertical"
+			(property "Footprint" "klipper-nextruder:AMASS_XT30PW-2plus2-M_Horizontal"
 			(at 0 -10.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -3387,6 +3387,908 @@
 		)
 		(symbol "Device:D_TVS" (pin_numbers (hide yes)) (pin_names (offset 1.016) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "D" (at 0 2.54 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)))) (property "Value" "D_TVS" (at 0 -2.54 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Bidirectional transient-voltage-suppression diode" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "ki_keywords" "diode TVS thyrector" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "D_TVS_0_1" (polyline (pts (xy -2.54 1.27) (xy -2.54 -1.27) (xy 2.54 1.27) (xy 2.54 -1.27) (xy -2.54 1.27)) (stroke (width 0.254) (type default)) (fill (type none))) (polyline (pts (xy 0.508 1.27) (xy 0 1.27) (xy 0 -1.27) (xy -0.508 -1.27)) (stroke (width 0.254) (type default)) (fill (type none))) (polyline (pts (xy 1.27 0) (xy -1.27 0)) (stroke (width 0) (type default)) (fill (type none)))) (symbol "D_TVS_1_1" (pin passive line (at -3.81 0 0) (length 2.54) (name "A1" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin passive line (at 3.81 0 180) (length 2.54) (name "A2" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
 		(symbol "Regulator_Linear:AP2112K-3.3" (pin_names (offset 0.254)) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "U" (at -5.08 5.715 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "AP2112K-3.3" (at 0 5.715 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)) (justify left))) (property "Footprint" "Package_TO_SOT_SMD:SOT-23-5" (at 0 8.255 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "https://www.diodes.com/assets/Datasheets/AP2112.pdf" (at 0 2.54 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "600mA low dropout linear regulator, with enable pin, 3.8V-6V input voltage range, 3.3V fixed positive output, SOT-23-5" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "ki_keywords" "linear regulator ldo fixed positive" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "ki_fp_filters" "SOT?23?5*" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "AP2112K-3.3_0_1" (rectangle (start -5.08 4.445) (end 5.08 -5.08) (stroke (width 0.254) (type default)) (fill (type background)))) (symbol "AP2112K-3.3_1_1" (pin power_in line (at -7.62 2.54 0) (length 2.54) (name "VIN" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin power_in line (at 0 -7.62 90) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27))))) (pin input line (at -7.62 0 0) (length 2.54) (name "EN" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27))))) (pin no_connect line (at 5.08 0 180) (length 2.54) (hide yes) (name "NC" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27))))) (pin power_out line (at 7.62 2.54 180) (length 2.54) (name "VOUT" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+		(symbol "Connector:USB_C_Receptacle_USB2.0_16P"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 22.225 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "USB_C_Receptacle_USB2.0_16P"
+				(at 0 19.685 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 3.81 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.usb.org/sites/default/files/documents/usb_type-c.zip"
+				(at 3.81 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "USB 2.0-only 16P Type-C Receptacle connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "usb universal serial bus type-C USB2.0"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "USB*C*Receptacle*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "USB_C_Receptacle_USB2.0_16P_0_0"
+				(rectangle
+					(start -0.254 -17.78)
+					(end 0.254 -16.764)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 15.494)
+					(end 9.144 14.986)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 10.414)
+					(end 9.144 9.906)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 7.874)
+					(end 9.144 7.366)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 2.794)
+					(end 9.144 2.286)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 0.254)
+					(end 9.144 -0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 -2.286)
+					(end 9.144 -2.794)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 -4.826)
+					(end 9.144 -5.334)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 -12.446)
+					(end 9.144 -12.954)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 10.16 -14.986)
+					(end 9.144 -15.494)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "USB_C_Receptacle_USB2.0_16P_0_1"
+				(rectangle
+					(start -10.16 17.78)
+					(end 10.16 -17.78)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -8.89 -3.81) (xy -8.89 3.81)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -7.62 -3.81)
+					(end -6.35 3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(arc
+					(start -7.62 3.81)
+					(mid -6.985 4.4423)
+					(end -6.35 3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -7.62 3.81)
+					(mid -6.985 4.4423)
+					(end -6.35 3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(arc
+					(start -8.89 3.81)
+					(mid -6.985 5.7067)
+					(end -5.08 3.81)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -5.08 -3.81)
+					(mid -6.985 -5.7067)
+					(end -8.89 -3.81)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -6.35 -3.81)
+					(mid -6.985 -4.4423)
+					(end -7.62 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -6.35 -3.81)
+					(mid -6.985 -4.4423)
+					(end -7.62 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 3.81) (xy -5.08 -3.81)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center -2.54 1.143)
+					(radius 0.635)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 4.318) (xy 0 6.858) (xy 1.27 4.318) (xy -1.27 4.318)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -2.032) (xy 2.54 0.508) (xy 2.54 1.778)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -3.302) (xy -2.54 -0.762) (xy -2.54 0.508)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -5.842) (xy 0 4.318)
+					)
+					(stroke
+						(width 0.508)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 0 -5.842)
+					(radius 1.27)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(rectangle
+					(start 1.905 1.778)
+					(end 3.175 3.048)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "USB_C_Receptacle_USB2.0_16P_1_1"
+				(pin passive line
+					(at 0 -22.86 90)
+					(length 5.08)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 15.24 180)
+					(length 5.08)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 10.16 180)
+					(length 5.08)
+					(name "CC1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 -2.54 180)
+					(length 5.08)
+					(name "D+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 2.54 180)
+					(length 5.08)
+					(name "D-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 -12.7 180)
+					(length 5.08)
+					(name "SBU1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 15.24 180)
+					(length 5.08)
+					(hide yes)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -22.86 90)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "A12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -22.86 90)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 15.24 180)
+					(length 5.08)
+					(hide yes)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 7.62 180)
+					(length 5.08)
+					(name "CC2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 -5.08 180)
+					(length 5.08)
+					(name "D+"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 0 180)
+					(length 5.08)
+					(name "D-"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin bidirectional line
+					(at 15.24 -15.24 180)
+					(length 5.08)
+					(name "SBU2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 15.24 15.24 180)
+					(length 5.08)
+					(hide yes)
+					(name "VBUS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -22.86 90)
+					(length 5.08)
+					(hide yes)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "B12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -7.62 -22.86 90)
+					(length 5.08)
+					(name "SHIELD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "SH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Jumper:SolderJumper_2_Bridged"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom no)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "JP"
+				(at 0 2.032 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SolderJumper_2_Bridged"
+				(at 0 -2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 -6.35 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Solder Jumper, 2-pole, closed/bridged"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "solder jumper SPST"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SolderJumper*Bridged*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "SolderJumper_2_Bridged_0_1"
+				(rectangle
+					(start -0.508 0.508)
+					(end 0.508 -0.508)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy -0.254 1.016) (xy -0.254 -1.016)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(arc
+					(start -0.254 -1.016)
+					(mid -1.2656 0)
+					(end -0.254 1.016)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(arc
+					(start 0.254 1.016)
+					(mid 1.2656 0)
+					(end 0.254 -1.016)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 1.016) (xy 0.254 -1.016)
+					)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "SolderJumper_2_Bridged_1_1"
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 3.81)
+					(name "B"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(junction
 		(at 50.80 83.82)
@@ -3795,11 +4697,6 @@
 		(pts (xy 363.22 190.50) (xy 386.08 190.50))
 		(stroke (width 0) (type default))
 		(uuid "4a9a3dc3-f62d-5752-9edb-2980674347f9")
-	)
-	(wire
-		(pts (xy 50.80 180.34) (xy 55.88 180.34))
-		(stroke (width 0) (type default))
-		(uuid "45305a97-2f56-5804-bac9-854da6885121")
 	)
 	(wire
 		(pts (xy 281.94 180.34) (xy 297.18 180.34))
@@ -4212,11 +5109,6 @@
 		(uuid "729d05c8-25fe-53b7-ae9e-7ece723b8743")
 	)
 	(wire
-		(pts (xy 55.88 180.34) (xy 55.88 185.42))
-		(stroke (width 0) (type default))
-		(uuid "120563f2-8f74-5432-8218-cd3bf80a0d36")
-	)
-	(wire
 		(pts (xy 55.88 226.06) (xy 55.88 233.68))
 		(stroke (width 0) (type default))
 		(uuid "02afc5a5-609b-5e4f-8e48-682aa704e67c")
@@ -4379,13 +5271,13 @@
 		(dnp no)
 		(uuid "b7e5e51d-65cf-5352-86c6-942414b37fce")
 		(property "Reference" "J7" (at 30.5600 46.8800 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "XT30PB(2+2)-M" (at 30.5600 65.3800 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "klipper-nextruder:AMASS_XT30PB-2plus2-M_Vertical" (at 35.5600 55.8800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "XT30PW(2+2)-M" (at 30.5600 65.3800 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "klipper-nextruder:AMASS_XT30PW-2plus2-M_Horizontal" (at 35.5600 55.8800 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "" (at 35.5600 55.8800 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C19268029" (at 35.5600 55.8800 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "XT30(2+2)PB-M.G.B" (at 35.5600 55.8800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C19268030" (at 35.5600 55.8800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "MPN" "XT30PW(2+2)-M.G.B" (at 35.5600 55.8800 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "JLCPCB_Type" "THT" (at 35.5600 55.8800 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Description" "AMASS XT30(2+2) Hybrid Power + CAN Connector (hand-soldered)" (at 35.5600 55.8800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "AMASS XT30PW(2+2) right-angle Power + CAN connector, top edge (hand-soldered)" (at 35.5600 55.8800 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "eb83123b-2a55-5ff6-b083-ef98fae355d8"))
 		(pin "2" (uuid "650e2ff0-1338-5d5a-8f67-1f7f283e1407"))
 		(pin "3" (uuid "4a15ce13-64a9-53a0-a3c5-651428922801"))
@@ -5250,38 +6142,11 @@
 		(fill (type none))
 		(uuid "4d124392-8bb4-592e-8ffe-3c383faafc6d")
 	)
-	(text "3. USB Flashing (4p JST-XH), Diode-OR & 3.3V LDO + Analog Isolation"
+	(text "3. USB Flashing (USB-C), Diode-OR & 3.3V LDO + Analog Isolation"
 		(exclude_from_sim no)
 		(at 22.54 132.50 0)
 		(effects (font (size 2.2 2.2) (bold yes)) (justify left bottom))
 		(uuid "d084f955-8812-50a6-984a-6648ea3f87ec")
-	)
-	(symbol
-		(lib_id "Connector_Generic:Conn_01x04")
-		(at 45.7200 175.2600 0)
-		(mirror y)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "80209991-0ee1-5dd5-8f05-eda88eed87f2")
-		(property "Reference" "J8" (at 39.7200 166.2600 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "USB_FLASH" (at 37.7200 184.2600 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "Connector_JST:JST_XH_B4B-XH-A_1x04_P2.50mm_Vertical" (at 45.7200 175.2600 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Datasheet" "" (at 45.7200 175.2600 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C144395" (at 45.7200 175.2600 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "B4B-XH-A(LF)(SN)" (at 45.7200 175.2600 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "JLCPCB_Type" "THT" (at 45.7200 175.2600 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "bf937685-70a1-5cc7-943e-9a9a458325b9"))
-		(pin "2" (uuid "c9788981-4c4e-5732-91e9-1c711681ebd4"))
-		(pin "3" (uuid "df7e3df4-9346-52d9-8bba-a591de6e8a61"))
-		(pin "4" (uuid "eb5f47a5-8846-553d-ac1d-453a96ea21d3"))
-		(instances
-			(project "klipper-nextruder"
-				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "J8") (unit 1))
-			)
-		)
 	)
 	(symbol
 		(lib_id "Power_Protection:USBLC6-2SC6")
@@ -5322,26 +6187,6 @@
 		(at 96.5200 190.5000 0)
 		(effects (font (size 1.27 1.27)) (justify left))
 		(uuid "221e11b4-d7ca-5a10-9ff8-54cca5861264")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 55.8800 185.4200 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "e8399cd4-b4fe-5d71-a641-662f25042447")
-		(property "Reference" "#PWR2016" (at 55.8800 187.9600 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Value" "GND" (at 55.8800 181.9200 0) (effects (font (size 1.1 1.1))))
-		(property "Footprint" "" (at 55.8800 185.4200 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Datasheet" "" (at 55.8800 185.4200 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "b4090eca-4a97-5826-92fb-fb59f6033705"))
-		(instances
-			(project "klipper-nextruder"
-				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "#PWR2016") (unit 1))
-			)
-		)
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -6237,30 +7082,6 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x02")
-		(at 314.9600 218.4400 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "908ac1ac-5b2a-5947-96b6-953c1e418381")
-		(property "Reference" "JP1" (at 302.9600 214.4400 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "CAN_120R_TERM" (at 300.9600 223.4400 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical" (at 314.9600 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "Datasheet" "" (at 314.9600 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C53055672" (at 314.9600 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "254PZ-1x2P-V" (at 314.9600 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "JLCPCB_Type" "THT" (at 314.9600 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(pin "1" (uuid "f796be3f-4e19-52db-a47b-35fcadde8d80"))
-		(pin "2" (uuid "8ac2b834-70f3-5122-97bf-270ad336b116"))
-		(instances
-			(project "klipper-nextruder"
-				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "JP1") (unit 1))
-			)
-		)
-	)
-	(symbol
 		(lib_id "Device:C")
 		(at 342.9000 228.6000 0)
 		(unit 1)
@@ -6363,6 +7184,294 @@
 	(wire (pts (xy 154.94 152.40) (xy 154.94 154.94)) (stroke (width 0) (type default)) (uuid "1818fc84-d748-44b5-afa2-887184f41d35"))
 	(junction (at 154.94 152.40) (diameter 0) (color 0 0 0 0) (uuid "7a7fc6a1-798e-42f2-acb7-c6036a232249"))
 	(no_connect (at 172.72 154.94) (uuid "fcf38764-f936-4c47-8888-62ca49f99ee1"))
+	(label "USB_VBUS"
+		(at 50.8000 172.7200 180)
+		(effects (font (size 1.27 1.27)) (justify right bottom))
+		(uuid "2b5946b9-8825-4ba3-8557-958110aca3eb")
+	)
+	(global_label "USB_DM"
+		(shape bidirectional)
+		(at 50.8000 175.2600 180)
+		(effects (font (size 1.27 1.27)) (justify right))
+		(uuid "079014dc-f262-494a-8430-f345e50b8f30")
+	)
+	(global_label "USB_DP"
+		(shape bidirectional)
+		(at 50.8000 177.8000 180)
+		(effects (font (size 1.27 1.27)) (justify right))
+		(uuid "f5a1e452-235d-47f2-88ea-31d38bc8d183")
+	)
+	(symbol
+		(lib_id "Connector:USB_C_Receptacle_USB2.0_16P")
+		(at 27.9400 195.5800 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "f42b8bff-fdb2-41f1-894e-109a724cb17b")
+		(property "Reference" "J8" (at 17.7800 172.7200 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "USB_C" (at 17.7800 175.2600 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "klipper-nextruder:USB_C_Receptacle_HRO_TYPE-C-31-M-12" (at 27.9400 195.5800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 27.9400 195.5800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C165948" (at 27.9400 195.5800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "MPN" "TYPE-C-31-M-12" (at 27.9400 195.5800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "JLCPCB_Type" "Extended" (at 27.9400 195.5800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "USB 2.0 Type-C receptacle, right angle, top edge (Katapult/DFU flashing)" (at 27.9400 195.5800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "A1" (uuid "bdbd6d3a-d0c0-4ed4-99a5-88ab1a504ce9"))
+		(pin "A4" (uuid "fb5a6eca-7b59-4c52-b38d-cba5db0ad62f"))
+		(pin "A5" (uuid "ed3c5f50-9982-4a18-83f3-fb15c5665e62"))
+		(pin "A6" (uuid "b8967fdf-6cac-457a-b03d-4a70c60694d0"))
+		(pin "A7" (uuid "e18dd540-a626-4066-a3f2-3c95cc89471f"))
+		(pin "A8" (uuid "5e24d0c0-13c5-4272-920e-29b744375f8e"))
+		(pin "A9" (uuid "2bb655e7-5a2e-4dc2-99f1-f0ccb03eb3eb"))
+		(pin "A12" (uuid "55f7a4c0-aebf-4aaa-acf7-d1a771ff6ad3"))
+		(pin "B1" (uuid "7947383c-9a5b-42a1-9ebc-6c14201bdd8f"))
+		(pin "B4" (uuid "ad136459-4b5f-4c5e-93aa-f165ad201359"))
+		(pin "B5" (uuid "585c2de6-c253-4f34-8f69-d7c2c968d414"))
+		(pin "B6" (uuid "bf4eab39-e258-459f-b0d2-3127a0232c52"))
+		(pin "B7" (uuid "d6cf3f92-3252-4170-ad39-a5f5e1b5dffc"))
+		(pin "B8" (uuid "c7ff3be2-73db-4c54-843b-bf9935779e3f"))
+		(pin "B9" (uuid "9ec183b0-1989-4e2f-9d8d-3730bd780484"))
+		(pin "B12" (uuid "71f93324-757b-4ed1-a2f5-24f20a0d21c4"))
+		(pin "SH" (uuid "b4185884-b85e-4afc-a3b0-4da2df964357"))
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "J8") (unit 1))
+			)
+		)
+	)
+	(wire
+		(pts (xy 43.18 180.34) (xy 45.72 180.34))
+		(stroke (width 0) (type default))
+		(uuid "9d602544-900c-4bbe-8ac7-b278ed74f384")
+	)
+	(label "USB_VBUS"
+		(at 45.7200 180.3400 0)
+		(effects (font (size 1.27 1.27)) (justify left bottom))
+		(uuid "5c971209-bf22-4afc-adf2-de3d5e5d4d2b")
+	)
+	(wire
+		(pts (xy 43.18 193.04) (xy 45.72 193.04))
+		(stroke (width 0) (type default))
+		(uuid "956ddb54-ae5e-4605-8341-408a95559a72")
+	)
+	(global_label "USB_DM"
+		(shape bidirectional)
+		(at 45.7200 193.0400 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "3b529370-3a83-45b2-90c9-5bd5d8d1a829")
+	)
+	(wire
+		(pts (xy 43.18 195.58) (xy 45.72 195.58))
+		(stroke (width 0) (type default))
+		(uuid "d52f4e78-3ba2-4002-9dc0-a53bd3cda4d4")
+	)
+	(global_label "USB_DM"
+		(shape bidirectional)
+		(at 45.7200 195.5800 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "87cbca83-ba87-4b87-8e47-c070dec6cb87")
+	)
+	(wire
+		(pts (xy 43.18 198.12) (xy 45.72 198.12))
+		(stroke (width 0) (type default))
+		(uuid "21300d98-5c7d-443e-aad1-b57dfb78e0ad")
+	)
+	(global_label "USB_DP"
+		(shape bidirectional)
+		(at 45.7200 198.1200 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "900bfcfd-565d-4c19-b3ed-94c1b34fd507")
+	)
+	(wire
+		(pts (xy 43.18 200.66) (xy 45.72 200.66))
+		(stroke (width 0) (type default))
+		(uuid "4522aba0-de03-47ba-95f3-5119324cbf06")
+	)
+	(global_label "USB_DP"
+		(shape bidirectional)
+		(at 45.7200 200.6600 0)
+		(effects (font (size 1.27 1.27)) (justify left))
+		(uuid "8410ae61-c307-4339-9fb0-79e7e40949f3")
+	)
+	(no_connect (at 43.18 208.28) (uuid "2fc7260f-e258-406e-8218-053237710d84"))
+	(no_connect (at 43.18 210.82) (uuid "b027cfbc-dad8-49d8-a8b6-edbc276c9de6"))
+	(symbol
+		(lib_id "power:GND")
+		(at 27.9400 218.4400 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "71204d00-31b8-4fd3-a44a-177b7421c4a3")
+		(property "Reference" "#PWR6039" (at 30.9400 215.9400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 30.9400 221.9400 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 27.9400 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 27.9400 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "44c26ebf-99af-4a43-baa7-f05031ce2413"))
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "#PWR6039") (unit 1))
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 20.3200 218.4400 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "93b707f5-b644-4766-87f1-abff8b6761ac")
+		(property "Reference" "#PWR6040" (at 23.3200 215.9400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 23.3200 221.9400 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 20.3200 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 20.3200 218.4400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "6c28bd6d-3525-4f0f-a0a7-8e8fbe17326e"))
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "#PWR6040") (unit 1))
+			)
+		)
+	)
+	(wire
+		(pts (xy 43.18 185.42) (xy 63.50 185.42))
+		(stroke (width 0) (type default))
+		(uuid "2df915cc-e501-4edf-b17e-190a9ceefbf5")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 63.5000 189.2300 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "bfce03fd-0478-4362-846b-62de2680ac1b")
+		(property "Reference" "R54" (at 66.5000 186.7300 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "5.1k" (at 66.5000 191.7300 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 63.5000 189.2300 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 63.5000 189.2300 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C25905" (at 63.5000 189.2300 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "MPN" "0402WGF5101TCE" (at 63.5000 189.2300 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "JLCPCB_Type" "Basic" (at 63.5000 189.2300 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "56d0cbb1-fbc9-40ce-9aba-a7f9944da6c9"))
+		(pin "2" (uuid "dfe612c3-23a9-4166-bbfc-53293564498a"))
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "R54") (unit 1))
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 63.5000 193.0400 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3d31e01f-271f-4c2b-aba2-b0dca4495113")
+		(property "Reference" "#PWR6041" (at 66.5000 190.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 66.5000 196.5400 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 63.5000 193.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 63.5000 193.0400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "09d8727e-e96c-46a5-8c41-d17715446b1b"))
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "#PWR6041") (unit 1))
+			)
+		)
+	)
+	(wire
+		(pts (xy 43.18 187.96) (xy 58.42 187.96))
+		(stroke (width 0) (type default))
+		(uuid "239f9223-4b41-40c7-9cf8-db85199ef1a0")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 58.4200 191.7700 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "7e3c504e-7c43-4dfb-8450-50555f075eed")
+		(property "Reference" "R55" (at 61.4200 189.2700 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "5.1k" (at 61.4200 194.2700 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 58.4200 191.7700 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 58.4200 191.7700 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C25905" (at 58.4200 191.7700 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "MPN" "0402WGF5101TCE" (at 58.4200 191.7700 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "JLCPCB_Type" "Basic" (at 58.4200 191.7700 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "e03ed90c-7642-4df2-9f74-80891536df4b"))
+		(pin "2" (uuid "d71bd46f-f76e-401a-939e-3660524ff7a5"))
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "R55") (unit 1))
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 58.4200 195.5800 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "25c747cd-b50c-4d1c-b4d9-b4cd0c25c2ae")
+		(property "Reference" "#PWR6042" (at 61.4200 193.0800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 61.4200 199.0800 0) (effects (font (size 1.27 1.27))))
+		(property "Footprint" "" (at 58.4200 195.5800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 58.4200 195.5800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "1e0016db-c045-4aad-aceb-d3dd717041c9"))
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "#PWR6042") (unit 1))
+			)
+		)
+	)
+	(symbol
+		(lib_id "Jumper:SolderJumper_2_Bridged")
+		(at 304.8000 213.3600 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "492a0e81-d9cc-4b6c-8515-936b50839993")
+		(property "Reference" "JP1" (at 307.8000 210.8600 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "CAN_TERM (closed)" (at 307.8000 215.8600 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm" (at 304.8000 213.3600 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 304.8000 213.3600 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Description" "CAN 120R termination: bridged = on; cut to disable" (at 304.8000 213.3600 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "013bc746-d249-474e-b782-97e5b35eba08"))
+		(pin "2" (uuid "691e51cd-9af3-4bc4-aab0-3ceaa86cb57e"))
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/fbf53999-5392-5836-b3b1-dfa0d5263889" (reference "JP1") (unit 1))
+			)
+		)
+	)
+	(wire
+		(pts (xy 309.88 213.36) (xy 309.88 218.44))
+		(stroke (width 0) (type default))
+		(uuid "3a49f1a3-4302-4f89-8a39-327108b315ee")
+	)
+	(wire
+		(pts (xy 299.72 213.36) (xy 299.72 220.98))
+		(stroke (width 0) (type default))
+		(uuid "32845667-fbee-49ec-861e-d398bcf02d0f")
+	)
+	(wire
+		(pts (xy 299.72 220.98) (xy 309.88 220.98))
+		(stroke (width 0) (type default))
+		(uuid "3bd6e389-c70c-4057-9bb5-760d852f3f91")
+	)
 	(sheet_instances
 		(path "/"
 			(page "1")

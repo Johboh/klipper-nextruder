@@ -5,7 +5,7 @@
 ---
 
 ## 1. Mechanical Constraints
-- **Board Outline (`Edge.Cuts`):** Defined by this project, derived from the mounting interface and PCB envelope (see `README.md` and `cad/README.md`). **Agreed and locked on 2026-12-05** (80 x 43 mm, KiCad `x 100..180`, `y 100..143`, 2 mm corner radius): never resize, reshape, or shift it without explicit instruction.
+- **Board Outline (`Edge.Cuts`):** Defined by this project, derived from the mounting interface and PCB envelope (see `README.md` and `cad/README.md`). **Agreed and locked on 2026-12-05** (80 x 43 mm, KiCad `x 100..180`, `y 100..143`, 2 mm corner radius; Nextruder frame `X -38..42`, `Z 75..118` after the agreed 2 mm shift right the same day): never resize, reshape, or shift it without explicit instruction.
 - **Mounting Holes (2x M3):** Not locked yet. Layout may move them where it needs (inside the outline, clear of the connector zones), because the printed PCB carrier they mount to is designed later. They lock together with the carrier design.
 - **Connector Sides:** ClickMate/Micro-Fit connectors need not match stock LoveBoard positions exactly, but each must sit on the agreed board edge/side so the stock Nextruder cable reaches it. Never move a connector to another edge or side without explicit instruction.
 - **Locked Mechanical Footprints (once placed and agreed):** Never move, rotate, or change the side of **external harness/edge connectors**, **carrier/cover-mating THT headers**, or (once locked with the carrier) **mounting holes** unless explicitly instructed.

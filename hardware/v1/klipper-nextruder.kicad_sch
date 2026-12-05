@@ -47,7 +47,7 @@
 			)
 		)
 	)
-	(text "XT30(2+2) | 5A 0603 Fuse + SMBJ26CA + ZD015PG-C (-40V)\nLMR51430XFDDCR (24V->5.1V 3A) | AP2112K-3.3\nTJA1051TK/3/1J (HVSON-8) + H24VNT2B + 120R (JP1), C20 split DNP\n4-pin JST-XH USB_FLASH (J8, B4B-XH-A) + SRV05-4 + FB1/FB2"
+	(text "XT30PW(2+2) right angle | 5A 0603 Fuse + SMBJ26CA + ZD015PG-C (-40V)\nLMR51430XFDDCR (24V->5.1V 3A) | AP2112K-3.3\nTJA1051TK/3/1J (HVSON-8) + H24VNT2B + 120R (JP1 solder jumper, closed), C20 split DNP\nUSB-C flashing (J8, TYPE-C-31-M-12, 5.1k CC) + SRV05-4 + FB1/FB2"
 		(exclude_from_sim no)
 		(at 40.00 55.00 0)
 		(effects (font (size 1.6 1.6)) (justify left top))

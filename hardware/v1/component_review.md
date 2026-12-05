@@ -2,7 +2,7 @@
 
 Baseline: can-loveboard schematic at `4164743`, imported unchanged (ERC 0 violations, netlist identical: 168 components, 123 nets).
 
-**Status: applied 2026-12-05** (everything below except removing `TH1`, which is kept). A second review pass the same day changed `D1` to a bidirectional TVS and reverted `U2` to the baseline `AP2112K-3.3` (see the rows below). After the changes: ERC 0 errors / 0 warnings. A netlist diff against the baseline shows only the listed value/footprint/part changes, `JP2` replaced by `SW1`, and the new `SW2`. BOM: [`bom/klipper-nextruder_v1_bom.csv`](bom/klipper-nextruder_v1_bom.csv). Schematic: [`bom/klipper-nextruder_v1_schematic.pdf`](bom/klipper-nextruder_v1_schematic.pdf).
+**Status: applied 2026-12-05** (everything below except removing `TH1`, which is kept). A second review pass the same day changed `D1` to a bidirectional TVS and reverted `U2` to the baseline `AP2112K-3.3` (see the rows below). After the changes: ERC 0 errors / 0 warnings. A netlist diff against the baseline shows only the listed value/footprint/part changes, `JP2` replaced by `SW1`, and the new `SW2`. During placement (same day), `J8` became a USB-C receptacle with `R54`/`R55` CC pull-downs, and `JP1` became a bridged solder jumper. To make every connector reachable from the front or from above, `J4`/`J14` became vertical `502584-0470` (`C293595`), `J2` became vertical `502584-0360` (same line as `J5`/`J6`), and `J7` became the right-angle `XT30PW(2+2)-M.G.B` (`C19268030`). ERC is still 0. BOM: [`bom/klipper-nextruder_v1_bom.csv`](bom/klipper-nextruder_v1_bom.csv). Schematic: [`bom/klipper-nextruder_v1_schematic.pdf`](bom/klipper-nextruder_v1_schematic.pdf).
 
 JLCPCB Economic PCBA charges a feeder setup fee (~$3) for every unique **Extended** line, **per order**. Basic and Preferred lines carry no fee. The baseline has **23 Extended lines** (one, `D1`, without an LCSC number).
 
@@ -40,21 +40,26 @@ Part status source: [CDFER jlcpcb-parts-database](https://github.com/CDFER/jlcpc
 | `U2` | `AP2112K-3.3TRG1` (`C51118`) | 3.3 V LDO, kept from the baseline by decision. A Basic `XC6206P332MR-G` was considered (load < 60 mA), but the AP2112K gives more current and thermal margin for a warm toolhead and start-up into ~37 µF on +3V3. |
 | `TH1` | `NCP15WF104F03RC` 100 k NTC | Board temperature sensor (kept by decision). No Basic/Preferred NTC exists. |
 | `F1` | `0467005.NRHF` 5 A | No Basic/Preferred fuses. Re-check the rating against the heater wattage during layout. |
-| `P1`, `J1`/`J12`, `J2`, `J4`/`J14`, `J5`/`J6` | Molex Micro-Fit / CLIK-Mate | Must mate with stock Nextruder cables (5 lines). |
+| `P1`, `J1`/`J12`, `J5`/`J6`/`J2`, `J4`/`J14` | Molex Micro-Fit `43650-0212`; vertical CLIK-Mate `502584-0260` / `-0360` / `-0470` (`C293595`) | Must mate with stock Nextruder cables (4 lines). All CLIK-Mates are vertical, so `J2` shares the `-0360` line and the two horizontal `502585` lines are gone. |
+| `J8` | `TYPE-C-31-M-12` (`C165948`) USB-C, right angle | Added during layout (replaces the hand-soldered 4-pin JST-XH flashing header). It sits on the top edge above the motor, so flashing uses a standard USB-C cable. CC1/CC2 have 5.1 kΩ pull-downs (`R54`, `R55`, Basic `C25905`). One extra line (~$3/order), chosen deliberately. |
 
 ## Remaining hand-soldered THT
 
-`J7` XT30(2+2), `J8` JST-XH USB, `J9` SWD, `J10` endstop, `J11` aux fan, `JP1` CAN termination jumper. No connectors are Basic/Preferred, so SMD variants would each add an Extended line. `XT30` has no SMD version. `JP1` stays a jumper because termination is chosen per installation.
+`J7` XT30PW(2+2) right angle, `J9` SWD, `J10` endstop, `J11` aux fan. All are on the top side (F.Cu). `J9`-`J11` sit left of the motor and plug in from the front. `J7` sits on the top edge with its cable leaving upward. No connectors are Basic/Preferred, so SMD variants would each add an Extended line. `XT30` has no SMD version.
+
+`J7` footprint (`AMASS_XT30PW-2plus2-M_Horizontal`) follows the Amass drawing (power holes d1.90 at 5.00 mm, signal pins 3.85 mm from the `-` pin, 1.23 / 3.23 mm from the power row). The drawing does not number the pins. The numbers are chosen so the same `XT30(2+2)-F` cable plug mates the same contacts as on the vertical `XT30PB(2+2)`: 1 = `+24V` (outer), 2 = `GND`, 3 = `CAN_H` (lower contact, hole nearer the mouth), 4 = `CAN_L` (upper contact). The EasyEDA footprint numbers the two signal pins the other way round, so do not swap it in.
+
+`JP1` (CAN termination) is a bridged solder jumper (`SolderJumper_2_Bridged`, no part): termination is on by default, since the toolhead is normally the end of the bus. Cut the bridge to disable it.
 
 ## Result
 
 | | Baseline | Proposed |
 |---|---|---|
-| Extended lines | 23 | **18** (13 ICs/passives + 5 Molex) |
+| Extended lines | 23 | **18** (13 ICs/passives + 4 Molex + USB-C) |
 | Preferred lines (no fee) | 6 | 8 |
-| Basic lines | 27 | 32 |
+| Basic lines | 27 | 33 |
 | Setup fees per order (≈ $3/line) | ≈ $69 | ≈ $54 |
-| Hand-soldered THT parts | 7 | 6 |
+| Hand-soldered THT parts | 7 | 4 |
 
 ## Verification notes
 

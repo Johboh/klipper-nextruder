@@ -316,7 +316,7 @@
 			(at -5.08 -7.62 0)
 			(effects (font (size 1.27 1.27)) (justify left))
 		)
-		(property "Footprint" "klipper-nextruder:AMASS_XT30PB-2plus2-M_Vertical"
+		(property "Footprint" "klipper-nextruder:AMASS_XT30PW-2plus2-M_Horizontal"
 			(at 0 -10.16 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
