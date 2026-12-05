@@ -17,7 +17,8 @@
 ## 2. Stackup & JLCPCB 4-Layer Manufacturing Rules
 - **Stackup:** 4-layer, `1.6 mm` FR4 — `F.Cu` (`1 oz / 35 µm`), `In1.Cu` (`0.5 oz / 17.5 µm`), `In2.Cu` (`0.5 oz / 17.5 µm`), `B.Cu` (`1 oz / 35 µm`).
   - `In1.Cu`: Solid, uninterrupted `GND` plane.
-  - `In2.Cu`: Partitioned power pours (`+24V`, `+5V`, `+3V3`) + secondary routing. Never leave `In2.Cu` unpoured.
+  - `In2.Cu`: Partitioned power pours (`+24V`, `+5V`, `+3V3`) **only — no signal routing**. Never leave `In2.Cu` unpoured.
+  - **Both inner layers must have layer type `power`** (Board Setup → Board Stackup → Board Editor Layers, or `BOARD.SetLayerType(In2_Cu, LT_POWER)`). Freerouting routes on every `signal`-type layer even when it is covered by a pour, and cuts the planes into islands (happened on this board: 800 mm of signals on `In2.Cu`). Signals route on `F.Cu`/`B.Cu` only.
 - **Design Rule Floors (configure in `.kicad_pro` before routing):**
   - Copper-to-copper clearance (trace/pad/via): **`≥ 0.127 mm` (5 mil)** (hard floor `0.10 mm`).
   - Minimum track width (signal): **`≥ 0.15 mm` (6 mil)** (`0.127 mm` only for tight QFN fanout).
@@ -39,7 +40,7 @@
   - Main `24 V` / heater paths: **`≥ 1.20 mm`** on `1 oz` outer copper.
   - Branch `24 V` (buck `VIN`, stepper `VS`, bulk caps, 24V fans): **`≥ 0.50 mm`** (`1 oz`) or multi-via stitched (`≥ 2–3` vias) directly into `In2.Cu` `+24V` pour.
   - `+5V` main trunk & 5V fans: **`≥ 0.70 mm`** (`1 oz`) or via-stitched to `In2.Cu` `+5V` pour.
-  - Stepper motor phases: **`≥ 0.50 mm`** (`1 oz` outer) or **`≥ 0.75 mm`** (`0.5 oz` inner), `≥ 2` vias per layer change.
+  - Stepper motor phases: **`≥ 0.50 mm`** (`1 oz` outer layers; inner layers are planes only), `≥ 2` vias per layer change.
   - Buck switching node (`SW`): Short, wide polygon (`≥ 0.60 mm`) on `F.Cu` only—no vias.
 - **Analog Ground (`GNDA`):** Never route `GNDA` as a thin daisy-chained trace over a digital `GND` plane. Either use a **single unified solid `GND` plane** on `In1.Cu` with spatial partitioning (preferred on dense boards), or carve a true `GNDA` polygon with a single star-tie and zero digital traces crossing the split.
 - **Noise Isolation:** Keep crystal (`HSE_IN`/`HSE_OUT`) and ADC/load-cell traces away from buck switch nodes, buck output caps, heater drains, and stepper current-sense resistors.
@@ -48,15 +49,57 @@
 
 ## 4. KiCad 10.0.8 + Freerouting 2.x Workflow
 To avoid wasting tokens fixing autorouter messes, **never let Freerouting route everything blindly**:
-1. **Define Netclasses First:** In KiCad `.kicad_pro`, assign explicit netclasses (`Power_24V`, `Power_5V`, `Motor_Phase`, `Diff_USB`, `Diff_CAN`, `Default`) with required widths and clearances *before* exporting `.dsn`.
+1. **Define Netclasses First:** In KiCad `.kicad_pro`, assign explicit netclasses with the values below *before* exporting `.dsn`. Freerouting has no rules of its own: it routes every net with **exactly** its netclass track width, clearance and via. Oversized defaults are what make a dense board unroutable — every extra `0.05 mm` of clearance, width or via pad closes escape channels at `0.5 mm`-pitch QFN pins. Do not inflate them "for margin"; the margin is already in the floors of section 2.
+
+   | Netclass | Track | Clearance | Via pad / drill | Notes |
+   |---|---|---|---|---|
+   | `Default` (all signals) | `0.15` | `0.13` | `0.45 / 0.20` | can-loveboard routed with 0.13 / 0.125 and 0.4 / 0.2 vias (its hole clearance was 0.2) |
+   | `Power_3V3`, `Ground` | `0.25` | `0.13` | `0.45 / 0.20` | mostly pad-to-plane vias |
+   | `Diff_USB` / `Diff_CAN` | `0.25` | `0.13` | `0.45 / 0.20` | USB FS / CAN are length-tolerant |
+   | `Power_5V` | `0.70` | `0.15` | `0.50 / 0.25` | via-stitched to the `In2` pour |
+   | `Power_USB` (`VBUS`) | `0.40` | `0.13` | `0.50 / 0.25` | must escape the `0.5 mm`-pitch USB-C pad field; at `0.70` it stayed unrouted |
+   | `Power_24V`, `Motor_Phase` | `0.50` | `0.15` | `0.60 / 0.30` | section 3 minimums |
+   | `Power_24V_Main`, `Buck_SW` | `1.20` / `0.80` | `0.20` | `0.80 / 0.40` | hand-routed and locked anyway |
+
+   **Hole-clearance invariant:** Freerouting only knows copper-to-copper clearance, never hole clearance. For every class, `(via pad − drill) / 2 + clearance ≥ min_hole_clearance` (`0.25`), else every track it lays past a via is a DRC `hole_clearance` error (a `0.40 / 0.20` via with `0.13` clearance gives `0.23` — 80 violations on this board). The netclass script must assert this.
+
+   Write classes with one script (no hand-editing in two places) and confirm them in the exported `.dsn` (`(class …)` blocks: `width`, `clearance`, `use_via`).
 2. **Pre-Route & Lock Critical Nets in KiCad:**
    - Manually route and **lock**: buck `SW` node, crystal + load caps, differential pairs (`USB`, `CAN`), and short decoupling/sense loops.
+   - **Non-plane power nets** (`VBUS`, diode-OR outputs, regulator inputs, fan supplies) are placed so they stay short, and pre-routed + locked wherever they must leave a fine-pitch pad field (e.g. the second `VBUS` pad pair of a USB-C receptacle, boxed in by `CC`/`D±`). Put OR-diodes next to the load they feed, so the merged net stays local and only one source rail runs long (here `D5` sat at the USB connector and made the LDO input a 20 mm power run across the MCU area).
+   - **Placement before routing:** orient each peripheral IC so its signal pins face the MCU pins they connect to (decoupling on the far, supply side), and keep the first `~2 mm` below each MCU pin row free of passives — a row of filter caps and a mis-oriented IMU right under the MCU's bottom row left 1–3 connections unrouted in every run until they moved. Place each passive by its net rather than by its MCU pin: ADC filter caps next to their divider/NTC, gate resistors and pull-downs next to their MOSFET, clamp diodes next to the input they protect (`R40`/`R41` for `Q6`, 30 mm away, sat under the MCU).
+   - **Keep escape channels open (every fine-pitch IC, not only the MCU):** pre-routed copper and vias near a fine-pitch IC may only serve the pins being pre-routed — a locked decoupling diagonal on the CAN transceiver boxed in its `RXD` pin, which then stayed unrouted in every Freerouting run. When a neighbouring pin's only exit is narrow, pre-route its escape stub + via too. After pre-routing, every other pin of that IC must still have a free straight escape of `≥ 1 mm` on `F.Cu` (check the plot); otherwise move the pre-route or the passives.
    - Add `In1.Cu` (`GND`) and `In2.Cu` (`+24V`, `+5V`, `+3V3`) zones and place power/GND stitching vias.
+   - Outer-layer `GND` pours (added after routing) use **thermal relief for THT pads only** (`ZONE_CONNECTION_THT_THERMAL`): SMD pads connect solid. Thermal vias inside exposed pads (QFN `EP`) get a solid local zone connection. Otherwise DRC reports `starved_thermal` on every hemmed-in SMD pad.
+   - Run DRC on the pre-routed state: `0` violations other than silkscreen before exporting.
 3. **Run Freerouting 2.x (Headless CLI):**
    - Binary: `tools/freerouting/cli/freerouting-cli.exe` (`tools/` is gitignored). If missing, download `freerouting-cli-<version>-windows-x64.zip` from the [Freerouting GitHub releases](https://github.com/freerouting/freerouting/releases), verify it against the release checksums file, and extract it there. The CLI build bundles its runtime (no Java needed).
-   - Export Specctra `.dsn` from KiCad 10.0.8.
-   - Run Freerouting with strict pass limits and board clearances so it does not cram vias against pads.
-   - Import `.ses` back into KiCad 10.0.8.
+   - Export Specctra `.dsn` from KiCad 10.0.8 (`pcbnew.ExportSpecctraDSN(board, path)`; locked tracks export as `(type fix)`, zones as `(plane …)`).
+   - **Things Freerouting does not know, so the board must encode them before export:**
+     - *Copper-to-edge clearance:* add `0.3 mm` rule areas (no tracks, no vias; zones/pads allowed) along every `Edge.Cuts` run plus the corners. They export as DSN keepouts. Without them Freerouting put vias `0.26 mm` from the edge.
+     - *Hole clearance:* see the invariant above.
+     - *Exact polygon pads:* Freerouting approximates custom/rounded pads and missed `0.13 mm` by `3 µm`. Add `+10 µm` to every `(clearance …)` in the exported `.dsn`; KiCad DRC still checks the real value.
+     - *Real plane fill:* Freerouting treats a `(plane …)` as solid copper up to its outline and counts a plane-net pad as done once it drops a via inside it. The real `In2.Cu` fill pulls back from partition boundaries and other-net holes, so a via within `~0.5 mm` of a partition edge can sit on a cut-off island (a `+3V3` via on the `+3V3`/`+5V` boundary became a `2 mm²` island that was unconnected after the refill). Draw partition boundaries away from fan-out areas. A pad of a plane net that sits inside another net's partition (`D3-K` `+5V` inside the `+3V3` area) has no plane under it, so give it a short pre-routed path to its own partition. After import, refill and confirm with DRC that `0` plane-net items are unconnected.
+   - **Pre-flight the `.dsn` before running** (script, fail = do not route):
+     - only `F.Cu` and `B.Cu` are `(type signal)`; `In1.Cu`/`In2.Cu` are `(type power)`;
+     - netclass blocks match the table above, and every class satisfies the hole-clearance invariant;
+     - edge keepouts present in board and `.dsn`; clearance margin applied;
+     - no non-plane net's class width overhangs a pad it must enter into the clearance of the neighbouring pad;
+     - no pre-routed via touches an SMD pad.
+   - Run (passes plateau by ~25; the autorouter is single-threaded, so more cores only help by running variants in parallel):
+     ```
+     freerouting-cli.exe -de board.dsn -do board.ses --router.autorouter.max_passes=30 \
+       --router.automatic_neckdown=false --router.autorouter.via_touching_pad=false \
+       --router.autorouter.fallback_strategies=direct-first,fanout-retry,short-escape,open-escape,no-fanout
+     ```
+     - **No via touching an SMD pad** (decided 2026-12-05). JLCPCB's guidance: unfilled vias in pads wick solder away from the joint (starved joints, voids, solder balls), and their fix (POFV, resin-filled + capped) is only free from 6 layers. Without `via_touching_pad=false` Freerouting copies whatever the pre-routed board does ("the board's own vias decide") and dropped 184 vias on pads, many on `0.25 mm` QFN pins. The log must show `via_touching_pad = false`. Hand-placed vias keep `≥ 0.1 mm` from every pad (the pre-flight fails otherwise). Exposed-pad thermal vias inside a footprint are the only exception.
+     Check the log for `WARN Unknown settings property` — an unknown key is silently ignored (`router.autorouter.automatic_neckdown` does not exist; it is `router.automatic_neckdown`).
+     - **Run variants in parallel** (different `max_passes` / `stagnation_pass_limit`, separate `.ses` files) and keep the best result that has `0` unrouted and no neck lines. The 1–2 leftover connections change from run to run, so a parallel batch usually reaches `0` faster than hand-routing a boxed-in pin.
+     - **Never let it neck down.** Freerouting 2.6 has two neck mechanisms: `automatic_neckdown` (narrows traces at pins, below the board minimum: `0.112 mm` on `U1-FB`) and the `continue-auto-neck` fallback strategy, which re-routes whatever is left at `neck_width_um = 150` — including power (`+5V`, `VBUS`, diode-OR outputs ended up `0.15 mm`) — and then reports `0 unrouted`. Disable both as above, and grep the log for `Necked retry` / `auto-neckdown`: any hit means the run is invalid. An unrouted power connection is the honest outcome: fix placement or pre-route it.
+     - Gate 3 item 4 (power widths) is what catches a necked result that slipped through — never skip it because Freerouting said `0 unrouted`.
+   - **Acceptance: the run must end with `0` unrouted connections.** If it does not, fix the setup (netclasses, pre-routes blocking escapes, placement) and re-run — do not hand-patch a partial result. Only `≤ 2` leftover connections may be finished by hand, in KiCad, with DRC.
+   - Import `.ses` back into KiCad 10.0.8 (`pcbnew.ImportSpecctraSES`) and verify every locked pre-routed track/via is still present.
+   - **Scripted routing or clearance checks** (anything not done by KiCad or Freerouting) must take clearance as `max(netclass clearance of both nets)` and widths from the netclass/board rules — never a hard-coded value — and must be confirmed by DRC.
 4. **Post-Freerouting Mandatory Cleanup:**
    - Refill all copper zones (`B` in KiCad / `kicad-cli` zone refill).
    - Inspect and fix any **via-to-pad clearances `< 0.127 mm`** (Freerouting frequently places vias too close to SMD/THT pads).
@@ -88,6 +131,8 @@ Run a quick Python check against the `.kicad_pcb` asserting:
 3. **Clearance Double-Check:** `0` different-net via-to-pad, via-to-via, or trace-to-pad clearances `< 0.12 mm`.
 4. **Power/Motor Widths:** No `24V`, `5V`, or stepper phase segment below its Section 3 minimum (excluding low-current pull-up/LED branches).
 5. **Zones Filled:** `In1.Cu` (`GND`) and `In2.Cu` power zones contain valid `filled_polygon` geometry.
+6. **Planes Intact:** `In1.Cu` and `In2.Cu` are layer type `power` and carry `0` tracks (vias only).
+7. **No Via-in-Pad:** `0` board vias whose copper touches an SMD pad (footprint exposed-pad thermal vias excepted).
 
 ### Gate 4 — Fab & Visual Sanity
 - Export updated BOM, CPL, and Gerbers (or Top/Bottom 3D renders via `kicad-cli pcb render`) and verify `DNP` parts, silkscreen legibility, and connector access.
