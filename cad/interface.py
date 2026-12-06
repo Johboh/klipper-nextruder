@@ -84,9 +84,20 @@ PCB_X: tuple[float, float] = (-17.0, 41.0)
 PCB_Z: tuple[float, float] = (64.0, 127.0)
 PCB_STEP_X: float = 10.0
 PCB_STEP_TOP_Z: float = 117.0
-# Nothing generic (board, mated plugs except a USB-C flashing cable) above this:
-# the top of the QMS push-fit filament inlet.
+# Nothing generic (board, mated plugs except a USB-C cable) above this: the top
+# of the QMS push-fit filament inlet.  One exception: the PCB holder's cable fin
+# (``pcb_holder/plate.py``, to CABLE_FIN_TOP_Z) rises behind the XT30 cable, which
+# leaves upward there anyway, with the filament tube.
 FILAMENT_INLET_TOP_Z: float = 131.4
+CABLE_FIN_TOP_Z: float = 145.5
+# Mated cable plugs on the top edge, keep-out boxes (X0, X1, Y0, Y1, Z0, Z1) from the
+# mouth (Z 117) to the cable exit; nothing generic may enter them.  XT30(2+2)-F: the
+# receptacle housing (X 24.75..40.25, Y 32.15..37.31) + 0.5 mm, ~14 mm long.  USB-C:
+# a 10.8 x 6.5 mm overmold on the receptacle's axis (X 18.0, Y 33.76), ~20 mm long.
+MATED_PLUGS: dict[str, tuple[float, float, float, float, float, float]] = {
+    "J7 XT30": (24.25, 40.75, 31.65, 37.81, 117.0, 131.0),
+    "J8 USB-C": (12.6, 23.4, 30.51, 37.01, 117.0, 137.0),
+}
 # Rearmost point of anything generic (parts on F.Cu, vertical JST-XH plugs,
 # holder, cover): a budget, not a measured printer stop.  46 with the board on a
 # 2.5 mm gap; moved back with the board when the holder went in between.

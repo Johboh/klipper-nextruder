@@ -36,7 +36,7 @@ The PCB stands vertical right behind the extruder motor with **F.Cu (every part 
 | Board outline | `X -17..41`, `Z 64..127` (58 x 63 mm), stepped: the printer-right part (`X > 10`, XT30 + USB-C) tops at `Z 117`. The stock Loveboard is 61 x 44 at `X -30..31`, `Z 68.2..112.2` |
 | B.Cu / F.Cu plane | `Y = 30.5` / `32.1`: 5 mm behind the motor back (`Y 25.5`): 1 mm air, then the 4 mm holder plate (`Y 26.5..30.5`) |
 | THT pins in the motor shadow (`X -9..33`, `Z 66.2..109.2`) | XT30 (part), JST-XH `J10`/`J11`, SWD `J9`: hand-soldered, tails cut to **<= 1.5 mm** on B.Cu (they sit in 2 mm pockets in the holder) |
-| Height limit | Nothing above the filament inlet (`Z 131.4`) with the plugs mated: XT30 plug ~14 mm above `Z 117`, CLIK-Mate `J4` ~4.4 mm above `Z 127`. A USB-C cable (flashing only) sticks out ~20 mm |
+| Height limit | Nothing above the filament inlet (`Z 131.4`) with the plugs mated: XT30 plug ~14 mm above `Z 117`, CLIK-Mate `J4` ~4.4 mm above `Z 127`. A USB-C plug sticks out ~20 mm. Exception: the holder's cable fin (to `Z 145.5`) |
 | Bottom | `Z 64`, 1.8 mm above the Sovol top bridge (`Z 62.2`) |
 | Rearmost generic point (parts, vertical JST-XH plugs, holder, cover) | `Y = 48.5` (our budget, not a measured printer stop; moved back 2.5 mm with the board) |
 | Printer-specific carriage zone | `Y 25.5..58.5`, below `Z = 64`: reserved for the printer mount (rail block, bridge, belts), except the PCB holder's foot, which the mount carries on a seat at `Z 62.2` with one M3 tapped hole |
@@ -82,9 +82,14 @@ Generic, printed in two parts that each print flat without supports ([`pcb_holde
 - **Joint:** `2x` M3x8 countersunk (ISO 10642) from the board side through the plate (`Z 122.5`) into square nuts dropped into the tab's slots from the top; the board covers the heads.
 - **Motor cable:** it leaves the motor top at its rear left and rises through an 8 x 9.5 mm slot in the bracket's arm and tab (`X -6..2`, `Y 17..26.5`, open toward the plate, which closes it), over the plate's top edge and into `J4`. Lay it in before fitting the plate.
 - **Bottom anchor:** a 2 mm foot along the plate's bottom edge sits on the printer mount (`Z 62.2`), runs under the board's bottom edge (0.2 mm below it) and ends in a pad behind the board (`X 8..23.8`), clear of the endstop header `J10` and below the BOOT / RESET buttons. `1x` M3x5 button head goes down through the pad into an M3 tapped hole in the mount (`interface.HOLDER_ANCHOR_HOLES`, `(11.5, 39.0)`, under the buttons, its head 2 mm below their centre), reached from above behind the board with a hex key that passes behind the SWD header and the USB-C. Every printer mount has to provide that seat and that hole; on the Sovol Zero it is an M3 through hole in the top bridge.
-- **Assembly:** nuts into the plate pocket and the tab slots; screw plate and bracket together; inlet out, ring on the post, inlet back in; M3x5 through the foot into the mount; board onto the plate inside the lips; M3x6 through `H1` from the rear.
-- **Hardware:** `1x` M3x6 ISO 7380, `1x` M3x5 ISO 7380, `2x` M3x8 ISO 10642, `3x` DIN 562 M3 square nuts. PETG or ASA (the plate sits 1 mm from the motor).
-- Not yet: cable strain relief for CAN / 24 V / USB, the cover.
+- **Cable fin (CAN / 24 V, USB):** the plate rises from the board's printer-right step behind the XT30 plug (`X 25.3..41.3`, in the plate's plane) to `Z 145.5`. That is the one generic part above the filament inlet top (`Z 131.4`): the cables rise there anyway, then run up with the filament tube. Two pairs of zip-tie slots (2 x 4 mm, ties up to 3.6 mm wide):
+  - lower pair (`Z 135`, 7 mm apart): the XT30 cable alone, 4 mm above its plug;
+  - upper pair (`Z 141.5`, 9.6 mm apart): the XT30 cable plus a USB-C cable beside it, when you run USB instead of CAN.
+
+  A 1.4 mm saddle on the board side between the slots keeps the cable in line with its plug, so the tie does not lever the plug. The fin stays at least 1 mm off the mated plugs (`interface.MATED_PLUGS`: XT30 plug ~14 mm, USB-C overmold 10.8 x 6.5 x ~20 mm; checked when the plate is built).
+- **Assembly:** nuts into the plate pocket and the tab slots; screw plate and bracket together; inlet out, ring on the post, inlet back in; M3x5 through the foot into the mount; board onto the plate inside the lips; M3x6 through `H1` from the rear; plug the XT30 (and USB-C) and tie the cable(s) to the fin.
+- **Hardware:** `1x` M3x6 ISO 7380, `1x` M3x5 ISO 7380, `2x` M3x8 ISO 10642, `3x` DIN 562 M3 square nuts, `2x` zip ties (2.5-3.6 mm). PETG or ASA (the plate sits 1 mm from the motor).
+- Not yet: the cover.
 
 ## Sovol Zero
 
