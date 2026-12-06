@@ -72,7 +72,7 @@ INNER_CORNERS: tuple[tuple[float, float], ...] = ((LEFT_X, EAR_Y[1]), (EAR_X[1],
 
 # Holes (Sovol X, Y)
 STANDOFF_HOLES = tuple((TIP[0] + x, TIP[1] + z) for x, z in nx.STANDOFF_HOLES)
-JOINT_Y: float = 200.7  # mid-thickness of the top bridge (Y 198.2..203.2)
+JOINT_Y: float = sz.X_BLOCK_Y[1] + nx.MOUNT_PLATE_THICKNESS / 2  # mid-thickness of the top bridge
 JOINT_X: tuple[float, ...] = (32.5, 42.0, 49.0, 57.5)
 SWITCH_HOLES = sz.x_switch_holes()            # stock switch, M3 tapped
 MICROSWITCH_HOLES = sz.MICROSWITCH_HOLES       # compact microswitch, M2 clearance

@@ -34,7 +34,7 @@ X_BEAM_Y: tuple[float, float] = (173.70, 188.70)
 X_BEAM_Z: tuple[float, float] = (340.42, 355.42)
 X_RAIL_TOP_Y: float = 194.70
 X_BLOCK_X: tuple[float, float] = (24.98, 65.98)
-X_BLOCK_Y: tuple[float, float] = (190.40, 198.20)
+X_BLOCK_Y: tuple[float, float] = (190.40, 198.2035)  # top: measured face of the two raised pads (198.20 rounded sank the bridge 3 µm into them)
 X_BLOCK_Z: tuple[float, float] = (337.92, 357.92)
 # M3 tapped holes in the MGN9H block top (16 mm along X, 15 mm along Z).
 X_BLOCK_HOLES: tuple[tuple[float, float], ...] = ((37.48, 340.42), (37.48, 355.42), (53.48, 340.42), (53.48, 355.42))
@@ -56,7 +56,9 @@ BELT_CLAMP_SCREW_IN_PART: float = 6.0  # M3x12 through the 6 mm clamp
 # along Z (modelled; the screws are not in Sovol's STEP).  Its plunger (the leftmost
 # point, X 13.35, a half cylinder r1.0 along Z) is at Y 151.62, Z 356.87..360.57;
 # the stock front face (Z 361.9248) seats on the stock install panel.
-X_SWITCH_HOLES: tuple[tuple[float, float], ...] = ((22.54, 154.15), (22.57, 144.65))
+# Hole centres = the cylinder axes in Sovol's switch model (the earlier 154.15 / 144.65
+# were hole edges, 1.25 mm = one radius off, and put the plate's tapped holes beside them).
+X_SWITCH_HOLES: tuple[tuple[float, float], ...] = ((22.5456, 152.9015), (22.5792, 143.4016))
 X_SWITCH_Y: tuple[float, float] = (138.13, 158.16)
 X_SWITCH_PLUNGER_Y: float = 151.62
 X_SWITCH_FRONT_Z: float = 361.9248

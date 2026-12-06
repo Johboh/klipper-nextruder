@@ -4,8 +4,9 @@
 ``kicad-cli pcb export step --subst-models --no-dnp`` (no tracks, to keep the
 file small).  KiCad places the board at its page coordinates with y flipped
 (STEP y = -kicad y) and B.Cu at z = 0, F.Cu at z = 1.6.  In the Nextruder frame
-the board stands vertical with F.Cu facing the motor:
-``X = x - 138``, ``Y = PCB_BCU_Y - z``, ``Z = 218 + y`` (see ``cad/interface.py``).
+the board stands vertical with F.Cu facing the rear (B.Cu toward the motor), so
+X is mirrored: ``X = 141 - x``, ``Y = PCB_BCU_Y + z``, ``Z = 227 + y`` (see
+``cad/interface.py``).
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ def pcb_location():
     """Location mapping KiCad STEP coordinates to the Nextruder frame."""
 
     ox, oy = nx.KICAD_ORIGIN
-    return matrix_location(((1, 0, 0), (0, 0, -1), (0, 1, 0)), (-ox, nx.PCB_BCU_Y, oy))
+    return matrix_location(((-1, 0, 0), (0, 0, 1), (0, 1, 0)), (ox, nx.PCB_BCU_Y, oy))
 
 
 def load_pcb() -> Compound:

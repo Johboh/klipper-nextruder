@@ -40,7 +40,7 @@ Part status source: [CDFER jlcpcb-parts-database](https://github.com/CDFER/jlcpc
 | `U2` | `AP2112K-3.3TRG1` (`C51118`) | 3.3 V LDO, kept from the baseline by decision. A Basic `XC6206P332MR-G` was considered (load < 60 mA), but the AP2112K gives more current and thermal margin for a warm toolhead and start-up into ~37 µF on +3V3. |
 | `TH1` | `NCP15WF104F03RC` 100 k NTC | Board temperature sensor (kept by decision). No Basic/Preferred NTC exists. |
 | `F1` | `0467005.NRHF` 5 A | No Basic/Preferred fuses. Re-check the rating against the heater wattage during layout. |
-| `P1`, `J1`/`J12`, `J5`/`J6`/`J2`, `J4`/`J14` | Molex Micro-Fit `43650-0212`; vertical CLIK-Mate `502584-0260` / `-0360` / `-0470` (`C293595`) | Must mate with stock Nextruder cables (4 lines). All CLIK-Mates are vertical, so `J2` shares the `-0360` line and the two horizontal `502585` lines are gone. |
+| `P1`, `J1`/`J12`, `J5`/`J6`/`J2`, `J4`/`J14` | Molex Micro-Fit `43650-0212`; right-angle CLIK-Mate `502585-0270` / `-0370` / `-0470` (`C563948` / `C277602` / `C724099`) | Must mate with stock Nextruder cables (4 lines). Changed 2026-12-06 from vertical `502584` when the board turned to face the rear: every CLIK-Mate is right-angle with its mouth on a board edge. |
 | `J8` | `TYPE-C-31-M-12` (`C165948`) USB-C, right angle | Added during layout (replaces the hand-soldered 4-pin JST-XH flashing header). It sits on the top edge above the motor, so flashing uses a standard USB-C cable. CC1/CC2 have 5.1 kΩ pull-downs (`R54`, `R55`, Basic `C25905`). One extra line (~$3/order), chosen deliberately. |
 
 ## Remaining hand-soldered THT

@@ -29,45 +29,42 @@ All generic dimensions are in [`interface.py`](interface.py) and use this frame:
 
 ## PCB envelope
 
-The PCB stands vertical behind the motor in the stock Loveboard plane, with **F.Cu** (all SMT and the Nextruder connectors) facing the motor. The outline was agreed and **locked** on 2026-12-05, then shifted 2 mm right the same day so the vertical right-edge connectors sit fully outside the motor. The mounting holes are not locked yet.
+The PCB stands vertical right behind the extruder motor with **F.Cu (every part and every connector) facing the rear**, away from the motor: the bare B.Cu side faces the motor back across a 2.5 mm gap, and the buttons, LEDs and plugs are reached from behind. This replaced the 80 x 43 board (F.Cu toward the motor) on 2026-12-06: the board sits closer to the Nextruder, is narrower and uses the height up to the filament inlet.
 
 | Item | Value |
 |---|---|
-| Board outline | `X -38..42`, `Z 75..118` (80 x 43 mm; the stock Loveboard is 61 x 44 at `X -30..31`, `Z 68.2..112.2`) |
-| F.Cu / B.Cu plane | `Y = 32.5` / `34.1` (1.6 mm board) |
-| Motor shadow (`X -9..33`, `Z 75..109`) | F.Cu parts at most **6.0 mm** tall (motor back at `Y = 25.5`, 1 mm margin) |
-| Rearmost generic point (THT pin tails, carrier, cover) | `Y = 46` |
-| Printer-specific carriage zone | `Y 25.5..56`, below `Z = 75`: reserved for the printer mount (rail block, bridge to the plate, belts) |
-| Board mounting | `2x` M3 (3.2 mm, board-only footprints): H1 `(-11.5, 79)` and H2 `(25.5, 79)`, both low on the board (M3 heads fit in the motor shadow). Placeholders: they move to suit the printed carrier and lock with it |
+| Board outline | `X -17..41`, `Z 64..127` (58 x 63 mm), stepped: the printer-right part (`X > 10`, XT30 + USB-C) tops at `Z 117`. The stock Loveboard is 61 x 44 at `X -30..31`, `Z 68.2..112.2` |
+| B.Cu / F.Cu plane | `Y = 28.0` / `29.6`: 2.5 mm behind the motor back (`Y 25.5`) |
+| THT pins in the motor shadow (`X -9..33`, `Z 66.2..109.2`) | XT30 (part), JST-XH `J10`/`J11`, SWD `J9`: hand-soldered, tails cut to **<= 1.5 mm** on B.Cu |
+| Height limit | Nothing above the filament inlet (`Z 131.4`) with the plugs mated: XT30 plug ~14 mm above `Z 117`, CLIK-Mate `J4` ~4.4 mm above `Z 127`. A USB-C cable (flashing only) sticks out ~20 mm |
+| Bottom | `Z 64`, 1.8 mm above the Sovol top bridge (`Z 62.2`) |
+| Rearmost generic point (parts, vertical JST-XH plugs, holder) | `Y = 46` |
+| Printer-specific carriage zone | `Y 25.5..56`, below `Z = 64`: reserved for the printer mount (rail block, bridge, belts) |
+| Board mounting | `1x` M3 (3.2 mm), `H1` at `(0.5, 96.5)`, near the board centre and inside the motor shadow: a screw head on the motor side must fit the 2.5 mm gap (button head ISO 7380, 1.65 mm), or the screw enters from the rear. The printed holder is designed later; the hole locks with it |
 
-KiCad board coordinates (top view looks at F.Cu from the motor side): `x = X + 138`, `y = 218 - Z`, so the envelope is `x 100..180`, `y 100..143`. Helpers: `interface.kicad_to_nextruder()` / `nextruder_to_kicad()`.
+KiCad's top view looks at F.Cu, i.e. at the board **from the rear**, so X is mirrored: `x = 141 - X`, `y = 227 - Z` (envelope `x 100..158`, `y 100..163`). Helpers: `interface.kicad_to_nextruder()` / `nextruder_to_kicad()`; [`references/pcb.py`](references/pcb.py) loads the board STEP with the same transform.
 
-[`hardware/v1/klipper-nextruder.kicad_pcb`](../hardware/v1/klipper-nextruder.kicad_pcb) holds the outline (`Edge.Cuts`, 2 mm corner radius), the two holes, the motor shadow on `User.Drawings` and the connector zones on `User.Comments`. [`pcb_envelope.py`](pcb_envelope.py) reads that file and plots it in the Nextruder frame:
+[`hardware/v1/klipper-nextruder.kicad_pcb`](../hardware/v1/klipper-nextruder.kicad_pcb) holds the outline (`Edge.Cuts`), the hole and the motor shadow on `User.Drawings`. [`pcb_envelope.py`](pcb_envelope.py) reads that file and plots it in the Nextruder frame, seen from the front:
 
 ![PCB outline review](renders/PCB_Envelope.png)
 
-### Nextruder connector edges
+### Connector edges
 
-These are the stock Loveboard positions (Nextruder frame), kept similar so the stock cables reach. Everything else (CAN + 24 V, USB, SWD, endstop, aux fan, jumper, buttons) can go anywhere.
+Sides as seen from the front of the printer. Every CLIK-Mate is a right-angle `502585` header with its mouth on the board edge.
 
-All connectors are on the top side (F.Cu, facing the motor); nothing is on the rear. A vertical connector behind the motor cannot be plugged in, so every connector sits where a plug or a finger can reach:
+- **Printer-left edge, one line, mouths left:** heater Micro-Fit `P1` at the top, then `J1` (hotend thermistor), `J12` (heatbreak thermistor), `J5` (print fan), `J6` (heatsink fan).
+- **Printer-right edge, mouths right:** `J14` (load cell) above `J2` (filament sensor).
+- **Top edge, mouths up:** `J4` (extruder motor, above the motor's cable outlet), USB-C `J8` and CAN + 24 V `XT30PW(2+2)` `J7` (both on the lower printer-right step).
+- **Vertical JST-XH, plugged from the rear:** `J10` (X endstop) and `J11` (24 V aux fan), left of centre at the bottom.
+- `BOOT` / `RESET` (`SW1` / `SW2`) at the bottom edge, status LED `D6` next to them; heater LED `D9` near `P1`. CAN termination `JP1` is a bridged solder jumper (on by default).
 
-- **Left edge:** vertical CLIK-Mates `J6`, `J5`, `J1` (bottom to top), and the heater Micro-Fit `P1` above them with its mouth at the edge (the plug hangs about 15 mm off the board: leave room in the carrier and the printer mount).
-- **Left of the motor** (`X -27..-12`, nothing on the Nextruder in front of it): the heatbreak thermistor `J12` (vertical CLIK-Mate) next to `J1`, the 24 V aux fan `J11`, the endstop `J10` and SWD `J9`, all plugged from the front.
-- **Top strip above the motor** (`Z 109.5..118`, nothing in front of it): the extruder motor `J4` (vertical CLIK-Mate, plugged from the front, about 16 mm from the motor's cable outlet), USB-C `J8` (right angle, cable upward), `BOOT`/`RESET` (`SW1`/`SW2`, pressed from the front) and CAN + 24 V `XT30PW(2+2)` `J7` (right angle, 5.2 mm tall, mouth at the top edge, cable upward).
-- **Right edge, outside the motor** (`X 34.8..41.3`): vertical CLIK-Mates `J2` (filament sensor) and `J14` (load cell). This is why the board sits 2 mm right of centre.
-- **Status LEDs** `D9` (heater) and `D6` (MCU status) are at the top left, where nothing on the Nextruder blocks the view.
-- CAN termination `JP1` is a bridged solder jumper (on by default).
-
-Moving the board further back does not help: a plug needs about 20 mm in front of a vertical header, which would put the board's rear behind the Sovol gantry profile (`Y` about 50) and stretch the agreed Nextruder cables.
-
-| Connector | Stock `(X, Z)` | New board (body centre) |
+| Connector | Stock `(X, Z)` | New board (footprint origin) |
 |---|---|---|
-| J1 hotend thermistor, J5 print fan, J6 heatsink fan | `X -25.6`, `Z 95.8 / 86.4 / 75.1` | Left edge `X -33`, `Z 95.9 / 87.4 / 78.9` |
-| J12 heatbreak thermistor | `(-17.3, 92.9)` | `(-23.9, 97.5)`, next to J1 |
-| P1 heater (Micro-Fit) | `(-11.4, 104.8)` | `(-33.0, 110.4)`, left edge above J1, mouth at the edge |
-| J4 extruder motor | `(2.1, 104.2)` | `(-4.4, 114.1)`, vertical, above the motor |
-| J14 load cell, J2 filament sensor | `X 25.5`, `Z 91.0 / 79.1` | Right edge `X 38.1`, `Z 91.2 / 80.3`, vertical |
+| P1 heater (Micro-Fit) | `(-11.4, 104.8)` | `(-11.9, 118.8)`, printer-left edge, top |
+| J1, J12, J5, J6 | `X -25.6 / -17.3`, `Z 95.8 / 92.9 / 86.4 / 75.1` | printer-left edge `X -11.7`, `Z 105.6 / 95.2 / 84.1 / 72.2` |
+| J4 extruder motor | `(2.1, 104.2)` | `(3.0, 121.7)`, top edge |
+| J14 load cell, J2 filament sensor | `X 25.5`, `Z 91.0 / 79.1` | printer-right edge `X 35.7`, `Z 86.5 / 74.0` |
+| J8 USB-C, J7 XT30 | | `(18.0, 113.3)`, `(32.5, 110.7)`, top of the lower step |
 
 ## Sovol Zero
 

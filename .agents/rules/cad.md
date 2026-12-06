@@ -93,6 +93,11 @@
   the STEP (`BRepExtrema`, face bounding boxes) and keep the decimals
   (`X_SWITCH_FRONT_Z = 361.9248`, not `361.92`): a 0.005 mm rounding error shows
   up as a 0.2-0.4 mm³ overlap in `verify_assembly.py`.
+- **A hole's position is its cylinder axis**, read with `BRepAdaptor_Surface(face).Cylinder().Axis()`,
+  never a face or edge bounding box. `X_SWITCH_HOLES` was taken from hole edges, one radius
+  (1.25 mm) off the axis, so the front plate's tapped holes sat beside the stock switch's holes;
+  only the screw-vs-switch overlap in `verify_assembly.py` showed it. A screw that overlaps the
+  part it passes through is a misplaced hole until proven otherwise, not a modelling artefact.
 - **Travel limits come from the stock parts' contact, never from a copied
   constant.** Move the stock carriage parts until they touch the frame and use
   that distance (`verify_assembly.py --travel` does it by distance stepping). The

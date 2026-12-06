@@ -48,29 +48,41 @@ NEXTRUDER_COM: tuple[float, float, float] = (10.7, 7.0, 79.2)
 NEXTRUDER_MASS_G: float = 270.0
 
 # --- PCB ---------------------------------------------------------------------
-# The PCB stands vertical behind the motor in the stock Loveboard plane, F.Cu
-# (all SMT and the Nextruder connectors) facing the motor.
+# The PCB stands vertical right behind the motor with F.Cu (every part and every
+# connector) facing the REAR, away from the motor: the bare B.Cu side faces the
+# motor back across a small gap, and the buttons and plugs are reached from
+# behind.  Agreed 2026-12-06 (replaces the 80 x 43 board with F.Cu toward the motor).
 PCB_THICKNESS: float = 1.6
-PCB_FCU_Y: float = 32.5
-PCB_BCU_Y: float = PCB_FCU_Y + PCB_THICKNESS
-# Board envelope (X, Z).  Bottom at Z = 75 leaves the space below/behind the
-# motor to the printer-specific carriage (Sovol Zero rail block + bridge,
-# Voron MGN12H + belts).  X is offset 2 mm right of centre so the vertical
-# right-edge connectors (J14, J2) sit fully outside the motor (X > 33).
-PCB_X: tuple[float, float] = (-38.0, 42.0)
-PCB_Z: tuple[float, float] = (75.0, 118.0)
-# Gap between motor back and F.Cu: parts inside the motor's shadow must be lower.
-MOTOR_SHADOW_MAX_HEIGHT: float = PCB_FCU_Y - MOTOR_REAR_Y - 1.0  # 6.0 mm
-# Rearmost point of anything generic (B.Cu THT headers, carrier, cover).
+# Gap from the motor back to B.Cu.  Hand-soldered THT pins (XT30, JST-XH, SWD)
+# sit in the motor's shadow: their tails are cut to <= THT_TAIL_MAX on B.Cu.
+PCB_MOTOR_GAP: float = 2.5
+THT_TAIL_MAX: float = 1.5
+PCB_BCU_Y: float = MOTOR_REAR_Y + PCB_MOTOR_GAP   # 28.0
+PCB_FCU_Y: float = PCB_BCU_Y + PCB_THICKNESS      # 29.6
+# Board envelope (X, Z): 58 x 63, stepped.  The bottom clears the Sovol top
+# bridge (Z 62.2) by 1.8 mm.  The printer-left part (X < PCB_STEP_X) reaches
+# PCB_Z[1]; the printer-right part (XT30 + USB-C, mouths up) stops at
+# PCB_STEP_TOP_Z so a mated XT30 plug (~14 mm) stays under the filament inlet.
+PCB_X: tuple[float, float] = (-17.0, 41.0)
+PCB_Z: tuple[float, float] = (64.0, 127.0)
+PCB_STEP_X: float = 10.0
+PCB_STEP_TOP_Z: float = 117.0
+# Nothing generic (board, mated plugs except a USB-C flashing cable) above this:
+# the top of the QMS push-fit filament inlet.
+FILAMENT_INLET_TOP_Z: float = 131.4
+# Rearmost point of anything generic (parts on F.Cu, vertical JST-XH plugs,
+# carrier, cover).
 GENERIC_MAX_Y: float = 46.0
 
 # Stock Loveboard (61 x 44) for reference: X -30..31, Z 68.2..112.2 in this plane.
 STOCK_LOVEBOARD_X: tuple[float, float] = (-30.0, 31.0)
 STOCK_LOVEBOARD_Z: tuple[float, float] = (68.2, 112.2)
 
-# PCB mounting holes H1 / H2 (locked in the v1 layout): M3, 3.2 mm, with a
-# 3.5 mm-radius keep-out on F.Cu.  The part that holds the board is not designed yet.
-PCB_HOLES: tuple[tuple[float, float], ...] = ((-11.5, 79.0), (25.5, 79.0))
+# PCB mounting hole H1: one M3 (3.2 mm) near the board centre, inside the motor
+# shadow.  Anything on the motor (B.Cu) side of it must fit the 2.5 mm gap: a
+# button head (ISO 7380, 1.65 mm), or the screw comes from the rear into a nut /
+# insert.  The holder is not designed yet.
+PCB_HOLES: tuple[tuple[float, float], ...] = ((0.5, 96.5),)
 PCB_HOLE_KEEPOUT_R: float = 3.5
 
 # --- Printer-specific zone -----------------------------------------------------
@@ -79,16 +91,17 @@ CARRIAGE_ZONE_Y: tuple[float, float] = (MOTOR_REAR_Y, GENERIC_MAX_Y + 10.0)
 CARRIAGE_ZONE_MAX_Z: float = PCB_Z[0]
 
 # --- KiCad board coordinates ---------------------------------------------------
-# KiCad top view looks at F.Cu from the motor side: kicad x = X + 138,
-# kicad y = 218 - Z (KiCad y points down).  The envelope is x 100..180, y 100..143.
-KICAD_ORIGIN: tuple[float, float] = (138.0, 218.0)
+# KiCad's top view looks at F.Cu, i.e. at the board from the REAR, so X is
+# mirrored: kicad x = 141 - X, kicad y = 227 - Z (KiCad y points down).  The
+# envelope is x 100..158, y 100..163 (step: x < 131 starts at y 110).
+KICAD_ORIGIN: tuple[float, float] = (141.0, 227.0)
 
 
 def kicad_to_nextruder(x: float, y: float) -> tuple[float, float]:
     """KiCad (x, y) on the board -> Nextruder (X, Z)."""
-    return x - KICAD_ORIGIN[0], KICAD_ORIGIN[1] - y
+    return KICAD_ORIGIN[0] - x, KICAD_ORIGIN[1] - y
 
 
 def nextruder_to_kicad(x: float, z: float) -> tuple[float, float]:
     """Nextruder (X, Z) -> KiCad (x, y)."""
-    return x + KICAD_ORIGIN[0], KICAD_ORIGIN[1] - z
+    return KICAD_ORIGIN[0] - x, KICAD_ORIGIN[1] - z

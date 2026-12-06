@@ -1,9 +1,9 @@
 """PCB outline review plot in the Nextruder frame.
 
-Reads ``hardware/v1/klipper-nextruder.kicad_pcb`` (Edge.Cuts, mounting holes and
-the connector-zone markings on User.Comments) and draws it seen from the front
-(X right, Z up), over the heatsink, the motor, the stock Loveboard and the stock
-connector positions.  Writes ``renders/PCB_Envelope.png``.  Run from the
+Reads ``hardware/v1/klipper-nextruder.kicad_pcb`` (Edge.Cuts, the mounting hole
+and the connector positions) and draws it seen from the front (X right, Z up),
+over the heatsink, the motor, the stock Loveboard and the stock connector
+positions.  The board's parts face the rear, so this is KiCad's view mirrored.  Writes ``renders/PCB_Envelope.png``.  Run from the
 repository root: ``.venv\\Scripts\\python -m cad.pcb_envelope``.
 """
 
@@ -87,7 +87,7 @@ def main() -> None:
         ax.add_patch(Rectangle((min(ax0, ax1), min(az0, az1)), abs(ax1 - ax0), abs(az1 - az0), fill=cmts,
                                alpha=0.25 if cmts else 1, facecolor=color, edgecolor=color, ls="-" if cmts else ":",
                                lw=1.2, label=("Connector zones (new board)" if cmts and first else
-                                              None if cmts else f"Motor shadow: F.Cu <= {nx.MOTOR_SHADOW_MAX_HEIGHT:g} mm")))
+                                              None if cmts else f"Motor shadow: THT tails <= {nx.THT_TAIL_MAX:g} mm")))
         first = first and not cmts
     for s, x, y in re.findall(rf'\(gr_text "([^"]+)"\s*\(at {NUM} {NUM}', text):
         if len(s) < 12:  # connector zone labels only
@@ -103,6 +103,18 @@ def main() -> None:
         ax.add_patch(Circle((X, Z), 3.0, fill=False, color="tab:blue", lw=0.8, ls="--"))
         ax.text(X + 3.4, Z - 1.5, f"{ref} M3", color="tab:blue", fontsize=8)
 
+    # Connectors of the new board (footprint origins)
+    first = True
+    for body in re.findall(r'\t\(footprint "[^"]*(?:CLIK-Mate|Micro-Fit|XT30|USB_C|JST_XH)[^"]*".*?\n\t\)', text, re.S):
+        x, y = map(float, re.search(rf"\n\t\t\(at {NUM} {NUM}", body).groups())
+        ref = re.search(r'"Reference" "(\w+)"', body).group(1)
+        X, Z = _n(x, y)
+        ax.plot(X, Z, "s", color="tab:purple", ms=6, label="Connectors (new board)" if first else None)
+        ax.text(X + 1, Z - 2.5, ref, color="tab:purple", fontsize=8)
+        first = False
+    ax.axhline(nx.FILAMENT_INLET_TOP_Z, color="tab:red", ls="--", lw=1,
+               label=f"Filament inlet top Z {nx.FILAMENT_INLET_TOP_Z:g} (limit with plugs mated)")
+
     for name, (x, z) in STOCK_CONNECTORS.items():
         ax.plot(x, z, "x", color="tab:green", ms=7, mew=2)
         ax.text(x + 1, z + 1, name, color="tab:green", fontsize=8)
@@ -110,11 +122,11 @@ def main() -> None:
 
     ax.set_aspect("equal")
     ax.set_xlim(-48, 48)
-    ax.set_ylim(55, 125)
+    ax.set_ylim(55, 135)
     ax.grid(alpha=0.3)
     ax.set_xlabel("X (mm, Nextruder frame, right seen from the front)")
     ax.set_ylabel("Z (mm above the nozzle tip)")
-    ax.set_title("PCB outline review: seen from the front, through the motor (= KiCad top view, F.Cu)")
+    ax.set_title("PCB outline review: seen from the front, through the motor (parts face the rear)")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.32), ncol=3, fontsize=8)
     fig.tight_layout()
     OUT.parent.mkdir(parents=True, exist_ok=True)
