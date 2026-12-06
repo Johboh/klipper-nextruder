@@ -1,0 +1,113 @@
+"""Sovol Zero bed raised 10 mm on two printed spacer blocks (``bed_spacer.py``).
+
+Loads the bed reference (``cad/references/sovol_zero_bed.step``, see
+``extract_bed_reference.py``) and splits it into
+
+* the carriers that stay: the two Z slider connectors with their Z blocks,
+  lead-screw nuts, thread inserts and screws (everything inside the connectors'
+  X bands, except the bed's own screws);
+* the stock support-plate screws (4x M3x10 per side, Y 104.75..117.75), replaced
+  by M3x20;
+* the bed that is raised by ``BED_RAISE``: support plate, load-cell plate,
+  heater, sheets, edge plate, wiper brush and their screws.
+
+One spacer block per side sits on the connector top (Y 112.75) under its four
+support-plate screws.
+Writes ``Sovol_Zero_Bed_Raise.step`` (Sovol world) and
+``renders/Sovol_Zero_Bed_Raise.png`` (left connector close up).
+
+Run (after ``bed_spacer.py``): ``.venv\\Scripts\\python -X utf8 -m cad.sovol_zero.bed_raise``.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from build123d import Box, Compound, Cylinder, Pos, Rot, export_step, import_step
+
+from cad.preview import PreviewPart, render_preview
+from cad.sovol_zero import sovol_zero as sz
+
+HERE = Path(__file__).resolve().parent
+SPACER_STEP = HERE / "Sovol_Zero_Bed_Spacer.step"
+OUT_STEP = HERE / "Sovol_Zero_Bed_Raise.step"
+OUT_PNG = HERE / "renders" / "Sovol_Zero_Bed_Raise.png"
+
+CARRIER_X: tuple[tuple[float, float], ...] = ((-95.0, -53.0), (127.9, 170.0))  # the two connectors
+PLATE_SCREW_Y: tuple[float, float] = (104.75, 117.75)  # stock M3x10, head on the plate (top 114.75)
+SEAT_Y: float = 112.75          # connector boss top = support plate underside at the screws
+SCREW_LENGTH: float = 20.0
+SCREW_HEAD: tuple[float, float] = (5.5, 3.0)
+SCREW_MINOR: float = 2.4
+
+CARRIERS = "Z connectors, blocks, nuts (stay)"
+BED = "Bed (raised 10 mm)"
+SPACERS = "Bed spacer blocks 10 mm (printed, 2x)"
+SCREWS = "M3x20 (replace the M3x10)"
+
+
+def _close(a: float, b: float) -> bool:
+    return abs(a - b) < 0.05
+
+
+def split() -> tuple[list[Compound], list[Compound], list[tuple[float, float]]]:
+    """Return (carriers, bed, support-plate screw positions (X, Z)) at the reference pose."""
+
+    carriers, bed, screws = [], [], []
+    for _, shape in sz.leaf_solids(sz.BED_STEP):
+        bb = shape.bounding_box()
+        if _close(bb.min.Y, PLATE_SCREW_Y[0]) and _close(bb.max.Y, PLATE_SCREW_Y[1]):
+            screws.append(((bb.min.X + bb.max.X) / 2, (bb.min.Z + bb.max.Z) / 2))
+        elif any(x0 <= bb.min.X and bb.max.X <= x1 for x0, x1 in CARRIER_X) and bb.size.Y < 45.0:  # the M3x45 hang from the plate
+            carriers.append(shape)
+        else:
+            bed.append(shape)
+    return carriers, bed, screws
+
+
+def scene(lift: float = 0.0) -> list[tuple[str, Compound, tuple[float, float, float]]]:
+    """Carriers at the reference pose; bed, spacers and screws raised by BED_RAISE (+ lift for all)."""
+
+    carriers, bed, screw_xz = split()
+    up = Pos(0, sz.BED_RAISE, 0)
+    spacer = import_step(SPACER_STEP)
+    spacers, screws = [], []
+    for side in ([p for p in screw_xz if p[0] < 50.0], [p for p in screw_xz if p[0] >= 50.0]):
+        cx, cz = (sum(p[i] for p in side) / len(side) for i in (0, 1))
+        turn = Rot(0, 180, 0) if cx > 50.0 else Rot(0, 0, 0)  # relief on the outer side
+        spacers.append(spacer.moved(Pos(cx, SEAT_Y, cz) * turn * Rot(-90, 0, 0)))
+    for x, z in screw_xz:
+        head_y = PLATE_SCREW_Y[1] - SCREW_HEAD[1] + sz.BED_RAISE
+        screws.append(Pos(x, head_y + SCREW_HEAD[1] / 2, z) * Rot(90, 0, 0) * Cylinder(SCREW_HEAD[0] / 2, SCREW_HEAD[1]))
+        screws.append(Pos(x, head_y - SCREW_LENGTH / 2, z) * Rot(90, 0, 0) * Cylinder(SCREW_MINOR / 2, SCREW_LENGTH))
+    lift_all = Pos(0, lift, 0)
+    return [
+        (CARRIERS, Compound(children=carriers).moved(lift_all), (0.45, 0.47, 0.52)),
+        (BED, Compound(children=bed).moved(lift_all * up), (0.80, 0.72, 0.45)),
+        (SPACERS, Compound(children=spacers).moved(lift_all), (0.95, 0.52, 0.12)),
+        (SCREWS, Compound(children=screws).moved(lift_all), (0.15, 0.15, 0.17)),
+    ]
+
+
+def main() -> None:
+    items = scene()
+    children = []
+    for label, shape, _ in items:
+        shape.label = label
+        children.append(shape)
+    export_step(Compound(children=children, label="Sovol_Zero_Bed_Raise"), str(OUT_STEP))
+    crop = Pos(-70.0, 112.0, 355.0) * Box(50.0, 50.0, 75.0)  # left connector
+    parts = []
+    for label, shape, color in items:
+        cut = shape & crop
+        if cut.solids():
+            parts.append(PreviewPart(cut, color, label))
+    render_preview(parts, OUT_PNG,
+                   views=[("Front-left", (-0.8, 0.45, 1.0)), ("Front", (0.0, 0.0, 1.0)), ("Rear-left", (-0.8, 0.5, -1.0))],
+                   title=f"Sovol Zero bed raised {sz.BED_RAISE:g} mm: spacers under the support plate (left connector)",
+                   up=(0.0, 1.0, 0.0), tolerance=0.1)
+    print(f"wrote {OUT_STEP.name} and {OUT_PNG.name}")
+
+
+if __name__ == "__main__":
+    main()

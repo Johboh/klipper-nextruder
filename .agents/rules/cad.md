@@ -9,6 +9,15 @@
 - **Planes & Positioning:** Use `Plane.XY`, `Plane.XZ`, `Plane.YZ`, `plane.offset(d)`, and `Pos(x, y, z) * Rot(rx, ry, rz)`.
 - **Selectors:** Filter and sort topology via `.faces()`, `.edges()`, `.vertices()` chained with `.filter_by(Axis.Z)`, `.sort_by(Axis.Z)`, or `.group_by(Axis.Z)[-1]`.
 - **Ducts & Hollowing:** Create transitions with `loft()` across ordered `BuildSketch` profiles. Hollow solids using `offset(amount=-wall_thickness, openings=[...])` or by subtracting an inner lofted core (`mode=Mode.SUBTRACT`).
+- **Placing solids in Builder mode:** inside `with BuildPart()`, `Pos(...) * Box(...)` (or any
+  `Location * Shape` expression) still adds the object at the **origin**, and a
+  subtracted hole lands in the wrong place without an error. Place with
+  `with Locations(Pos(...) * Rot(...)): Box(..., mode=...)`. The first Sovol top
+  bridge came out with no holes because of this: check every hole in the render.
+- **No fillet on an edge that ends at a mating face.** Select the edges to round
+  by position, not all edges along an axis: a part that butts against another
+  (the Sovol top bridge's front edge on the front plate) keeps square corners
+  there, or the joint shows a notch and loses bearing area.
 - **Fillets:** Apply `fillet()` and `chamfer()` last. Always guard edge radii so they cannot exceed `wall_thickness * 0.45` or cause OpenCASCADE kernel failures.
 
 ## Output & Verification Pipeline
@@ -29,9 +38,9 @@
   part geometry.
 - Integration/presentation assemblies (`*_integration.py`) may compose the
   Nextruder reference (`cad/references/core_one_nextruder_with_nozzle.step`)
-  and the PCB (`hardware/v1/bom/klipper-nextruder_v1.step`, once it exists) via
-  a shared loader in `cad/references/` and place the relevant PCB carrier,
-  cooling, or carriage parts at their world transforms. Generic parts are
+  and the PCB (`hardware/v1/bom/klipper-nextruder_v1.step`) via the shared
+  loaders in `cad/references/` (`nextruder.py`, `pcb.py`) and place the relevant
+  mount, cooling or board-holder parts at their world transforms. Generic parts are
   positioned in the Nextruder reference frame; printer-specific mounts add
   their own printer-to-Nextruder transform. Keep them separate from the
   standalone assembly scripts and export their own STEP and 3-view PNG. Use a
@@ -52,8 +61,57 @@
   authoritative. A different face count is informational because legacy STEPs
   contain extra coplanar split faces.
 - After modifying any carriage, shroud, endstop, or assembly script, rebuild
-  the assembly and run `.venv\Scripts\python cad/verify_assembly.py` (add
+  the assembly and run `.venv\Scripts\python -X utf8 cad/verify_assembly.py` (add
   `--travel` whenever changing outer envelope, X-endstop, or cooling geometry).
   Treat any non-zero exit code (static overlap, minimum thermal/mechanical
   clearance violation, or travel/endstop collision) as a blocking failure to
-  fix before finishing.
+  fix before finishing. A full `--travel` run loads the frame and takes
+  several minutes: run it in the background.
+
+## Fit Claims & Printer Geometry
+- **Every clearance or fit statement in a README comes from
+  `cad/verify_assembly.py` (or a scripted boolean / `BRepExtrema` check) on the
+  real solids**, with every stock part that stays on the printer in the scene.
+  Never from bounding-box arithmetic or a subset of parts. The first Sovol Zero
+  README claimed the motor cleared the carriage at the stock depth from bounding
+  boxes; the solids showed the motor runs through the right belt clamp, its
+  screw and the slide-plate flange, which moved the whole mount 11.3 mm forward.
+- **Section a stock part before designing around it** (cut it at a few planes,
+  list its cylindrical faces = holes, plot a front view with matplotlib). The
+  Sovol "install plate" turned out to be bolted to a bent slide plate that also
+  carries the belt clamps; that decided the architecture.
+- **A contact target (endstop strike face, seat) is mapped point by point before
+  it is trusted.** Classify a grid of points just inside the face
+  (`BRepClass3d_SolidClassifier`, 0.5 mm pitch) and print it as a character map;
+  include the screws that sit in it. A bounding box or a few slices shows a
+  "flat wall": the Sovol left X-idler seat's front at `X -80.52` (which
+  can-loveboard treated as solid) is a lattice of ribs and rings with 3.5 mm
+  pockets, so a plunger placed by bounding box can fall into a pocket and the
+  switch body jams on the ribs before it triggers. `verify_assembly.py --travel`
+  then checks the first contact is the plunger on that face.
+- **Mate to measured faces, not rounded ones.** Read stock face positions off
+  the STEP (`BRepExtrema`, face bounding boxes) and keep the decimals
+  (`X_SWITCH_FRONT_Z = 361.9248`, not `361.92`): a 0.005 mm rounding error shows
+  up as a 0.2-0.4 mm³ overlap in `verify_assembly.py`.
+- **Travel limits come from the stock parts' contact, never from a copied
+  constant.** Move the stock carriage parts until they touch the frame and use
+  that distance (`verify_assembly.py --travel` does it by distance stepping). The
+  `X_MAX_DX = 85.48` taken over from can-loveboard was wrong: the stock install
+  panel stops on the right seat at `+79.43`, so every part looked like it hit.
+- Check `can-loveboard` (`C:\stuff\sources\github\johboh\can-loveboard\cad`)
+  for an existing answer first, and note where this project's constraints differ
+  (its Sovol mount keeps the motor in front of the rail; here the motor overhangs
+  the rail, the nozzle sits 11 mm higher and the bed is raised on printed spacers).
+
+## Frames, Export Orientation & Rendering
+- Generic parts are built and exported in the **Nextruder frame** at their
+  assembly position (`cad/interface.py`); printer-specific parts too, so the
+  assembly only applies the printer transform (`sovol_zero.nextruder_location`).
+  Each script's docstring states the print / CAM orientation.
+- Sketch on `Plane.XZ.offset(-y)` to draw in Nextruder `(X, Z)` at depth `Y = y`;
+  `extrude(amount=d)` then goes toward `-Y` (front).
+- `cad.render.render_png` assumes **Z up** (a view along Z fails, Y-up scenes come
+  out sideways): render Sovol-world (Y-up) scenes in the Nextruder frame, or
+  with `cad.preview.render_preview(..., up=(0, 1, 0))`.
+- The integration STEP holds the Nextruder and the populated board (`~65 MB`);
+  part and mount-assembly STEPs stay small.

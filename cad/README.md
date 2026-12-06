@@ -19,12 +19,13 @@ All generic dimensions are in [`interface.py`](interface.py) and use this frame:
 |---|---|
 | Heatsink rear face (standoff seat) | `Y = 5.0`, `X -9..33`, `Z 23.2..118.2` |
 | Extruder motor | `X -9..33`, `Z 66.2..109.2`; back face `Y = 25.5` (rearmost Nextruder point) |
-| Standoff holes (`3x` M3, tapped in the heatsink rear face) | `(X, Z)` = `(28, 29.24)`, `(12, 45.24)`, `(28, 61.24)` |
-| Standoff length | **15 mm** (`10 + 5` M-F standoffs), so the mount plate front face is at `Y = 20.0` |
+| Mounting holes (`3x` M3 through the heatsink, `Y -1.5..5`) | `(X, Z)` = `(28, 29.24)`, `(12, 45.24)`, `(28, 61.24)` |
+| Standoffs | **10 mm** M3 male-female hex standoffs (5.5 mm AF). The 6 mm male stud screws into the mount plate; the Nextruder's screws go into the female end. The mount plate front face is at `Y = 15.0` |
+| Nextruder screws | `2x` M3x25 from the heatsink fan's front (`Y -15`) through its corner holes and the heatsink (the two holes at `X 28`); `1x` M3x12 low-head through the centre hole from the heatsink front (`Y -1.5`), fitted before the fan, which covers it |
 | Nextruder mass / centre of mass (estimate) | ~270 g at `(10.7, 7.0, 79.2)` |
 
 - Seen from the rear, the three standoff holes are on the left (two near the edge plus the centre hole). The other tapped holes near the filament axis clamp the heatbreak: do not use them.
-- **Standoff length is a mount parameter, not a drop-in swap.** 12 mm also clears the Sovol Zero rail block (1.4 mm motor-to-block gap instead of 4.4 mm), but it moves the plate 3 mm forward. The plate would then no longer sit on the stock belt-clamp line, and the centre of mass moves 3 mm toward the rail. Decide the length before machining the mount; 15 mm is the baseline.
+- **Standoff length is a mount parameter, not a drop-in swap.** It sets how far the Nextruder sits in front of the mount plate. A printer mount is designed for one length; the Sovol Zero mount uses 10 mm.
 
 ## PCB envelope
 
