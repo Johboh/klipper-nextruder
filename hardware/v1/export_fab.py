@@ -9,6 +9,10 @@ Writes, like can-loveboard:
   fab/klipper-nextruder_v1_jlcpcb_cpl.csv    SMD placements (Designator, Mid X, Mid Y, Layer, Rotation)
   fab/klipper-nextruder_v1_manual_tht_lcsc_bom.csv   hand-soldered THT parts, ordered separately from LCSC
   fab/README_JLCPCB_ORDER.txt                upload + order settings and the placement check list
+and the tracked documentation exports (so they cannot fall behind the board):
+  bom/klipper-nextruder_v1_bom.csv           full BOM: every part incl. THT and DNP (Designator, Value, Footprint,
+                                             LCSC, MPN, JLCPCB_Type, Qty, DNP), grouped by LCSC + footprint
+  bom/klipper-nextruder_v1_schematic.pdf     schematic PDF
 
 Split: footprints with the SMD attribute go to JLCPCB (DNP excluded), footprints with the THT attribute are
 hand-soldered, the rest (mounting holes, solder jumper) are not parts.
@@ -20,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)).replace("\\", "/")
 NAME = "klipper-nextruder"
 PCB = f"{HERE}/{NAME}.kicad_pcb"
 FAB = f"{HERE}/fab"
+DOC = f"{HERE}/bom"
 GER = f"{FAB}/gerbers"
 CLI = "C:/Program Files/KiCad/10.0/bin/kicad-cli.exe"
 LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts"
@@ -53,6 +58,18 @@ def to_board(fp, lx, ly):
     a = math.radians(fp.GetOrientationDegrees())
     p = fp.GetPosition()
     return (p.x / 1e6 + lx * math.cos(a) + ly * math.sin(a), p.y / 1e6 - lx * math.sin(a) + ly * math.cos(a))
+
+
+def compact(refs):
+    """C17,C18,C19 -> C17-C19 (runs of 3 or more), natural order"""
+    out, run_ = [], []
+    for r in sorted(refs, key=natural) + [None]:
+        if run_ and r is not None and natural(r)[0] == natural(run_[-1])[0] and natural(r)[1] == natural(run_[-1])[1] + 1:
+            run_.append(r); continue
+        if run_:
+            out.append(f"{run_[0]}-{run_[-1]}" if len(run_) >= 3 else ",".join(run_))
+        run_ = [r] if r is not None else []
+    return ",".join(out)
 
 
 def natural(ref):
@@ -148,6 +165,19 @@ with open(f"{FAB}/{NAME}_v1_manual_tht_lcsc_bom.csv", "w", newline="", encoding=
         w.writerow([ranges([fp.GetReference() for fp in fps]), fps[0].GetValue() if len(fps) == 1 else fld(fps[0], "MPN").split("(")[0],
                     fld(fps[0], "MPN"), lcsc, len(fps),
                     "Top (F.Cu), soldered from the back", fps[0].GetFPID().GetLibItemName().wx_str()])
+
+# ---- full BOM + schematic PDF (tracked, in bom/) ----
+full = collections.OrderedDict()
+for fp in sorted(smd + tht + dnp, key=lambda f: natural(f.GetReference())):
+    full.setdefault((fld(fp, "LCSC"), fp.GetFPID().GetUniStringLibId()), []).append(fp)
+with open(f"{DOC}/{NAME}_v1_bom.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f, quoting=csv.QUOTE_ALL, lineterminator="\n")   # tracked file: LF like the repo
+    w.writerow(["Designator", "Value", "Footprint", "LCSC", "MPN", "JLCPCB_Type", "Qty", "DNP"])
+    for (lcsc, fpid), fps in full.items():
+        w.writerow([compact([fp.GetReference() for fp in fps]), ",".join(sorted(dict.fromkeys(fp.GetValue() for fp in fps))),
+                    fpid, lcsc, fld(fps[0], "MPN"), fld(fps[0], "JLCPCB_Type"), len(fps),
+                    "DNP" if all(fp in dnp for fp in fps) else ""])
+run("sch", "export", "pdf", "-o", f"{DOC}/{NAME}_v1_schematic.pdf", f"{HERE}/{NAME}.kicad_sch")
 
 # ---- order guide ----
 types = collections.Counter(fld(fps[0], "JLCPCB_Type") or "?" for fps in lines.values())
