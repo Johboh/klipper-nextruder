@@ -39,7 +39,7 @@ The Nextruder connectors use the same pinout as the stock Prusa LoveBoard (check
 Follows the can-loveboard structure:
 
 - `hardware/v1/` - KiCad project, custom symbols and footprints, 3D models, schematic PDF, BOM, board STEP and renders (`bom/`), and the JLCPCB package (`fab/`).
-- `cad/` - mounting interface (`interface.py`), generic Nextruder parts (PCB carrier/cover, part cooling), shared helpers, reference models and loaders (`references/`), and one folder per printer-specific mount (`sovol_zero/`).
+- `cad/` - mounting interface (`interface.py`), generic Nextruder parts (PCB carrier/cover, part cooling), shared helpers, reference models and loaders (`references/`), and one folder per printer-specific mount (`sovol_zero/`, with its parts and machining guide in its README).
 - `config/` - Katapult and Klipper/Kalico configuration (later).
 
 ## To do

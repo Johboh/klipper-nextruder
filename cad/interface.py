@@ -110,7 +110,7 @@ CARRIAGE_ZONE_MAX_Z: float = PCB_Z[0]
 # a 2 mm foot runs from the holder plate under the board's bottom edge to behind
 # the board and sits on a flat face of the printer mount at HOLDER_ANCHOR_SEAT_Z.
 # Every printer mount provides that seat under the foot (X -10.5..23.8,
-# Y 26.5..44.4) and a vertical M3 tapped hole, >= 4 mm deep, at (X, Y) below; an
+# Y 26.5..44.4) and a vertical M3 tapped hole, >= 4 mm of thread, at (X, Y) below; an
 # M3x5 button head goes down through the foot's pad from above, behind the board,
 # under the BOOT / RESET buttons (head top 2 mm below their centre); a hex key
 # from above passes 1.6 mm behind the SWD header and the USB-C body.

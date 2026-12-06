@@ -16,7 +16,7 @@ X limit switch on its front face, so the plunger strikes the left X idler seat
 Geometry is defined in Sovol world coordinates (``sovol_zero.py``) and exported
 in the Nextruder frame at its assembly position.
 
-CAM (Makera, 5 mm 6061/6082 plate):
+CAM (5 mm 6061 plate; step by step for a Makera in ``README.md``):
 * Op 1, front face up: all through holes (4x Ø3.4 joint holes with Ø6.0 x 2.2
   counterbores, 5x Ø2.5 tap holes: 3 standoffs + 2 stock switch, 2x Ø2.4 M2),
   outer contour; thread-mill or hand-tap the 5 tap holes M3.
@@ -34,7 +34,7 @@ from build123d import (BuildPart, BuildSketch, Cylinder, Locations, Mode, Plane,
                        extrude, fillet)
 
 from cad import interface as nx
-from cad.common import export_part
+from cad.common import check_hole_walls, drilled_hole, export_part
 from cad.render import PART_COLORS
 from cad.sovol_zero import sovol_zero as sz
 
@@ -73,9 +73,28 @@ INNER_CORNERS: tuple[tuple[float, float], ...] = ((LEFT_X, EAR_Y[1]), (EAR_X[1],
 # Holes (Sovol X, Y)
 STANDOFF_HOLES = tuple((TIP[0] + x, TIP[1] + z) for x, z in nx.STANDOFF_HOLES)
 JOINT_Y: float = sz.X_BLOCK_Y[1] + nx.MOUNT_PLATE_THICKNESS / 2  # mid-thickness of the top bridge
-JOINT_X: tuple[float, ...] = (32.5, 42.0, 49.0, 57.5)
+# 33.5, not 32.5: the left joint's counterbore left 0.09 mm over the upper left clamp hole's drill point.
+JOINT_X: tuple[float, ...] = (33.5, 42.0, 49.0, 57.5)
 SWITCH_HOLES = sz.x_switch_holes()            # stock switch, M3 tapped
 MICROSWITCH_HOLES = sz.MICROSWITCH_HOLES       # compact microswitch, M2 clearance
+
+
+def features() -> list[tuple[str, object]]:
+    """What gets cut, one solid per hole as machined (Sovol world): through holes, counterbores, and the
+    side edges' blind M3 holes with their 118° drill points."""
+
+    mid_z, front = REAR_Z + THICKNESS / 2, REAR_Z + THICKNESS
+    cuts = []
+    for name, pts, d in (("standoff", STANDOFF_HOLES, M3_TAP), ("switch", SWITCH_HOLES, M3_TAP),
+                         ("microswitch", MICROSWITCH_HOLES, M2_CLEAR)):
+        cuts += [(f"{name} {i + 1}", Pos(x, y, mid_z) * Cylinder(d / 2, THICKNESS)) for i, (x, y) in enumerate(pts)]
+    for i, x in enumerate(JOINT_X):
+        cuts.append((f"joint {i + 1}", Pos(x, JOINT_Y, mid_z) * Cylinder(M3_CLEAR / 2, THICKNESS)
+                     + Pos(x, JOINT_Y, front - CBORE_DEPTH / 2) * Cylinder(CBORE_D / 2, CBORE_DEPTH)))
+    for side, x0, rot in (("left", LEFT_X, Rot(0, -90, 0)), ("right", RIGHT_X, Rot(0, 90, 0))):  # local -Z -> inward
+        for i, y in enumerate(sz.BELT_CLAMP_SCREW_Y):
+            cuts.append((f"{side} clamp {i + 1}", Pos(x0, y, sz.BELT_CLAMP_SCREW_Z) * rot * drilled_hole(M3_TAP, SIDE_TAP_DEPTH)))
+    return cuts
 
 
 def build_world():
@@ -89,20 +108,12 @@ def build_world():
             fillet(outer, R_OUTER)
             fillet(inner, R_INNER)
         extrude(amount=THICKNESS)
-        mid_z = REAR_Z + THICKNESS / 2
-        for (x, y), d in [(p, M3_TAP) for p in STANDOFF_HOLES + SWITCH_HOLES] \
-                + [((x, JOINT_Y), M3_CLEAR) for x in JOINT_X] + [(p, M2_CLEAR) for p in MICROSWITCH_HOLES]:
-            with Locations((x, y, mid_z)):
-                Cylinder(d / 2, THICKNESS, mode=Mode.SUBTRACT)
-        front = REAR_Z + THICKNESS
-        for x in JOINT_X:
-            with Locations((x, JOINT_Y, front - CBORE_DEPTH / 2)):
-                Cylinder(CBORE_D / 2, CBORE_DEPTH, mode=Mode.SUBTRACT)
-        for x0, direction in ((LEFT_X, 1), (RIGHT_X, -1)):
-            for y in sz.BELT_CLAMP_SCREW_Y:
-                with Locations(Pos(x0 + direction * SIDE_TAP_DEPTH / 2, y, sz.BELT_CLAMP_SCREW_Z) * Rot(0, 90, 0)):
-                    Cylinder(M3_TAP / 2, SIDE_TAP_DEPTH, mode=Mode.SUBTRACT)
-    return part.part
+    cuts = features()
+    check_hole_walls(cuts)
+    plate = part.part
+    for _, cut in cuts:
+        plate -= cut
+    return plate
 
 
 def build():

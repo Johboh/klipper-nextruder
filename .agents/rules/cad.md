@@ -17,6 +17,16 @@
   The same holds in `BuildSketch`: `Rectangle(...).moved(...)` adds the unmoved
   rectangle (the PCB holder's clip rectangle cut the plate off at Z 100). Check a
   new part's bounding box against its intended extents after every build.
+- **Model holes as they are cut, and check the walls between them.** A CNC part
+  builds its holes from a `features()` list, one solid per hole as machined:
+  blind drilled holes use `cad.common.drilled_hole` (with the 118° drill point),
+  and countersinks and counterbores take their real shape. `build_world()` calls
+  `cad.common.check_hole_walls` on that list (>= 0.8 mm of metal between any two
+  holes) before subtracting. The Sovol front plate's left joint counterbore sat
+  0.09 mm from a belt-clamp hole's drill point: no assembly check sees walls
+  inside one part. Size every feature for the tool that cuts it, too: a 1/8"
+  90° chamfer bit cuts at most about 1.55 mm wide, so a wider countersink gets a
+  shallow counterbore above it.
 - **No fillet on an edge that ends at a mating face.** Select the edges to round
   by position, not all edges along an axis: a part that butts against another
   (the Sovol top bridge's front edge on the front plate) keeps square corners

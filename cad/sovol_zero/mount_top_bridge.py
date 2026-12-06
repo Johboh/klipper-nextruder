@@ -3,8 +3,8 @@
 Replaces the top of the stock slide plate: it sits on the X carriage block and
 reaches 4.9 mm past the block's front face.  4x M3x8 countersunk screws
 (ISO 10642, head Ø6.0 nominal, 90°) go into the block's tapped holes (3 mm of
-thread, as stock), their heads just below the top face in 90° countersinks
-(Ø6.6 at the face); the two rear countersinks open through the rear edge (on the
+thread, as stock), their heads 0.3 mm below the top face (Ø6.6 x 0.3 counterbore
+over a 90° countersink to Ø6.0); the two rear countersinks open through the rear edge (on the
 block's rear face).  The
 front plate (``mount_front_plate.py``) bears on its front edge and is held by
 4x M3x8 low-head screws from the plate's front counterbores into tapped holes in
@@ -13,13 +13,14 @@ that edge.
 Geometry is defined in Sovol world coordinates and exported in the Nextruder
 frame at its assembly position.
 
-CAM (Makera, 5 mm 6061/6082 plate, nested with the front plate):
-* Op 1, top face up: 4x Ø3.4 through holes, 90° countersinks to Ø6.6 (chamfer
-  / countersink bit), 1x Ø2.5 x 4.5 blind hole for the PCB holder's foot
-  (``interface.HOLDER_ANCHOR_HOLES``, tap M3 with a bottoming tap, >= 3.5 mm of
-  thread; the carriage block is underneath), outer contour.
+CAM (5 mm 6061 plate, nested with the front plate; step by step for a Makera in
+``README.md``):
+* Op 1, top face up: 4x Ø3.4 through holes, Ø6.6 x 0.3 counterbores over 90°
+  countersinks to Ø6.0, 1x Ø2.5
+  through hole for the PCB holder's foot (``interface.HOLDER_ANCHOR_HOLES``),
+  thread M3; outer contour.  The M3x5 in it ends 2 mm above the carriage block.
 * Op 2, part standing on its rear edge (front edge up): 4x M3 tap holes
-  (Ø2.5 x 6.5 deep, centred on the 5 mm thickness), tap M3.
+  (Ø2.5 x 6.5 deep, centred on the 5 mm thickness), thread M3 6 mm deep.
 
 Run: ``.venv\\Scripts\\python -X utf8 -m cad.sovol_zero.mount_top_bridge``.
 """
@@ -31,7 +32,7 @@ from pathlib import Path
 from build123d import Box, BuildPart, Cone, Cylinder, Locations, Mode, Pos, Rot, fillet, Axis
 
 from cad import interface as nx
-from cad.common import export_part
+from cad.common import check_hole_walls, drilled_hole, export_part
 from cad.render import PART_COLORS
 from cad.sovol_zero import sovol_zero as sz
 from cad.sovol_zero.mount_front_plate import JOINT_X, JOINT_Y, M3_CLEAR, M3_TAP
@@ -46,10 +47,35 @@ BOTTOM_Y: float = sz.X_BLOCK_Y[1]
 X_RANGE: tuple[float, float] = (25.0, 60.0)
 Z_RANGE: tuple[float, float] = (sz.X_BLOCK_Z[0], sz.MOUNT_PLATE_REAR_Z)  # rear edge on the block's rear face
 JOINT_TAP_DEPTH: float = 6.5
-CSINK_D: float = 6.6      # ISO 10642 M3: head Ø6.0 (actual), 90°: sits 0.3 mm below the face
+# ISO 10642 M3 head: Ø6.0 (actual), 90°.  It sits 0.3 mm below the top face (the PCB holder's foot
+# rests there) in a Ø6.6 x 0.3 counterbore over a 90° countersink from Ø6.0: a 1.3 mm wide chamfer,
+# within a 1/8" (Ø3.175) 90° chamfer bit; a plain countersink to Ø6.6 at the face (1.6 wide) is not.
+CSINK_D: float = 6.0
 CSINK_DEPTH: float = (CSINK_D - M3_CLEAR) / 2
+HEAD_RECESS: tuple[float, float] = (6.6, 0.3)   # counterbore Ø, depth
 R_OUTER: float = 2.0
-ANCHOR_TAP_DEPTH: float = 4.5   # of 5: the block is underneath
+
+
+def features() -> list[tuple[str, object]]:
+    """What gets cut, one solid per hole as machined (Sovol world): the block screw holes with their
+    counterbore and countersink, the PCB holder's M3, and the front edge's blind M3 holes with their 118°
+    drill points."""
+
+    rd, rh = HEAD_RECESS
+    top = BOTTOM_Y + THICKNESS
+    cuts = []
+    for i, (x, z) in enumerate(sz.X_BLOCK_HOLES):
+        cuts.append((f"block {i + 1}",
+                     Pos(x, BOTTOM_Y + THICKNESS / 2, z) * Rot(90, 0, 0) * Cylinder(M3_CLEAR / 2, THICKNESS)
+                     + Pos(x, top - rh - CSINK_DEPTH / 2, z) * Rot(-90, 0, 0) * Cone(M3_CLEAR / 2, CSINK_D / 2, CSINK_DEPTH)
+                     + Pos(x, top - rh / 2, z) * Rot(-90, 0, 0) * Cylinder(rd / 2, rh)))
+    loc = sz.nextruder_location()
+    for i, (x, y) in enumerate(nx.HOLDER_ANCHOR_HOLES):   # PCB holder foot: M3 through (a blind one would leave 0.5 mm)
+        p = (loc * Pos(x, y, nx.HOLDER_ANCHOR_SEAT_Z)).position
+        cuts.append((f"holder {i + 1}", Pos(p.X, p.Y - THICKNESS / 2, p.Z) * Rot(90, 0, 0) * Cylinder(M3_TAP / 2, THICKNESS)))
+    for i, x in enumerate(JOINT_X):                       # from the front edge, along -Z
+        cuts.append((f"joint {i + 1}", Pos(x, JOINT_Y, Z_RANGE[1]) * drilled_hole(M3_TAP, JOINT_TAP_DEPTH)))
+    return cuts
 
 
 def build_world():
@@ -61,20 +87,12 @@ def build_world():
             Box(x1 - x0, THICKNESS, z1 - z0)
         # round only the two rear corners: the front edge sits flush on the plate's rear face
         fillet([e for e in part.edges().filter_by(Axis.Y) if abs(e.center().Z - z0) < 1e-6], R_OUTER)
-        for x, z in sz.X_BLOCK_HOLES:
-            with Locations(Pos(x, BOTTOM_Y + THICKNESS / 2, z) * Rot(90, 0, 0)):
-                Cylinder(M3_CLEAR / 2, THICKNESS, mode=Mode.SUBTRACT)
-            with Locations(Pos(x, BOTTOM_Y + THICKNESS - CSINK_DEPTH / 2, z) * Rot(-90, 0, 0)):  # local +Z = up
-                Cone(M3_CLEAR / 2, CSINK_D / 2, CSINK_DEPTH, mode=Mode.SUBTRACT)
-        loc = sz.nextruder_location()
-        for x, y in nx.HOLDER_ANCHOR_HOLES:                # PCB holder foot: blind M3 from the top
-            p = (loc * Pos(x, y, nx.HOLDER_ANCHOR_SEAT_Z)).position
-            with Locations(Pos(p.X, p.Y - ANCHOR_TAP_DEPTH / 2, p.Z) * Rot(90, 0, 0)):
-                Cylinder(M3_TAP / 2, ANCHOR_TAP_DEPTH, mode=Mode.SUBTRACT)
-        for x in JOINT_X:
-            with Locations((x, JOINT_Y, z1 - JOINT_TAP_DEPTH / 2)):
-                Cylinder(M3_TAP / 2, JOINT_TAP_DEPTH, mode=Mode.SUBTRACT)
-    return part.part
+    cuts = features()
+    check_hole_walls(cuts)
+    bridge = part.part
+    for _, cut in cuts:
+        bridge -= cut
+    return bridge
 
 
 def build():

@@ -1,4 +1,4 @@
-﻿"""Shared build123d output helpers.
+"""Shared build123d output helpers.
 
 Every part script exports its STEP and STL next to the script (the paths the
 project READMEs link to) and a solid-colour multi-view PNG into ``renders/``.
@@ -8,12 +8,39 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from build123d import Location, Shape, export_step, export_stl
+import math
+from itertools import combinations
+
+from build123d import Cone, Cylinder, Location, Pos, Shape, export_step, export_stl
 from OCP.gp import gp_Trsf
 
 from cad.render import RenderPart, render_png
 
 DEFAULT_PART_COLOR: tuple[float, float, float] = (0.38, 0.55, 0.75)
+DRILL_POINT_ANGLE: float = 118.0
+# Least metal between two machined features of one part (holes, counterbores, drill points).
+MIN_HOLE_WALL: float = 0.8
+
+
+def drilled_hole(d: float, depth: float) -> Shape:
+    """A blind drilled hole entering at the origin along -Z: ``depth`` at full Ø, then the 118° drill point."""
+
+    tip = d / 2 / math.tan(math.radians(DRILL_POINT_ANGLE / 2))
+    return Pos(0, 0, -depth / 2) * Cylinder(d / 2, depth) + Pos(0, 0, -depth - tip / 2) * Cone(0.0, d / 2, tip)
+
+
+def check_hole_walls(features: list[tuple[str, Shape]], min_wall: float = MIN_HOLE_WALL) -> float:
+    """Raise if any two machined features (each a solid of what gets cut) leave less than ``min_wall``; return the least."""
+
+    least, bad = math.inf, []
+    for (na, a), (nb, b) in combinations(features, 2):
+        w = a.distance_to(b)
+        least = min(least, w)
+        if w < min_wall:
+            bad.append(f"{na} <-> {nb}: {w:.2f} mm")
+    if bad:
+        raise AssertionError(f"walls under {min_wall} mm between holes: " + "; ".join(bad))
+    return least
 
 
 def matrix_location(

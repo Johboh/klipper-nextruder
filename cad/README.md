@@ -81,12 +81,14 @@ Generic, printed in two parts that each print flat without supports ([`pcb_holde
 - **Bracket:** a ring on the heatsink's 10 x 10 mm inlet post and an arm 3 mm above the motor top to a tab against the plate. Unscrew the QMS inlet, fit the ring (1.1 mm floor, skirts round the post against rotation), screw the inlet back through it: the inlet sits 1.1 mm higher, as with Prusa's Loveboard mount. The inlet's hex stays free for a wrench. Printed on its rear face.
 - **Joint:** `2x` M3x8 countersunk (ISO 10642) from the board side through the plate (`Z 122.5`) into square nuts dropped into the tab's slots from the top; the board covers the heads.
 - **Motor cable:** it leaves the motor top at its rear left and rises through an 8 x 9.5 mm slot in the bracket's arm and tab (`X -6..2`, `Y 17..26.5`, open toward the plate, which closes it), over the plate's top edge and into `J4`. Lay it in before fitting the plate.
-- **Bottom anchor:** a 2 mm foot along the plate's bottom edge sits on the printer mount (`Z 62.2`), runs under the board's bottom edge (0.2 mm below it) and ends in a pad behind the board (`X 8..23.8`), clear of the endstop header `J10` and below the BOOT / RESET buttons. `1x` M3x5 button head goes down through the pad into an M3 tapped hole in the mount (`interface.HOLDER_ANCHOR_HOLES`, `(11.5, 39.0)`, under the buttons, its head 2 mm below their centre), reached from above behind the board with a hex key that passes behind the SWD header and the USB-C. Every printer mount has to provide that seat and that hole; on the Sovol Zero it is a blind hole in the top bridge.
+- **Bottom anchor:** a 2 mm foot along the plate's bottom edge sits on the printer mount (`Z 62.2`), runs under the board's bottom edge (0.2 mm below it) and ends in a pad behind the board (`X 8..23.8`), clear of the endstop header `J10` and below the BOOT / RESET buttons. `1x` M3x5 button head goes down through the pad into an M3 tapped hole in the mount (`interface.HOLDER_ANCHOR_HOLES`, `(11.5, 39.0)`, under the buttons, its head 2 mm below their centre), reached from above behind the board with a hex key that passes behind the SWD header and the USB-C. Every printer mount has to provide that seat and that hole; on the Sovol Zero it is an M3 through hole in the top bridge.
 - **Assembly:** nuts into the plate pocket and the tab slots; screw plate and bracket together; inlet out, ring on the post, inlet back in; M3x5 through the foot into the mount; board onto the plate inside the lips; M3x6 through `H1` from the rear.
 - **Hardware:** `1x` M3x6 ISO 7380, `1x` M3x5 ISO 7380, `2x` M3x8 ISO 10642, `3x` DIN 562 M3 square nuts. PETG or ASA (the plate sits 1 mm from the motor).
 - Not yet: cable strain relief for CAN / 24 V / USB, the cover.
 
 ## Sovol Zero
+
+The mount's parts, hardware and a step-by-step Makera machining guide are in [`sovol_zero/README.md`](sovol_zero/README.md).
 
 Sovol world (as in Sovol's full STEP and the two reference STEPs here): X right, **Y up**, Z toward the front door. Constants are in [`sovol_zero/sovol_zero.py`](sovol_zero/sovol_zero.py).
 

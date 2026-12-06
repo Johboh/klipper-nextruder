@@ -30,18 +30,21 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from build123d import Compound, Cone, Cylinder, Pos, RegularPolygon, Rot, export_step, extrude, import_step, Plane
+from OCP.BRepAdaptor import BRepAdaptor_Surface
+from build123d import (Compound, Cone, Cylinder, GeomType, Plane, Pos, RegularPolygon, Rot, export_step, extrude,
+                       import_step)
 
 from cad import interface as nx
 from cad.render import PART_COLORS, RenderPart, render_png
 from cad.sovol_zero import sovol_zero as sz
-from cad.sovol_zero.mount_top_bridge import CSINK_D as BRIDGE_CSINK_D
-from cad.sovol_zero.mount_front_plate import JOINT_X, JOINT_Y, MICROSWITCH_HOLES, STANDOFF_HOLES, SWITCH_HOLES
+from cad.sovol_zero.mount_top_bridge import HEAD_RECESS as BRIDGE_HEAD_RECESS
+from cad.sovol_zero.mount_front_plate import JOINT_X, JOINT_Y, M3_CLEAR, MICROSWITCH_HOLES, STANDOFF_HOLES, SWITCH_HOLES
 
 HERE = Path(__file__).resolve().parent
 OUT_STEP = HERE / "Sovol_Zero_Mount_Assembly.step"
 OUT_NESTED = HERE / "Sovol_Zero_Mount_CNC_Nested.step"
 OUT_PNG = HERE / "renders" / "Sovol_Zero_Mount_Assembly.png"
+OUT_NESTED_PNG = HERE / "renders" / "Sovol_Zero_Mount_CNC_Nested.png"
 
 FRONT_PLATE = "Front plate"
 TOP_BRIDGE = "Top bridge"
@@ -63,7 +66,7 @@ M3_MINOR: float = 2.4
 M3_LENGTH: float = 8.0
 BLOCK_SCREW: float = 8.0               # ISO 10642 M3x8 (length incl. head): 3 mm into the block
 CSINK_HEAD: tuple[float, float] = (6.0, 1.5)   # ISO 10642 M3 head Ø (actual) x cone height
-CSINK_SINK: float = (BRIDGE_CSINK_D - CSINK_HEAD[0]) / 2   # head top below the bridge top (90°)
+CSINK_SINK: float = BRIDGE_HEAD_RECESS[1]   # head top below the bridge top
 NEXTRUDER_FAN_FRONT_Y: float = -15.0   # head seat of the long screws (Nextruder frame)
 NEXTRUDER_LONG_SCREW: float = 25.0     # -> 5 mm into the standoff
 HEATSINK_FRONT_Y: float = -1.5         # head seat of the centre screw
@@ -146,16 +149,35 @@ def build() -> list[tuple[str, Compound, tuple[float, float, float]]]:
     return items
 
 
+def _check_machining_face_up(part) -> None:
+    """Op 1 cuts from +Z: every countersink and counterbore must open at the part's top face.
+
+    (The bridge once went into the nested STEP upside down, its countersinks on the bed side.)
+    """
+
+    bb = part.bounding_box()
+    top, mid = bb.max.Z, (bb.min.Z + bb.max.Z) / 2
+    for f in part.faces():
+        # vertical cones only: the edge holes' drill points lie on their side
+        cone = f.geom_type == GeomType.CONE and abs(BRepAdaptor_Surface(f.wrapped).Cone().Axis().Direction().Z()) > 0.9
+        bore = f.geom_type == GeomType.CYLINDER and f.radius > M3_CLEAR / 2 + 0.5 and f.bounding_box().size.Z < 4.9
+        if (cone or bore) and f.bounding_box().min.Z < mid:
+            raise AssertionError(f"{part.label}: a countersink / counterbore opens away from the machining face "
+                                 f"(top at {f.bounding_box().max.Z:.2f}, part top {top:.2f})")
+
+
 def nested() -> Compound:
     """Both CNC plates flat on Z = 0, machining face up (front plate: front face; bridge: top face)."""
 
     to_world = sz.nextruder_location()
     plate = import_step(PARTS[0][1]).moved(to_world)
-    bridge = import_step(PARTS[1][1]).moved(to_world).moved(Rot(-90, 0, 0))  # top face (+Y) -> +Z
+    bridge = import_step(PARTS[1][1]).moved(to_world).moved(Rot(90, 0, 0))  # top face (+Y) -> +Z
     pb, bb = plate.bounding_box(), bridge.bounding_box()
     plate = plate.moved(Pos(-pb.min.X, -pb.min.Y, -pb.min.Z))
     bridge = bridge.moved(Pos(-bb.min.X, -bb.min.Y + pb.size.Y + 6.0, -bb.min.Z))
     plate.label, bridge.label = "Front plate", "Top bridge"
+    for part in (plate, bridge):
+        _check_machining_face_up(part)
     return Compound(children=[plate, bridge], label="Sovol_Zero_Mount_CNC_Nested")
 
 
@@ -170,12 +192,17 @@ def main() -> None:
     export_step(Compound(children=children, label="Sovol_Zero_Mount_Assembly"), str(OUT_STEP))
     lay = nested()
     export_step(lay, str(OUT_NESTED))
+    lb = lay.bounding_box()            # before rendering: the render re-parents the children
     render_png([RenderPart(shape, color, label) for label, shape, color in items], OUT_PNG,
                title="Sovol Zero mount: 2x 5 mm CNC plates, standoffs, screws",
                views=(("Front-right", (1.0, -1.0, 0.8)), ("Rear-left", (-1.0, 1.0, 0.8)),
                       ("Left", (-1.0, 0.0, 0.0))))
-    lb = lay.bounding_box()
-    print(f"wrote {OUT_STEP.name}, {OUT_NESTED.name} (blank >= {lb.size.X:.1f} x {lb.size.Y:.1f} mm) and {OUT_PNG.name}")
+    render_png([RenderPart(lay.children[0], PART_COLORS["steel"], "Front plate (front face up)"),
+                RenderPart(lay.children[1], PART_COLORS["blue"], "Top bridge (top face up)")], OUT_NESTED_PNG,
+               title="CNC nesting, Op 1 face up (X right, Y up)",
+               views=(("Top", (0.0, -0.01, 1.0)), ("Isometric", (0.6, -0.8, 0.9))))
+    print(f"wrote {OUT_STEP.name}, {OUT_NESTED.name} (blank >= {lb.size.X:.1f} x {lb.size.Y:.1f} mm), "
+          f"{OUT_PNG.name} and {OUT_NESTED_PNG.name}")
 
 
 if __name__ == "__main__":
