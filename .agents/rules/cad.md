@@ -76,6 +76,14 @@
   README claimed the motor cleared the carriage at the stock depth from bounding
   boxes; the solids showed the motor runs through the right belt clamp, its
   screw and the slide-plate flange, which moved the whole mount 11.3 mm forward.
+- **A reference cut from the full printer STEP must keep every solid that passes
+  through the cut box, not only the ones inside it.** `extract_bed_reference.py`
+  kept solids wholly inside the bed box, which dropped the 240 mm Z lead screws,
+  so `verify_assembly.py` passed bed spacers that the lead screw runs straight
+  through. Before trusting a new part's fit, list every solid of the full STEP
+  whose bounding box meets the part's volume (all bed heights included) and make
+  sure each one is in the check scene. Parts fixed to the frame (lead screws)
+  stay put when the scene lifts the bed.
 - **Section a stock part before designing around it** (cut it at a few planes,
   list its cylindrical faces = holes, plot a front view with matplotlib). The
   Sovol "install plate" turned out to be bolted to a bent slide plate that also

@@ -1,4 +1,4 @@
-"""Sovol Zero bed raise: printed 10 mm spacer block, one per side (2 needed, identical).
+"""Sovol Zero bed raise: printed 11 mm spacer block, one per side (2 needed, identical).
 
 The Nextruder nozzle sits 11 mm higher than the stock nozzle
 (``sovol_zero.NEXTRUDER_TIP``), more than the 2.45 mm the bed can rise before
@@ -10,11 +10,15 @@ top is flat (Y 112.75) under the whole rectangle, except for a raised pad
 the outer side.
 
 One block per side under all four screws lifts the whole bed (support plate,
-load-cell plate, heater, sheet, wiper) by ``BED_RAISE`` = 10 mm and spreads the
+load-cell plate, heater, sheet, wiper) by ``BED_RAISE`` = 11 mm and spreads the
 clamp load over 20 x 54 mm instead of four small rings.  A 3.5 mm relief on its
-underside clears the pad and its screw heads (0.5 mm).  M3x20 screws then engage
-the same 3 mm of thread as stock.  The bed can still rise 1.10 mm above the new
-nozzle tip (stock: 2.10 mm).
+underside clears the pad and its screw heads (0.5 mm).  The Z lead screw (Ø8,
+fixed to the frame, top at Y 127.40 with the bed at the top of its travel) runs
+up through the block on the outer screw line, midway between the screws: a slot
+(1.5 mm radial clearance) open to the outer edge lets it pass at every bed height,
+and lets the block slide in sideways once the support plate is unscrewed and
+lifted.  M3x22 screws replace the M3x10.  The bed can still rise 2.10 mm above
+the new nozzle tip, as stock.
 
 Frame (as installed on the left connector): X = Sovol X, Y = Sovol -Z, Z = Sovol Y
 (up), origin at the centre of the screw rectangle on the connector top; the
@@ -50,6 +54,10 @@ CORNER_R: float = 3.0
 RELIEF_X: tuple[float, float] = (-6.0 - MARGIN, 0.75)
 RELIEF_HALF_LENGTH: float = 13.5
 RELIEF_HEIGHT: float = 3.5
+# Z lead screw: Ø8 on the outer screw line (X -6 from the rectangle centre), midway along Z.
+LEAD_SCREW_XZ: tuple[float, float] = (-SCREW_PITCH[0] / 2, 0.0)
+LEAD_SCREW_D: float = 8.0
+LEAD_SLOT_W: float = LEAD_SCREW_D + 2 * 1.5
 
 SIZE: tuple[float, float] = (SCREW_PITCH[0] + 2 * MARGIN, SCREW_PITCH[1] + 2 * MARGIN)
 HOLES: tuple[tuple[float, float], ...] = tuple((sx * SCREW_PITCH[0] / 2, sy * SCREW_PITCH[1] / 2)
@@ -66,13 +74,19 @@ def build():
         x0, x1 = RELIEF_X
         with Locations(((x0 + x1) / 2 - 0.5, 0, RELIEF_HEIGHT / 2)):  # runs out through the outer edge
             Box(x1 - x0 + 1.0, 2 * RELIEF_HALF_LENGTH, RELIEF_HEIGHT, mode=Mode.SUBTRACT)
+        lx, lz = LEAD_SCREW_XZ
+        with Locations((lx, lz, HEIGHT / 2)):                          # round end around the screw
+            Cylinder(LEAD_SLOT_W / 2, HEIGHT, mode=Mode.SUBTRACT)
+        out = -SIZE[0] / 2 - 1.0                                       # open through the outer edge
+        with Locations(((lx + out) / 2, lz, HEIGHT / 2)):
+            Box(lx - out, LEAD_SLOT_W, HEIGHT, mode=Mode.SUBTRACT)
     return part.part
 
 
 def main() -> None:
     spacer = build()
     export_part(spacer, NAME, HERE, color=PART_COLORS["orange"],
-                label="Sovol Zero: bed spacer block 10 mm (printed, 2x)")
+                label=f"Sovol Zero: bed spacer block {HEIGHT:g} mm (printed, 2x)")
     print(f"{NAME}: {spacer.volume:.0f} mm3, {SIZE[0]:.0f} x {SIZE[1]:.0f} x {HEIGHT:.0f} mm")
 
 

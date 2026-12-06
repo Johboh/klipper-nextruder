@@ -31,7 +31,7 @@ The Nextruder connectors use the same pinout as the stock Prusa LoveBoard (check
 
 - The **Nextruder is the reference frame** for all generic parts (origin at the nozzle tip). The interface is in [`cad/interface.py`](cad/interface.py) and [`cad/README.md`](cad/README.md).
 - The printer-specific mount holds the Nextruder on three M3 holes in the heatsink rear face with **10 mm standoffs**, and carries the PCB holder and printed parts.
-- **Sovol Zero:** the extruder motor overhangs the X rail, so the nozzle sits 11 mm higher than stock; the bed is raised 10 mm on two printed spacer blocks to reach it. The stock belt clamps stay exactly in place.
+- **Sovol Zero:** the extruder motor overhangs the X rail, so the nozzle sits 11 mm higher than stock; the bed is raised 11 mm on two printed spacer blocks to reach it (slotted around the Z lead screws, M3x22 instead of the stock M3x10). The stock belt clamps stay exactly in place.
 - Part cooling reuses the existing Core One `5015` 5V blower.
 
 ## Repository layout

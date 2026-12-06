@@ -1,4 +1,4 @@
-"""Sovol Zero bed raised 10 mm on two printed spacer blocks (``bed_spacer.py``).
+"""Sovol Zero bed raised ``BED_RAISE`` (11 mm) on two printed spacer blocks (``bed_spacer.py``).
 
 Loads the bed reference (``cad/references/sovol_zero_bed.step``, see
 ``extract_bed_reference.py``) and splits it into
@@ -6,8 +6,10 @@ Loads the bed reference (``cad/references/sovol_zero_bed.step``, see
 * the carriers that stay: the two Z slider connectors with their Z blocks,
   lead-screw nuts, thread inserts and screws (everything inside the connectors'
   X bands, except the bed's own screws);
+* the two Z lead screws (Ø8, fixed to the frame: they do not move with the bed),
+  which run up through the connectors and the spacers;
 * the stock support-plate screws (4x M3x10 per side, Y 104.75..117.75), replaced
-  by M3x20;
+  by M3x22;
 * the bed that is raised by ``BED_RAISE``: support plate, load-cell plate,
   heater, sheets, edge plate, wiper brush and their screws.
 
@@ -36,39 +38,44 @@ OUT_PNG = HERE / "renders" / "Sovol_Zero_Bed_Raise.png"
 CARRIER_X: tuple[tuple[float, float], ...] = ((-95.0, -53.0), (127.9, 170.0))  # the two connectors
 PLATE_SCREW_Y: tuple[float, float] = (104.75, 117.75)  # stock M3x10, head on the plate (top 114.75)
 SEAT_Y: float = 112.75          # connector boss top = support plate underside at the screws
-SCREW_LENGTH: float = 20.0
+SCREW_LENGTH: float = 22.0   # stock M3x10 + BED_RAISE, rounded up to a stock length
 SCREW_HEAD: tuple[float, float] = (5.5, 3.0)
 SCREW_MINOR: float = 2.4
 
 CARRIERS = "Z connectors, blocks, nuts (stay)"
-BED = "Bed (raised 10 mm)"
-SPACERS = "Bed spacer blocks 10 mm (printed, 2x)"
-SCREWS = "M3x20 (replace the M3x10)"
+LEAD_SCREWS = "Z lead screws (frame, fixed)"
+BED = f"Bed (raised {sz.BED_RAISE:g} mm)"
+SPACERS = f"Bed spacer blocks {sz.BED_RAISE:g} mm (printed, 2x)"
+SCREWS = f"M3x{SCREW_LENGTH:g} (replace the M3x10)"
 
 
 def _close(a: float, b: float) -> bool:
     return abs(a - b) < 0.05
 
 
-def split() -> tuple[list[Compound], list[Compound], list[tuple[float, float]]]:
-    """Return (carriers, bed, support-plate screw positions (X, Z)) at the reference pose."""
+def split() -> tuple[list[Compound], list[Compound], list[tuple[float, float]], list[Compound]]:
+    """Return (carriers, bed, support-plate screw positions (X, Z), lead screws) at the reference pose."""
 
-    carriers, bed, screws = [], [], []
+    carriers, bed, screws, leads = [], [], [], []
     for _, shape in sz.leaf_solids(sz.BED_STEP):
         bb = shape.bounding_box()
-        if _close(bb.min.Y, PLATE_SCREW_Y[0]) and _close(bb.max.Y, PLATE_SCREW_Y[1]):
+        if bb.size.Y > 100.0:                                   # the Z lead screws (240 mm long)
+            leads.append(shape)
+        elif _close(bb.min.Y, PLATE_SCREW_Y[0]) and _close(bb.max.Y, PLATE_SCREW_Y[1]):
             screws.append(((bb.min.X + bb.max.X) / 2, (bb.min.Z + bb.max.Z) / 2))
         elif any(x0 <= bb.min.X and bb.max.X <= x1 for x0, x1 in CARRIER_X) and bb.size.Y < 45.0:  # the M3x45 hang from the plate
             carriers.append(shape)
         else:
             bed.append(shape)
-    return carriers, bed, screws
+    assert len(leads) == 2, f"expected the 2 Z lead screws in {sz.BED_STEP.name}, found {len(leads)}"
+    return carriers, bed, screws, leads
 
 
 def scene(lift: float = 0.0) -> list[tuple[str, Compound, tuple[float, float, float]]]:
-    """Carriers at the reference pose; bed, spacers and screws raised by BED_RAISE (+ lift for all)."""
+    """Carriers at the reference pose; bed, spacers and screws raised by BED_RAISE (+ lift for all but the
+    lead screws, which stay with the frame)."""
 
-    carriers, bed, screw_xz = split()
+    carriers, bed, screw_xz, leads = split()
     up = Pos(0, sz.BED_RAISE, 0)
     spacer = import_step(SPACER_STEP)
     spacers, screws = [], []
@@ -82,6 +89,7 @@ def scene(lift: float = 0.0) -> list[tuple[str, Compound, tuple[float, float, fl
         screws.append(Pos(x, head_y - SCREW_LENGTH / 2, z) * Rot(90, 0, 0) * Cylinder(SCREW_MINOR / 2, SCREW_LENGTH))
     lift_all = Pos(0, lift, 0)
     return [
+        (LEAD_SCREWS, Compound(children=leads), (0.70, 0.70, 0.72)),
         (CARRIERS, Compound(children=carriers).moved(lift_all), (0.45, 0.47, 0.52)),
         (BED, Compound(children=bed).moved(lift_all * up), (0.80, 0.72, 0.45)),
         (SPACERS, Compound(children=spacers).moved(lift_all), (0.95, 0.52, 0.12)),

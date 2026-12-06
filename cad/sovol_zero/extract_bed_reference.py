@@ -5,7 +5,8 @@ writes ``cad/references/sovol_zero_bed.step``: every part of the moving bed
 (sheet, magnetic sheet, heater, edge plate, load-cell plate, support plate,
 screws, wiper brush) and what carries it (the two Z slider connectors, their
 MGN9 Z blocks and lead-screw nuts), at the same pose as the other references
-(sheet top Y 129.65).  The STEP writer drops the part names (every solid is
+(sheet top Y 129.65).  The two Z lead screws reach far outside the bed box but
+run up through the connectors (and the bed spacers), so they are kept whole.  The STEP writer drops the part names (every solid is
 "SOLID"); ``bed_raise.py`` tells the parts apart by position.
 
 Run: ``.venv\\Scripts\\python -X utf8 -m cad.sovol_zero.extract_bed_reference <SOVOL_ZERO_3D_full.step>``.
@@ -30,8 +31,10 @@ def main(full_step: str) -> None:
     keep = []
     for label, shape in sz.leaf_solids(Path(full_step)):
         bb = shape.bounding_box()
-        if (BOX_X[0] <= bb.min.X and bb.max.X <= BOX_X[1] and BOX_Y[0] <= bb.min.Y and bb.max.Y <= BOX_Y[1]
-                and BOX_Z[0] <= bb.min.Z and bb.max.Z <= BOX_Z[1]):
+        inside = (BOX_X[0] <= bb.min.X and bb.max.X <= BOX_X[1] and BOX_Y[0] <= bb.min.Y and bb.max.Y <= BOX_Y[1]
+                  and BOX_Z[0] <= bb.min.Z and bb.max.Z <= BOX_Z[1])
+        lead_screw = "lead_screw" in label and "nut" not in label
+        if inside or lead_screw:
             shape.label = label
             keep.append(shape)
     export_step(Compound(children=keep, label="Sovol_Zero_Bed"), str(sz.BED_STEP))

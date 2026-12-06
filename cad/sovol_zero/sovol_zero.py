@@ -100,10 +100,11 @@ MOUNT_PLATE_FRONT_Z: float = BELT_CLAMP_SCREW_Z + 2.5
 #  * Y: the motor (bottom at Nextruder Z 66.24) clears the top bridge on the block
 #    and the upper right standoff hole (Z 61.24) stays 4.5 mm above the right clamp's
 #    upper tapped hole                                       -> 11.0 mm above stock.
-# The bed is raised 10 mm on printed spacers (bed_spacer.py) to reach it.
+# The bed is raised 11 mm on printed spacers (bed_spacer.py) to reach it, which keeps
+# the stock 2.10 mm of lift above the tip.
 NEXTRUDER_TIP: tuple[float, float, float] = (35.90, 141.00,
                                              MOUNT_PLATE_FRONT_Z + nx.STANDOFF_LENGTH + nx.HEATSINK_REAR_Y)
-BED_RAISE: float = 10.0
+BED_RAISE: float = 11.0
 # X limit switch on the plate's front face (Z 367.82), two options:
 # * the stock switch, turned 180° about X (its stock mounting face seats on the
 #   plate, the plunger still points to -X) and 4 mm left of stock; plunger at
