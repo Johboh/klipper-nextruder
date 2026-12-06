@@ -24,7 +24,7 @@ The Nextruder connectors use the same pinout as the stock Prusa LoveBoard (check
 - **Electrically sound over identical:** the board must be correct, not a copy. Components may change where the larger board allows, as long as the circuit stays correct and earlier review feedback is not undone.
 - **Cost:** prefer JLCPCB **Basic** parts (and Preferred parts, which also carry no setup fee) wherever the specs allow. Each remaining Extended part must be justified.
 - **Manufacturing:** JLCPCB 4-layer, single-sided SMT, Economic PCBA. Through-hole connectors are hand-soldered.
-- **Board outline:** 58 x 63 mm, stepped, vertical right behind the extruder motor with **every part and connector on F.Cu facing the rear**, away from the motor (agreed 2026-12-06; replaces the 80 x 43 board that faced the motor). The bare B.Cu side is 2.5 mm from the motor back; hand-soldered through-hole pins there are cut to 1.5 mm. The board reaches up to just under the Nextruder filament inlet with the plugs mated, and down to just above the printer mount. One M3 hole near the board centre holds it in a printed holder (designed later); a screw head on the motor side has to fit the 2.5 mm gap (button head). Details and drawings: [`cad/README.md`](cad/README.md).
+- **Board outline:** 58 x 63 mm, stepped, vertical right behind the extruder motor with **every part and connector on F.Cu facing the rear**, away from the motor (agreed 2026-12-06; replaces the 80 x 43 board that faced the motor). The bare B.Cu side lies on a printed 4 mm holder plate 1 mm behind the motor back; hand-soldered through-hole pins there are cut to 1.5 mm. The board reaches up to just under the Nextruder filament inlet with the plugs mated, and down to just above the printer mount. One M3 hole near the board centre holds it on the holder (M3x6 button head from the rear into a square nut); lips round the corners stop it turning, and the holder hangs from a ring under the Nextruder's filament inlet. Details and drawings: [`cad/README.md`](cad/README.md).
 - **Connectors** (seen from the front of the printer): heater Micro-Fit, hotend and heatbreak thermistors, print fan and heatsink fan in one line on the left edge; load cell and filament sensor on the right edge; the extruder motor, USB-C and the XT30 (CAN + 24 V) on the top edge, cables leaving upward. All CLIK-Mates are right-angle headers with their mouths on the edge, so the stock Nextruder cables plug in sideways or from above. The X endstop and the 24 V aux fan are vertical JST-XH, plugged from the rear, like the buttons.
 
 ### Mechanical (`cad/`)
@@ -44,9 +44,9 @@ Follows the can-loveboard structure:
 
 ## To do
 
-1. **Printed PCB carrier/cover:**
-   - Hold the board on its one M3 hole (`H1`, near the centre) plus edge support; the hole locks with the carrier.
-   - Keep the CLIK-Mate connectors on both side edges accessible.
+1. **Printed PCB holder/cover:**
+   - Holder plate, board screw, corner lips and inlet ring: first version in [`cad/pcb_holder/`](cad/pcb_holder/) (see [`cad/README.md`](cad/README.md#pcb-holder)). Still open: zip-tie support for the CAN / 24 V / USB cables on the holder.
+   - Cover: keep the CLIK-Mate connectors on both side edges accessible.
    - Provide openings, all on the rear (parts) side, for the endstop and 24 V aux fan headers, the USB-C port, the XT30 (CAN + 24 V) and the motor plug (top edge, cables upward), and the BOOT/RESET buttons (bottom edge).
    - Securely clamp (strain-relieve) the 24 V and CAN cables.
 2. **Sovol Zero mount:** small, simple CNC part(s) implementing the interface, plus an X-endstop.

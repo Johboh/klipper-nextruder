@@ -1,7 +1,8 @@
 """Sovol Zero integration: Nextruder + PCB on the mount, with the stock carriage parts we keep.
 
-Composes the Nextruder reference, the populated board STEP (at its interface
-position; the part that will hold it is not designed yet), the mount items
+Composes the Nextruder reference (its filament inlet raised by the PCB holder's
+ring), the PCB holder plate and bracket (``cad/pcb_holder``) with their screws
+and square nuts, the populated board STEP on the plate, the mount items
 (``assembly.build()``), the stock belt clamps with their screws, both X limit
 switch options at their places on the plate front (the stock switch,
 ``sovol_zero.x_switch_location()``, and the compact microswitch,
@@ -21,6 +22,9 @@ from build123d import Box, Compound, Pos, export_step, import_step
 
 from cad.preview import PreviewPart, render_preview
 from cad.references.nextruder import load_nextruder
+from cad.pcb_holder import bracket as holder_bracket
+from cad.pcb_holder import holder
+from cad.pcb_holder import plate as holder_plate
 from cad.references.pcb import load_pcb
 from cad.sovol_zero import sovol_zero as sz
 from cad.sovol_zero.assembly import build as build_mount
@@ -32,6 +36,12 @@ CROP = Pos(40.0, 200.0, 355.0) * Box(150.0, 160.0, 80.0)
 
 NEXTRUDER = "Nextruder"
 PCB = "PCB"
+HOLDER_PLATE = "PCB holder plate"
+HOLDER_BRACKET = "PCB holder bracket"
+HOLDER_SCREWS = "Holder screws (H1 M3x6, 2x M3x8 csk, M3x5 foot)"
+HOLDER_NUTS = "Holder M3 square nuts"
+HOLDER_PLATE_STEP = holder_plate.HERE / f"{holder_plate.NAME}.step"
+HOLDER_BRACKET_STEP = holder_bracket.HERE / f"{holder_bracket.NAME}.step"
 CLAMPS = "Belt clamps"
 SWITCH = "Stock switch"
 MICRO = "Micro (option)"
@@ -42,8 +52,13 @@ def scene() -> tuple[list[tuple[str, Compound, tuple[float, float, float]]], lis
     """Return (toolhead + carriage items in the Sovol world, gantry crop)."""
 
     loc = sz.nextruder_location()
-    items = [(NEXTRUDER, load_nextruder().moved(loc), (0.70, 0.72, 0.76)),
-             (PCB, load_pcb().moved(loc), (0.15, 0.45, 0.25))]
+    screws, nuts = holder.hardware()
+    items = [(NEXTRUDER, load_nextruder(inlet_lift=holder.INLET_LIFT).moved(loc), (0.70, 0.72, 0.76)),
+             (PCB, load_pcb().moved(loc), (0.15, 0.45, 0.25)),
+             (HOLDER_PLATE, import_step(HOLDER_PLATE_STEP).moved(loc), (0.12, 0.62, 0.62)),
+             (HOLDER_BRACKET, import_step(HOLDER_BRACKET_STEP).moved(loc), (0.55, 0.35, 0.75)),
+             (HOLDER_SCREWS, Compound(children=screws).moved(loc), (0.15, 0.15, 0.17)),
+             (HOLDER_NUTS, Compound(children=nuts).moved(loc), (0.55, 0.56, 0.58))]
     items += [(label, shape.moved(loc), color) for label, shape, color in build_mount()]
     stock = sz.leaf_solids(sz.STOCK_TOOL_MOUNT_STEP)
     items.append((CLAMPS, Compound(children=sz.select(stock, "06025", "GB-T-70")), (0.30, 0.45, 0.85)))

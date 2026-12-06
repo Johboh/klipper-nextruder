@@ -29,18 +29,18 @@ All generic dimensions are in [`interface.py`](interface.py) and use this frame:
 
 ## PCB envelope
 
-The PCB stands vertical right behind the extruder motor with **F.Cu (every part and every connector) facing the rear**, away from the motor: the bare B.Cu side faces the motor back across a 2.5 mm gap, and the buttons, LEDs and plugs are reached from behind. This replaced the 80 x 43 board (F.Cu toward the motor) on 2026-12-06: the board sits closer to the Nextruder, is narrower and uses the height up to the filament inlet.
+The PCB stands vertical right behind the extruder motor with **F.Cu (every part and every connector) facing the rear**, away from the motor. It lies flat on the printed [PCB holder](#pcb-holder), which sits 1 mm behind the motor back: motor | 1 mm air | 4 mm holder | board. The buttons, LEDs and plugs are reached from behind. This replaced the 80 x 43 board (F.Cu toward the motor) on 2026-12-06: the board sits closer to the Nextruder, is narrower and uses the height up to the filament inlet.
 
 | Item | Value |
 |---|---|
 | Board outline | `X -17..41`, `Z 64..127` (58 x 63 mm), stepped: the printer-right part (`X > 10`, XT30 + USB-C) tops at `Z 117`. The stock Loveboard is 61 x 44 at `X -30..31`, `Z 68.2..112.2` |
-| B.Cu / F.Cu plane | `Y = 28.0` / `29.6`: 2.5 mm behind the motor back (`Y 25.5`) |
-| THT pins in the motor shadow (`X -9..33`, `Z 66.2..109.2`) | XT30 (part), JST-XH `J10`/`J11`, SWD `J9`: hand-soldered, tails cut to **<= 1.5 mm** on B.Cu |
+| B.Cu / F.Cu plane | `Y = 30.5` / `32.1`: 5 mm behind the motor back (`Y 25.5`): 1 mm air, then the 4 mm holder plate (`Y 26.5..30.5`) |
+| THT pins in the motor shadow (`X -9..33`, `Z 66.2..109.2`) | XT30 (part), JST-XH `J10`/`J11`, SWD `J9`: hand-soldered, tails cut to **<= 1.5 mm** on B.Cu (they sit in 2 mm pockets in the holder) |
 | Height limit | Nothing above the filament inlet (`Z 131.4`) with the plugs mated: XT30 plug ~14 mm above `Z 117`, CLIK-Mate `J4` ~4.4 mm above `Z 127`. A USB-C cable (flashing only) sticks out ~20 mm |
 | Bottom | `Z 64`, 1.8 mm above the Sovol top bridge (`Z 62.2`) |
-| Rearmost generic point (parts, vertical JST-XH plugs, holder) | `Y = 46` |
-| Printer-specific carriage zone | `Y 25.5..56`, below `Z = 64`: reserved for the printer mount (rail block, bridge, belts) |
-| Board mounting | `1x` M3 (3.2 mm), `H1` at `(0.5, 96.5)`, near the board centre and inside the motor shadow: a screw head on the motor side must fit the 2.5 mm gap (button head ISO 7380, 1.65 mm), or the screw enters from the rear. The printed holder is designed later; the hole locks with it |
+| Rearmost generic point (parts, vertical JST-XH plugs, holder, cover) | `Y = 48.5` (our budget, not a measured printer stop; moved back 2.5 mm with the board) |
+| Printer-specific carriage zone | `Y 25.5..58.5`, below `Z = 64`: reserved for the printer mount (rail block, bridge, belts), except the PCB holder's foot, which the mount carries on a seat at `Z 62.2` with one M3 tapped hole |
+| Board mounting | `1x` M3 (3.2 mm), `H1` at `(0.5, 96.5)`, near the board centre and inside the motor shadow: M3x6 button head (ISO 7380) from the rear into a DIN 562 square nut in the holder |
 
 KiCad's top view looks at F.Cu, i.e. at the board **from the rear**, so X is mirrored: `x = 141 - X`, `y = 227 - Z` (envelope `x 100..158`, `y 100..163`). Helpers: `interface.kicad_to_nextruder()` / `nextruder_to_kicad()`; [`references/pcb.py`](references/pcb.py) loads the board STEP with the same transform.
 
@@ -65,6 +65,26 @@ Sides as seen from the front of the printer. Every CLIK-Mate is a right-angle `5
 | J4 extruder motor | `(2.1, 104.2)` | `(3.0, 121.7)`, top edge |
 | J14 load cell, J2 filament sensor | `X 25.5`, `Z 91.0 / 79.1` | printer-right edge `X 35.7`, `Z 86.5 / 74.0` |
 | J8 USB-C, J7 XT30 | | `(18.0, 113.3)`, `(32.5, 110.7)`, top of the lower step |
+
+
+## PCB holder
+
+Generic, printed in two parts that each print flat without supports ([`pcb_holder/`](pcb_holder/); shared dimensions and hardware in [`holder.py`](pcb_holder/holder.py)).
+
+| Plate ([`plate.py`](pcb_holder/plate.py)) | Bracket ([`bracket.py`](pcb_holder/bracket.py)) |
+|---|---|
+| ![PCB holder plate](pcb_holder/renders/PCB_Holder_Plate.png) | ![PCB holder bracket](pcb_holder/renders/PCB_Holder_Bracket.png) |
+
+- **Plate** `Y 26.5..30.5`, the board outline + 0.3 mm, 1 mm behind the motor back; the board lies flat on it. 2 mm pockets on the board side take the THT pin tails (`J10`, `J11`, `J9`, `J7`, the USB-C shell); windows through it keep the thermal vias under `U4` (stepper driver) and `U8` in free air. Printed flat, board side up.
+- **Board screw:** `1x` M3x6 button head (ISO 7380) from the rear through `H1` into a DIN 562 M3 square nut. The nut drops into a pocket on the plate's motor side before the holder goes on; the 1 mm air gap keeps it in. The screw tip ends 0.6 mm in front of the motor.
+- **Corner lips** (1.5 mm wide, 0.2 mm off the edge, up to 0.2 mm below F.Cu) hold the rounded corners and edges where no plug sits on the edge: both bottom corners (above `Z 64`), the printer-right edge from `J14` up round the corner beside the XT30, the printer-right side of the tall part (beside the USB-C plug) and the top edge left of `J4`. The printer-left edge and the rest of the top edge are plug mouths.
+- **Bracket:** a ring on the heatsink's 10 x 10 mm inlet post and an arm 3 mm above the motor top to a tab against the plate. Unscrew the QMS inlet, fit the ring (1.1 mm floor, skirts round the post against rotation), screw the inlet back through it: the inlet sits 1.1 mm higher, as with Prusa's Loveboard mount. The inlet's hex stays free for a wrench. Printed on its rear face.
+- **Joint:** `2x` M3x8 countersunk (ISO 10642) from the board side through the plate (`Z 122.5`) into square nuts dropped into the tab's slots from the top; the board covers the heads.
+- **Motor cable:** it leaves the motor top at its rear left and rises through an 8 x 9.5 mm slot in the bracket's arm and tab (`X -6..2`, `Y 17..26.5`, open toward the plate, which closes it), over the plate's top edge and into `J4`. Lay it in before fitting the plate.
+- **Bottom anchor:** a 2 mm foot along the plate's bottom edge sits on the printer mount (`Z 62.2`), runs under the board's bottom edge (0.2 mm below it) and ends in a pad behind the board (`X 8..23.8`), clear of the endstop header `J10` and below the BOOT / RESET buttons. `1x` M3x5 button head goes down through the pad into an M3 tapped hole in the mount (`interface.HOLDER_ANCHOR_HOLES`, `(11.5, 39.0)`, under the buttons, its head 2 mm below their centre), reached from above behind the board with a hex key that passes behind the SWD header and the USB-C. Every printer mount has to provide that seat and that hole; on the Sovol Zero it is a blind hole in the top bridge.
+- **Assembly:** nuts into the plate pocket and the tab slots; screw plate and bracket together; inlet out, ring on the post, inlet back in; M3x5 through the foot into the mount; board onto the plate inside the lips; M3x6 through `H1` from the rear.
+- **Hardware:** `1x` M3x6 ISO 7380, `1x` M3x5 ISO 7380, `2x` M3x8 ISO 10642, `3x` DIN 562 M3 square nuts. PETG or ASA (the plate sits 1 mm from the motor).
+- Not yet: cable strain relief for CAN / 24 V / USB, the cover.
 
 ## Sovol Zero
 
@@ -92,12 +112,14 @@ We do not design a mount for a front-rail printer; this only shows the envelope 
 Run from the repository root with the project venv:
 
 ```
-.venv\Scripts\python -X utf8 -m cad.pcb_envelope
-.venv\Scripts\python -X utf8 -m cad.sovol_zero.fit_envelope
+.venv\Scripts\python -X utf8 -m cad.build
+.venv\Scripts\python -X utf8 cad/verify_assembly.py
 ```
 
+- [`build.py`](build.py) rebuilds every generated output that is older than its script, the `cad` modules that script imports, or the STEPs and board files it reads, upstream first: a change to the front plate or the top bridge also rebuilds the fit test, the assembly with the CNC nesting, and the integration. `--check` only lists what is stale; `--all` rebuilds everything (after a git checkout, when file times say nothing). `verify_assembly.py` refuses to run while anything is stale. A new script that writes an output gets a line in `build.TARGETS`.
+
+- [`pcb_holder/plate.py`](pcb_holder/plate.py) and [`pcb_holder/bracket.py`](pcb_holder/bracket.py) (`-m cad.pcb_holder.plate`, `-m cad.pcb_holder.bracket`) write the PCB holder parts' STEP / STL and their renders in [`pcb_holder/renders/`](pcb_holder/renders/).
 - [`pcb_envelope.py`](pcb_envelope.py) writes the PCB outline review plot ([`renders/PCB_Envelope.png`](renders/PCB_Envelope.png)).
-- [`sovol_zero/fit_envelope.py`](sovol_zero/fit_envelope.py) writes the Sovol Zero envelope fit render.
 - [`preview.py`](preview.py) is a fast flat-shaded renderer for fit/clearance scenes with large reference assemblies. [`render.py`](render.py) (exact hidden-line outlines) is for individual parts; it is too slow for full assemblies.
 - [`verify_geometry.py`](verify_geometry.py) `<generated.step> <reference.step>` compares volume, bounding box and both boolean differences.
 - [`references/`](references/) holds reference models for fit checks only: the Nextruder, the Core One `5015` blower, the empty Sovol Zero frame, and the stock Sovol tool mount with belt clamps.

@@ -19,8 +19,18 @@ NEXTRUDER_STEP = Path(__file__).resolve().parent / "core_one_nextruder_with_nozz
 REFERENCE_NOZZLE_TIP: tuple[float, float, float] = (-2.94, -58.40, 305.76)
 
 
-def load_nextruder() -> Compound:
-    """Return the Nextruder reference in the Nextruder frame (nozzle tip at origin)."""
+def load_nextruder(inlet_lift: float = 0.0) -> Compound:
+    """Return the Nextruder reference in the Nextruder frame (nozzle tip at origin).
+
+    ``inlet_lift`` raises the QMS push-fit filament inlet (the only solid reaching
+    above Z 131) by that much, for a part clamped under it (the PCB holder ring).
+    """
 
     tip = REFERENCE_NOZZLE_TIP
-    return import_step(NEXTRUDER_STEP).moved(Pos(-tip[0], -tip[1], -tip[2]))
+    nextruder = import_step(NEXTRUDER_STEP).moved(Pos(-tip[0], -tip[1], -tip[2]))
+    if not inlet_lift:
+        return nextruder
+    solids = nextruder.solids()
+    inlet = [s for s in solids if s.bounding_box().max.Z > 131.0]
+    assert len(inlet) == 1, f"expected one inlet solid above Z 131, found {len(inlet)}"
+    return Compound(children=[s.moved(Pos(0, 0, inlet_lift)) if s is inlet[0] else s for s in solids])

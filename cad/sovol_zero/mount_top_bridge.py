@@ -15,7 +15,9 @@ frame at its assembly position.
 
 CAM (Makera, 5 mm 6061/6082 plate, nested with the front plate):
 * Op 1, top face up: 4x Ø3.4 through holes, 90° countersinks to Ø6.6 (chamfer
-  / countersink bit), outer contour.
+  / countersink bit), 1x Ø2.5 x 4.5 blind hole for the PCB holder's foot
+  (``interface.HOLDER_ANCHOR_HOLES``, tap M3 with a bottoming tap, >= 3.5 mm of
+  thread; the carriage block is underneath), outer contour.
 * Op 2, part standing on its rear edge (front edge up): 4x M3 tap holes
   (Ø2.5 x 6.5 deep, centred on the 5 mm thickness), tap M3.
 
@@ -47,6 +49,7 @@ JOINT_TAP_DEPTH: float = 6.5
 CSINK_D: float = 6.6      # ISO 10642 M3: head Ø6.0 (actual), 90°: sits 0.3 mm below the face
 CSINK_DEPTH: float = (CSINK_D - M3_CLEAR) / 2
 R_OUTER: float = 2.0
+ANCHOR_TAP_DEPTH: float = 4.5   # of 5: the block is underneath
 
 
 def build_world():
@@ -63,6 +66,11 @@ def build_world():
                 Cylinder(M3_CLEAR / 2, THICKNESS, mode=Mode.SUBTRACT)
             with Locations(Pos(x, BOTTOM_Y + THICKNESS - CSINK_DEPTH / 2, z) * Rot(-90, 0, 0)):  # local +Z = up
                 Cone(M3_CLEAR / 2, CSINK_D / 2, CSINK_DEPTH, mode=Mode.SUBTRACT)
+        loc = sz.nextruder_location()
+        for x, y in nx.HOLDER_ANCHOR_HOLES:                # PCB holder foot: blind M3 from the top
+            p = (loc * Pos(x, y, nx.HOLDER_ANCHOR_SEAT_Z)).position
+            with Locations(Pos(p.X, p.Y - ANCHOR_TAP_DEPTH / 2, p.Z) * Rot(90, 0, 0)):
+                Cylinder(M3_TAP / 2, ANCHOR_TAP_DEPTH, mode=Mode.SUBTRACT)
         for x in JOINT_X:
             with Locations((x, JOINT_Y, z1 - JOINT_TAP_DEPTH / 2)):
                 Cylinder(M3_TAP / 2, JOINT_TAP_DEPTH, mode=Mode.SUBTRACT)

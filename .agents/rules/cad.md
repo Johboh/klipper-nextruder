@@ -14,6 +14,9 @@
   subtracted hole lands in the wrong place without an error. Place with
   `with Locations(Pos(...) * Rot(...)): Box(..., mode=...)`. The first Sovol top
   bridge came out with no holes because of this: check every hole in the render.
+  The same holds in `BuildSketch`: `Rectangle(...).moved(...)` adds the unmoved
+  rectangle (the PCB holder's clip rectangle cut the plate off at Z 100). Check a
+  new part's bounding box against its intended extents after every build.
 - **No fillet on an edge that ends at a mating face.** Select the edges to round
   by position, not all edges along an axis: a part that butts against another
   (the Sovol top bridge's front edge on the front plate) keeps square corners
@@ -60,6 +63,15 @@
   bounding box, and zero residual volume in both boolean directions are
   authoritative. A different face count is informational because legacy STEPs
   contain extra coplanar split faces.
+- **Derived outputs are rebuilt with their parts.** After any CAD change run
+  `.venv\Scripts\python -X utf8 -m cad.build`: it reruns every script whose
+  outputs are older than its sources or the STEPs it reads (the one-piece fit
+  test, the assembly and CNC nesting, the integration), upstream first. Running
+  only the edited part script left `Sovol_Zero_Mount_Fit_Test`, the assembly and
+  the CNC nesting without the top bridge's new tapped hole.
+  `cad/verify_assembly.py` fails while anything is stale. Every new script that
+  writes an output gets an entry in `cad.build.TARGETS` with the outputs of other
+  targets it reads.
 - After modifying any carriage, shroud, endstop, or assembly script, rebuild
   the assembly and run `.venv\Scripts\python -X utf8 cad/verify_assembly.py` (add
   `--travel` whenever changing outer envelope, X-endstop, or cooling geometry).

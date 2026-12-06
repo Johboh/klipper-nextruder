@@ -23,7 +23,8 @@ never checked against each other: only one is fitted):
      closed door keeps 2 mm.  The nozzle's Y reach against the stock print area is
      reported, with the firmware values for the new nozzle position.
 
-Exit code 0 when everything passes, 1 otherwise.
+Exit code 0 when everything passes, 1 otherwise (also when any output
+``cad.build`` tracks is stale: rebuild first).
 
 Run: ``.venv\\Scripts\\python -X utf8 cad/verify_assembly.py [--travel]`` (``--travel``
 loads the frame and takes several minutes: run it in the background).
@@ -45,6 +46,7 @@ from OCP.BRepExtrema import BRepExtrema_DistShapeShape  # noqa: E402
 from OCP.BRepGProp import BRepGProp  # noqa: E402
 from OCP.GProp import GProp_GProps  # noqa: E402
 
+from cad import build  # noqa: E402
 from cad.sovol_zero import assembly as asm  # noqa: E402
 from cad.sovol_zero import bed_raise  # noqa: E402
 from cad.sovol_zero import mount_integration as mi  # noqa: E402
@@ -57,7 +59,9 @@ OVERTRAVEL: float = 1.0       # mm past a stop that must stay free
 BLOCK, RAIL, BEAM = "X carriage block (MGN9H)", "X rail", "X beam"
 # Stock M3x12 (modelled Ø3.0) in the plate's Ø2.5 tap holes: 4x 6 mm of thread.
 THREADED: dict[frozenset, float] = {frozenset((mi.CLAMPS, asm.FRONT_PLATE)): 60.0,
-                                    frozenset((asm.SCREWS, BLOCK)): 60.0}
+                                    frozenset((asm.SCREWS, BLOCK)): 60.0,
+                                    # PCB holder foot: M3x5 (modelled Ø3.0), 3 mm in a Ø2.5 tap hole
+                                    frozenset((mi.HOLDER_SCREWS, asm.TOP_BRIDGE)): 8.0}
 CONTACTS = {frozenset(p) for p in (
     (mi.NEXTRUDER, asm.STANDOFFS), (asm.FRONT_PLATE, asm.STANDOFFS), (mi.NEXTRUDER, asm.NEXTRUDER_SCREWS),
     (asm.STANDOFFS, asm.NEXTRUDER_SCREWS), (asm.FRONT_PLATE, asm.TOP_BRIDGE), (asm.FRONT_PLATE, mi.CLAMPS),
@@ -65,6 +69,12 @@ CONTACTS = {frozenset(p) for p in (
     (asm.FRONT_PLATE, mi.SWITCH), (mi.SWITCH, asm.SWITCH_SCREWS), (asm.FRONT_PLATE, asm.SWITCH_SCREWS),
     (asm.FRONT_PLATE, mi.MICRO), (mi.MICRO, asm.MICRO_SCREWS), (asm.FRONT_PLATE, asm.MICRO_SCREWS),
     (BLOCK, RAIL), (RAIL, BEAM),
+    (mi.NEXTRUDER, mi.HOLDER_BRACKET), (mi.HOLDER_PLATE, mi.HOLDER_BRACKET), (mi.PCB, mi.HOLDER_PLATE),
+    (mi.PCB, mi.HOLDER_SCREWS), (mi.HOLDER_PLATE, mi.HOLDER_SCREWS), (mi.HOLDER_PLATE, mi.HOLDER_NUTS),
+    (mi.HOLDER_BRACKET, mi.HOLDER_NUTS), (mi.HOLDER_SCREWS, mi.HOLDER_NUTS),
+    (mi.HOLDER_BRACKET, mi.HOLDER_SCREWS),  # joint screws in the tab's clearance holes
+    (mi.HOLDER_PLATE, asm.TOP_BRIDGE),      # the holder foot sits on the bridge
+    (mi.HOLDER_SCREWS, asm.TOP_BRIDGE),     # its M3x5 in the bridge's tapped hole
 )}
 # The two X limit switch options: only one is fitted, so they are never checked against each other.
 VARIANTS: dict[str, tuple[str, ...]] = {mi.SWITCH: (mi.SWITCH, asm.SWITCH_SCREWS), mi.MICRO: (mi.MICRO, asm.MICRO_SCREWS)}
@@ -406,6 +416,11 @@ def main() -> int:
     parser.add_argument("--travel", action="store_true", help="also check the X / Y travel envelope")
     parser.add_argument("--travel-only", action="store_true", help="only the travel checks (skips static and bed)")
     args = parser.parse_args()
+    if todo := build.stale():
+        print("FAIL: generated outputs are stale; run `python -X utf8 -m cad.build` first")
+        for t, why in todo:
+            print(f"   {t.module} ({why})")
+        return 1
     t0 = time.time()
     items, _ = mi.scene()
     x_obst, y_obst, carriage = frame_sets()

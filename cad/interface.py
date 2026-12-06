@@ -43,6 +43,17 @@ MOUNT_PLATE_REAR_Y: float = MOUNT_PLATE_FRONT_Y + MOUNT_PLATE_THICKNESS
 # The plate passes under the motor: its top edge stays this far below the motor.
 MOUNT_PLATE_MAX_Z_UNDER_MOTOR: float = 64.7  # motor bottom Z 66.24, 1.54 mm gap
 
+# Top of the heatsink: a 10 x 10 mm post around the filament axis (top Z 118.19)
+# takes the QMS push-fit inlet (M5, 2.8 mm thread; the reference seats its Ø8
+# collar at Z 118.0).  Two heatbreak clamp grub screws run along Y in the post
+# at (X, Z) below (keep clear; nothing reaches them from the rear).  The motor
+# top is at Z 109.24; its cable leaves upward at its rear left.
+INLET_POST_HALF: float = 5.0
+INLET_POST_TOP_Z: float = 118.19
+INLET_FITTING_SEAT_Z: float = 118.0
+HEATBREAK_SCREWS: tuple[tuple[float, float], ...] = ((-3.5, 116.69), (3.5, 116.69))
+MOTOR_TOP_Z: float = 109.24
+
 # Approximate centre of mass of the bare Nextruder (estimated densities).
 NEXTRUDER_COM: tuple[float, float, float] = (10.7, 7.0, 79.2)
 NEXTRUDER_MASS_G: float = 270.0
@@ -53,12 +64,18 @@ NEXTRUDER_MASS_G: float = 270.0
 # motor back across a small gap, and the buttons and plugs are reached from
 # behind.  Agreed 2026-12-06 (replaces the 80 x 43 board with F.Cu toward the motor).
 PCB_THICKNESS: float = 1.6
-# Gap from the motor back to B.Cu.  Hand-soldered THT pins (XT30, JST-XH, SWD)
-# sit in the motor's shadow: their tails are cut to <= THT_TAIL_MAX on B.Cu.
-PCB_MOTOR_GAP: float = 2.5
+# Stack from the motor back to the rear (agreed 2026-12-06): motor | air gap |
+# printed PCB holder plate (``cad/pcb_holder``) | board | cover (later).  The board
+# lies flat on the holder; the holder is HOLDER_THICKNESS thick under the board
+# (a square nut for H1 fits in it) with pockets for the hand-soldered THT pin
+# tails (XT30, JST-XH, SWD, cut to <= THT_TAIL_MAX on B.Cu).
+HOLDER_AIR_GAP: float = 1.0      # motor back -> holder front face
+HOLDER_THICKNESS: float = 4.0
+HOLDER_FRONT_Y: float = MOTOR_REAR_Y + HOLDER_AIR_GAP           # 26.5
+PCB_MOTOR_GAP: float = HOLDER_AIR_GAP + HOLDER_THICKNESS       # 5.0
 THT_TAIL_MAX: float = 1.5
-PCB_BCU_Y: float = MOTOR_REAR_Y + PCB_MOTOR_GAP   # 28.0
-PCB_FCU_Y: float = PCB_BCU_Y + PCB_THICKNESS      # 29.6
+PCB_BCU_Y: float = MOTOR_REAR_Y + PCB_MOTOR_GAP   # 30.5
+PCB_FCU_Y: float = PCB_BCU_Y + PCB_THICKNESS      # 32.1
 # Board envelope (X, Z): 58 x 63, stepped.  The bottom clears the Sovol top
 # bridge (Z 62.2) by 1.8 mm.  The printer-left part (X < PCB_STEP_X) reaches
 # PCB_Z[1]; the printer-right part (XT30 + USB-C, mouths up) stops at
@@ -71,17 +88,17 @@ PCB_STEP_TOP_Z: float = 117.0
 # the top of the QMS push-fit filament inlet.
 FILAMENT_INLET_TOP_Z: float = 131.4
 # Rearmost point of anything generic (parts on F.Cu, vertical JST-XH plugs,
-# carrier, cover).
-GENERIC_MAX_Y: float = 46.0
+# holder, cover): a budget, not a measured printer stop.  46 with the board on a
+# 2.5 mm gap; moved back with the board when the holder went in between.
+GENERIC_MAX_Y: float = 48.5
 
 # Stock Loveboard (61 x 44) for reference: X -30..31, Z 68.2..112.2 in this plane.
 STOCK_LOVEBOARD_X: tuple[float, float] = (-30.0, 31.0)
 STOCK_LOVEBOARD_Z: tuple[float, float] = (68.2, 112.2)
 
 # PCB mounting hole H1: one M3 (3.2 mm) near the board centre, inside the motor
-# shadow.  Anything on the motor (B.Cu) side of it must fit the 2.5 mm gap: a
-# button head (ISO 7380, 1.65 mm), or the screw comes from the rear into a nut /
-# insert.  The holder is not designed yet.
+# shadow.  An M3 button head from the rear goes through the board into a square
+# nut captured in the holder.
 PCB_HOLES: tuple[tuple[float, float], ...] = ((0.5, 96.5),)
 PCB_HOLE_KEEPOUT_R: float = 3.5
 
@@ -89,6 +106,18 @@ PCB_HOLE_KEEPOUT_R: float = 3.5
 # Reserved for the printer mount: behind the motor and below the PCB.
 CARRIAGE_ZONE_Y: tuple[float, float] = (MOTOR_REAR_Y, GENERIC_MAX_Y + 10.0)
 CARRIAGE_ZONE_MAX_Z: float = PCB_Z[0]
+# The PCB holder's bottom anchor (the one generic thing inside the carriage zone):
+# a 2 mm foot runs from the holder plate under the board's bottom edge to behind
+# the board and sits on a flat face of the printer mount at HOLDER_ANCHOR_SEAT_Z.
+# Every printer mount provides that seat under the foot (X -10.5..23.8,
+# Y 26.5..44.4) and a vertical M3 tapped hole, >= 4 mm deep, at (X, Y) below; an
+# M3x5 button head goes down through the foot's pad from above, behind the board,
+# under the BOOT / RESET buttons (head top 2 mm below their centre); a hex key
+# from above passes 1.6 mm behind the SWD header and the USB-C body.
+# The Sovol top bridge's measured top face (it sits on the MGN9H block's measured pads); not
+# rounded: 62.2 sank the foot 3.5 µm into the bridge.
+HOLDER_ANCHOR_SEAT_Z: float = 62.2035
+HOLDER_ANCHOR_HOLES: tuple[tuple[float, float], ...] = ((11.5, 39.0),)
 
 # --- KiCad board coordinates ---------------------------------------------------
 # KiCad's top view looks at F.Cu, i.e. at the board from the REAR, so X is
