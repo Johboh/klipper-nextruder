@@ -2,9 +2,10 @@
 
 Builds the integration scene (``cad.sovol_zero.mount_integration.scene``: the
 Nextruder, the populated PCB, the mount parts and hardware, the stock belt
-clamps and both X limit switch options on the plate front) in the Sovol world,
-adds the X carriage block, rail and beam, and checks (the two switch options are
-never checked against each other: only one is fitted):
+clamps, both X limit switch options on the plate front and both part-cooling
+options) in the Sovol world, adds the X carriage block, rail and beam, and checks
+(the options of one choice are never checked against each other: only one is
+fitted):
 
 1. **Static:** no two items overlap (common volume > 0.05 mm³; the stock clamp
    screws in our tap-drill-size holes are allowed their thread overlap) and items
@@ -19,9 +20,11 @@ never checked against each other: only one is fitted):
      nothing else may touch at 1 mm over-travel.
    * X max: each moving item is moved right until it touches the frame; the
      first contact must leave the nozzle 1 mm past the stock print area.
-   * Y: at the rear (homed) and front limits nothing touches the fixed frame; the
-     closed door keeps 2 mm.  The nozzle's Y reach against the stock print area is
-     reported, with the firmware values for the new nozzle position.
+   * Y, per part-cooling option: at the rear (homed) and front limits nothing
+     touches the fixed frame; the closed door keeps 2 mm.  An option in
+     ``ACCEPTED_FRONT_LOSS`` may instead stop that much short of the front limit
+     (the firmware's ``position_min``).  The nozzle's Y reach against the stock
+     print area is reported, with the firmware values for the new nozzle position.
 
 Exit code 0 when everything passes, 1 otherwise (also when any output
 ``cad.build`` tracks is stale: rebuild first).
@@ -47,6 +50,7 @@ from OCP.BRepGProp import BRepGProp  # noqa: E402
 from OCP.GProp import GProp_GProps  # noqa: E402
 
 from cad import build  # noqa: E402
+from cad.references.blowers import BLOWERS  # noqa: E402
 from cad.sovol_zero import assembly as asm  # noqa: E402
 from cad.sovol_zero import bed_raise  # noqa: E402
 from cad.sovol_zero import mount_integration as mi  # noqa: E402
@@ -76,16 +80,30 @@ CONTACTS = {frozenset(p) for p in (
     (mi.HOLDER_PLATE, asm.TOP_BRIDGE),      # the holder foot sits on the bridge
     (mi.HOLDER_SCREWS, asm.TOP_BRIDGE),     # its M3x5 in the bridge's tapped hole
 )}
-# The two X limit switch options: only one is fitted, so they are never checked against each other.
-VARIANTS: dict[str, tuple[str, ...]] = {mi.SWITCH: (mi.SWITCH, asm.SWITCH_SCREWS), mi.MICRO: (mi.MICRO, asm.MICRO_SCREWS)}
+# Part cooling, per blower: the frame's posts on the heatsink fan, the blower on the frame, the post screws into
+# the heatsink (and the upper-right one into its standoff), the ear screws through the blower into the frame.
+for _part, _blower, _screws in map(mi.cooling_labels, BLOWERS):
+    CONTACTS |= {frozenset(p) for p in ((_part, mi.NEXTRUDER), (_part, _blower), (_screws, _part), (_screws, _blower),
+                                        (_screws, mi.NEXTRUDER), (_screws, asm.STANDOFFS))}
+# Choices with more than one option: only one option of each is fitted, so they are never checked against each other.
+SWITCHES: dict[str, tuple[str, ...]] = {mi.SWITCH: (mi.SWITCH, asm.SWITCH_SCREWS), mi.MICRO: (mi.MICRO, asm.MICRO_SCREWS)}
+COOLERS: dict[str, tuple[str, ...]] = {name: mi.cooling_labels(name) for name in BLOWERS}
+CHOICES: tuple[dict[str, tuple[str, ...]], ...] = (SWITCHES, COOLERS)
+# Part-cooling options that may stop short of the front Y limit to keep the door clear (the 5020: agreed
+# 2026-12-06, it keeps the 8.5 mm air gap to the heatsink fan and gives up Y travel instead).
+ACCEPTED_FRONT_LOSS: tuple[str, ...] = ("5020",)
+DOOR_MIN: float = 2.0
 STOCK = (mi.CLAMPS, BLOCK, RAIL, BEAM)
 
 
 def _other_variant(label: str) -> tuple[str, ...]:
-    """Labels of the switch option(s) that cannot be fitted together with label."""
+    """Labels of the options that cannot be fitted together with label (the other options of its choice)."""
 
-    mine = [k for k, v in VARIANTS.items() if label in v]
-    return tuple(x for k, v in VARIANTS.items() if mine and k != mine[0] for x in v)
+    for choice in CHOICES:
+        mine = [k for k, v in choice.items() if label in v]
+        if mine:
+            return tuple(x for k, v in choice.items() if k != mine[0] for x in v)
+    return ()
 
 
 GANTRY_KEYS = ("05048", "R256C", "MGN9HZ1C", "05049", "05050", "03017")
@@ -327,7 +345,7 @@ def check_travel(items, x_obst, y_obst) -> list[str]:
 
     # X min, per switch option: it must touch the seat's face first with its plunger / lever
     x_endstops = {}
-    for name, labels in VARIANTS.items():
+    for name in SWITCHES:
         switch = by_label[name]
         dx_min = _travel(switch, x_obst, -1)
         moved = switch.moved(Pos(-dx_min, 0, 0))
@@ -374,40 +392,47 @@ def check_travel(items, x_obst, y_obst) -> list[str]:
         print(f"   firmware [stepper_x] with the {name}: position_endstop = position_min = {x_endstop:.1f}, "
               f"position_max <= {reach - x0:.1f} (stock {sz.STOCK_X_ENDSTOP:g} / {sz.STOCK_X_MAX:g})")
 
-    # Y: rear (homed) and front limits against the fixed frame
-    for name, dz in (("Y rear (homed)", sz.Y_REAR_DZ), ("Y front", sz.Y_FRONT_DZ)):
-        for label, shape in by_label.items():
-            moved = shape.moved(Pos(0, 0, dz))
-            mb = moved.bounding_box()
-            near = [o for o in y_obst if o.bounding_box().overlaps(mb, tolerance=REPORT_BELOW)]
-            if not near:
-                continue
-            g = _gap(moved, Compound(children=near), REPORT_BELOW)
-            if g < MIN_GAP:
-                failures.append(f"{name}: {label} hits the frame (gap {g:.2f} mm)")
-            elif g < REPORT_BELOW:
-                print(f"   {name}: {label} {g:.2f} mm from the frame")
-    front = max(shape.bounding_box().max.Z for shape in by_label.values()) + sz.Y_FRONT_DZ
-    door = sz.DOOR_SEAL_Z - front
-    print(f"Y front: frontmost point at Z {front:.2f}, door seal {sz.DOOR_SEAL_Z:.2f} ({door:+.2f} mm)")
-    if door < 2.0:
-        failures.append(f"Y front: {door:.2f} mm to the door seal")
-    # Y reach: printer Y grows toward the rear; Y = 0 is where the stock nozzle was at the front limit + 2
+    # Y, per part-cooling option: rear (homed) and front limits against the fixed frame and the door
     z_y0 = sz.STOCK_NOZZLE_TIP[2] + sz.Y_REAR_DZ + sz.STOCK_Y_ENDSTOP
-    z_rear, z_front = tip[2] + sz.Y_REAR_DZ, tip[2] + sz.Y_FRONT_DZ
-    short = z_y0 - z_front
-    print(f"Y reach: nozzle Z {z_rear:.2f}..{z_front:.2f}, stock print area Z {z_y0 - sz.PRINT_SIZE:.2f}..{z_y0:.2f}"
-          f" -> {max(short, 0):.2f} mm short at the front")
-    if short > 0:
-        shift_y = round(short + 0.1, 1)
-        rear_sheet = (z_y0 - shift_y - sz.PRINT_SIZE) - sz.BED_SHEET_Z[0]
-        y_end = z_y0 - shift_y - z_rear
-        y_min = z_y0 - shift_y - z_front
-        print(f"   move the print area {shift_y} mm toward the rear ({rear_sheet:.2f} mm sheet left behind it): "
-              f"[stepper_y] position_endstop = position_max = {y_end:.1f}, position_min = {y_min:.1f}"
-              f" (stock {sz.STOCK_Y_ENDSTOP:g} / {sz.STOCK_Y_MIN:g})")
-        if rear_sheet < 1.0:
-            failures.append(f"Y: print area cannot move {shift_y} mm toward the rear (sheet ends)")
+    cooler_labels = {x for labels in COOLERS.values() for x in labels}
+    for cooler, labels in COOLERS.items():
+        mine = {label: shape for label, shape in by_label.items() if label not in _other_variant(labels[0])}
+        front = max(shape.bounding_box().max.Z for shape in mine.values()) + sz.Y_FRONT_DZ
+        door = sz.DOOR_SEAL_Z - front
+        loss = max(0.0, round(DOOR_MIN - door + 0.05, 1)) if cooler in ACCEPTED_FRONT_LOSS else 0.0
+        print(f"Y front ({cooler} cooling): frontmost point at Z {front:.2f}, door seal {sz.DOOR_SEAL_Z:.2f} "
+              f"({door:+.2f} mm)" + (f" -> the front Y limit moves {loss:.1f} mm back" if loss else ""))
+        if door + loss < DOOR_MIN:
+            failures.append(f"Y front ({cooler} cooling): {door:.2f} mm to the door seal")
+        for name, dz in (("Y rear (homed)", sz.Y_REAR_DZ), ("Y front", sz.Y_FRONT_DZ - loss)):
+            for label, shape in mine.items():
+                if cooler != next(iter(COOLERS)) and label not in cooler_labels:
+                    continue                  # checked with the first option already
+                moved = shape.moved(Pos(0, 0, dz))
+                mb = moved.bounding_box()
+                near = [o for o in y_obst if o.bounding_box().overlaps(mb, tolerance=REPORT_BELOW)]
+                if not near:
+                    continue
+                g = _gap(moved, Compound(children=near), REPORT_BELOW)
+                if g < MIN_GAP:
+                    failures.append(f"{name}: {label} hits the frame (gap {g:.2f} mm)")
+                elif g < REPORT_BELOW:
+                    print(f"   {name}: {label} {g:.2f} mm from the frame")
+        # Y reach: printer Y grows toward the rear; Y = 0 is where the stock nozzle was at the front limit + 2
+        z_rear, z_front = tip[2] + sz.Y_REAR_DZ, tip[2] + sz.Y_FRONT_DZ - loss
+        short = z_y0 - z_front
+        print(f"   Y reach: nozzle Z {z_rear:.2f}..{z_front:.2f}, stock print area Z {z_y0 - sz.PRINT_SIZE:.2f}..{z_y0:.2f}"
+              f" -> {max(short, 0):.2f} mm short at the front")
+        if short > 0:
+            shift_y = round(short + 0.1, 1)
+            rear_sheet = (z_y0 - shift_y - sz.PRINT_SIZE) - sz.BED_SHEET_Z[0]
+            y_end = z_y0 - shift_y - z_rear
+            y_min = z_y0 - shift_y - z_front
+            print(f"   move the print area {shift_y} mm toward the rear ({rear_sheet:.2f} mm sheet left behind it): "
+                  f"[stepper_y] position_endstop = position_max = {y_end:.1f}, position_min = {y_min:.1f}"
+                  f" (stock {sz.STOCK_Y_ENDSTOP:g} / {sz.STOCK_Y_MIN:g})")
+            if rear_sheet < 1.0:
+                failures.append(f"Y ({cooler} cooling): print area cannot move {shift_y} mm toward the rear (sheet ends)")
     return failures
 
 

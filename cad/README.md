@@ -91,6 +91,24 @@ Generic, printed in two parts that each print flat without supports ([`pcb_holde
 - **Hardware:** `1x` M3x6 ISO 7380, `1x` M3x5 ISO 7380, `2x` M3x8 ISO 10642, `3x` DIN 562 M3 square nuts, `2x` zip ties (2.5-3.6 mm). PETG or ASA (the plate sits 1 mm from the motor).
 - Not yet: the cover.
 
+## Part cooling
+
+Generic, one printed part per blower ([`part_cooling/`](part_cooling/); shared builder [`cooling.py`](part_cooling/cooling.py), blowers in [`references/blowers.py`](references/blowers.py)). Only one option is fitted.
+
+| `5020` (Core One blower) | `5015` (XL+ size) |
+|---|---|
+| ![Part cooling 5020](part_cooling/renders/Part_Cooling_5020_Assembly.png) | ![Part cooling 5015](part_cooling/renders/Part_Cooling_5015_Assembly.png) |
+| ![Part cooling 5020 part](part_cooling/renders/Part_Cooling_5020.png) | ![Part cooling 5015 part](part_cooling/renders/Part_Cooling_5015.png) |
+
+- **Blower:** back face 8.5 mm (`interface.BLOWER_GAP`) in front of the 40 mm heatsink fan, intake forward, outlet straight down, its axis at `X 12, Z 42`. The heatsink fan draws through the gap from all four sides; only three 2.5 mm webs cross it.
+- **Hotend:** the heater block points 45° rear-right (`interface.HOTEND_ANGLE`), into the ring's open side, away from the X limit switch (rear-left) and the mount plate's switch ear behind the nozzle. The ring stays 4.77 mm from the block (3.27 mm from a 1.5 mm sock).
+- **Airway, no 90° turns:** the outlet drops into a collar (5 mm skirts, 1 mm on the scroll side), the plenum turns the air back through two 45° faces (a front-bottom chamfer and the roof) into the outer wall of a C-ring round the nozzle (`r 13..21`, `Z 3.5..17.5`, from 172° round the front to 345°). The ring blows **down**, as Prusa's MK4 / XL shrouds do: one 3 mm slot through its floor along the inner wall, its faces 20° off vertical (leaning toward the nozzle), fed by a 3 mm 45° chamfer that funnels the channel into it. The air lands on the print 13..15 mm from the nozzle and spreads inward over it, without cooling the nozzle or the heater block. Vanes every ~30° tie the inner wall to the floor.
+- **Frame:** the web behind the blower carries three posts to the heatsink fan's corners and the blower's two ears. The fan's two left M3x18 become M3x20 and the Nextruder's upper-right M3x25 becomes an M3x30, each head sunk in its post so the tip ends where it did. The ears take M3 low heads from the blower's intake side into Ø2.7 blind holes (the screw cuts its thread).
+- **Bed and door:** the ring's floor is 3.5 mm above the nozzle tip (1.4 mm over the sheet at full lift). The `5015`'s ear screw heads reach `Y -41`; the `5020`'s reach `Y -46`, so its front Y limit moves back (see `verify_assembly.py --travel` for the firmware value).
+- **Print:** floor-down (the ring on the bed), no supports: V-roofs, post and boss undersides and the upper frame are 45°; the inner wall and the vanes stand on the bed. ASA, ABS, PC or PCCF (the ring sits near the heater block). ~9 g.
+- **Assembly:** turn the heater block to 45° rear-right; remove the heatsink fan's two left screws and the upper-right Nextruder screw; fit the part with 2x M3x20 + 1x M3x30; screw the blower on with its two ear screws; plug the blower into `J5`.
+- **Hardware per option:** `2x` M3x20 ISO 4762, `1x` M3x30 ISO 4762, `2x` DIN 7984 low head: M3x25 (`5020`) or M3x20 (`5015`).
+
 ## Sovol Zero
 
 The mount's parts, hardware and a step-by-step Makera machining guide are in [`sovol_zero/README.md`](sovol_zero/README.md).
@@ -126,7 +144,8 @@ Run from the repository root with the project venv:
 - [`build.py`](build.py) rebuilds every generated output that is older than its script, the `cad` modules that script imports, or the STEPs and board files it reads, upstream first: a change to the front plate or the top bridge also rebuilds the fit test, the assembly with the CNC nesting, and the integration. `--check` only lists what is stale; `--all` rebuilds everything (after a git checkout, when file times say nothing). `verify_assembly.py` refuses to run while anything is stale. A new script that writes an output gets a line in `build.TARGETS`.
 
 - [`pcb_holder/plate.py`](pcb_holder/plate.py) and [`pcb_holder/bracket.py`](pcb_holder/bracket.py) (`-m cad.pcb_holder.plate`, `-m cad.pcb_holder.bracket`) write the PCB holder parts' STEP / STL and their renders in [`pcb_holder/renders/`](pcb_holder/renders/).
+- [`part_cooling/part_cooling_5020.py`](part_cooling/part_cooling_5020.py) and [`part_cooling_5015.py`](part_cooling/part_cooling_5015.py) write the part-cooling parts' STEP / STL and renders; [`part_cooling/assembly.py`](part_cooling/assembly.py) the close-ups with the Nextruder and the blower.
 - [`pcb_envelope.py`](pcb_envelope.py) writes the PCB outline review plot ([`renders/PCB_Envelope.png`](renders/PCB_Envelope.png)).
 - [`preview.py`](preview.py) is a fast flat-shaded renderer for fit/clearance scenes with large reference assemblies. [`render.py`](render.py) (exact hidden-line outlines) is for individual parts; it is too slow for full assemblies.
 - [`verify_geometry.py`](verify_geometry.py) `<generated.step> <reference.step>` compares volume, bounding box and both boolean differences.
-- [`references/`](references/) holds reference models for fit checks only: the Nextruder, the Core One `5015` blower, the empty Sovol Zero frame, and the stock Sovol tool mount with belt clamps.
+- [`references/`](references/) holds reference models for fit checks only: the Nextruder, the two blowers (Core One `5020`, XL+ size `5015`, in one blower frame: [`references/blowers.py`](references/blowers.py)), the empty Sovol Zero frame, and the stock Sovol tool mount with belt clamps.

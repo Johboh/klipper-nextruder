@@ -54,6 +54,30 @@ INLET_FITTING_SEAT_Z: float = 118.0
 HEATBREAK_SCREWS: tuple[tuple[float, float], ...] = ((-3.5, 116.69), (3.5, 116.69))
 MOTOR_TOP_Z: float = 109.24
 
+# Hotend below the heatsink (measured with the block pointing +X, as in the reference
+# STEP): nozzle Ø8 up to Z 13; heater block X -5.97..15.08 (its long end), Y +-6.5,
+# Z 5.5..17.5; a silicone sock adds ~1.5 mm.  The block turns freely about the filament
+# axis: it points HOTEND_ANGLE from +X toward +Y (rear-right), away from the X limit
+# switch (rear-left) and the mount plate's switch ear behind the nozzle, into the open
+# side of the part-cooling shroud (``cad/part_cooling``).
+HOTEND_ANGLE: float = 45.0
+HEATER_BLOCK_REACH: float = 15.08     # long end from the filament axis (the short end: 5.97)
+HEATER_BLOCK_HALF_WIDTH: float = 6.5
+HEATER_SOCK: float = 1.5
+
+# Heatsink fan (40 mm, Z 25.24..65.24) on the heatsink front, its front face at Y -15.5
+# round all four corner holes (X, Z): the left two hold the fan (M3x18 into the heatsink),
+# the right two are the Nextruder's M3x25 mount screws (the reference draws their heads
+# 0.5 mm proud of the fan, at Y -15.0).  The motor's front cover stands out to Y -19.15
+# above Z 66.26.
+HEATSINK_FAN_HOLES: tuple[tuple[float, float], ...] = ((-4.0, 29.24), (-4.0, 61.24), (28.0, 29.24), (28.0, 61.24))
+HEATSINK_FAN_FRONT_Y: float = -15.5
+MOTOR_COVER_FRONT_Y: float = -19.15
+MOTOR_COVER_BOTTOM_Z: float = 66.26
+# Part-cooling blower in front of the heatsink fan: the fan draws its air through this
+# gap, open on all four sides.
+BLOWER_GAP: float = 8.5
+
 # Approximate centre of mass of the bare Nextruder (estimated densities).
 NEXTRUDER_COM: tuple[float, float, float] = (10.7, 7.0, 79.2)
 NEXTRUDER_MASS_G: float = 270.0

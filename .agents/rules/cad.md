@@ -4,6 +4,9 @@
 - Use `build123d` (Builder mode: `with BuildPart()`, `with BuildSketch()`, `with BuildLine()`) exclusively. Never mix `cadquery` methods (`.workplane()`, `.faces(">Z")`).
 - All units are millimeters (`MM = 1` is default).
 - Define all user-tunable dimensions, tolerances, bolt pitches, and angles as typed constants at the top of the file.
+- Edit files from a script only with an explicit `encoding="utf-8"` (or the venv's
+  Python with `-X utf8`): the system Python on Windows writes cp1252, and one `°`
+  in a docstring made `cooling.py` fail to import.
 
 ## Geometry & Topology Selectors
 - **Planes & Positioning:** Use `Plane.XY`, `Plane.XZ`, `Plane.YZ`, `plane.offset(d)`, and `Pos(x, y, z) * Rot(rx, ry, rz)`.
@@ -31,6 +34,19 @@
   by position, not all edges along an axis: a part that butts against another
   (the Sovol top bridge's front edge on the front plate) keeps square corners
   there, or the joint shows a notch and loses bearing area.
+- **Give `extrude` a `dir`.** An extruded `Polygon` goes along its face normal,
+  which follows the outline's winding, not the plane's normal: a clockwise
+  outline on `Plane.YZ.offset(x)` went toward `-X`, and the part-cooling posts
+  came out 8 mm to the left, inside the heatsink fan. Pass `dir=` whenever a
+  hand-written outline is extruded.
+- **No coincident faces between bodies that are joined and then hollowed.** When
+  two shells are unioned and their insides subtracted (the part-cooling ring and
+  plenum), cut each one back at a radius or plane at least 0.3 mm inside the
+  other's wall, never on its face: a plenum cut at the ring's own inner radius
+  made a later boolean return a null shape.
+- **Place a reference once.** A loader that already moves its STEP into a frame
+  (`Blower.load()`) is not composed with that frame again: the blower landed
+  300 mm away. Print the bounding box of every placed reference, as of every part.
 - **Fillets:** Apply `fillet()` and `chamfer()` last. Always guard edge radii so they cannot exceed `wall_thickness * 0.45` or cause OpenCASCADE kernel failures.
 
 ## Output & Verification Pipeline
@@ -59,9 +75,12 @@
   standalone assembly scripts and export their own STEP and 3-view PNG. Use a
   coarser render mesh for the large reference assembly while keeping the printed
   parts smooth.
-- Purchased parts used only for reference (for example the `5015` blower STEP in
-  `cad/references/core_one_5015_blower_fan.step`) live in `cad/references/` with their STEP
-  and multi-view PNG render in `cad/references/renders/`. Reference geometry is
+- Purchased parts used only for reference (for example the blower STEPs
+  `cad/references/core_one_5020_blower_fan.step` and `xl_plus_5015_blower_fan.step`,
+  mapped into one blower frame by `references/blowers.py`) live in `cad/references/`
+  with their STEP and multi-view PNG render in `cad/references/renders/`. Name a
+  reference after what it measures, not what it was called where it came from: the
+  Core One blower is a 50 x 50 x 20 (`5020`) and was first filed as a `5015`. Reference geometry is
   included directly in the relevant assembly.
 - Use PNG renders (`renders/*.png`), never SVGs, because complex assemblies
   produce multi-megabyte SVGs. Point README image links at the `renders/*.png`

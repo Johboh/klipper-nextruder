@@ -49,6 +49,9 @@ TOP_BRIDGE = f"{_SZ}/Sovol_Zero_Mount_Top_Bridge.step"
 HOLDER_PLATE = f"{_HOLDER}/PCB_Holder_Plate.step"
 HOLDER_BRACKET = f"{_HOLDER}/PCB_Holder_Bracket.step"
 BED_SPACER = f"{_SZ}/Sovol_Zero_Bed_Spacer.step"
+_COOL = "cad/part_cooling"
+COOLING = {v: f"{_COOL}/Part_Cooling_{v}.step" for v in ("5020", "5015")}
+BLOWER_STEPS = ("cad/references/core_one_5020_blower_fan.step", "cad/references/xl_plus_5015_blower_fan.step")
 PCB_STEP = "hardware/v1/bom/klipper-nextruder_v1.step"
 KICAD_PCB = "hardware/v1/klipper-nextruder.kicad_pcb"
 
@@ -58,6 +61,12 @@ TARGETS: tuple[Target, ...] = (
     Target("cad.pcb_envelope", ("cad/renders/PCB_Envelope.png",), (KICAD_PCB,)),
     Target("cad.pcb_holder.plate", (HOLDER_PLATE, f"{_HOLDER}/PCB_Holder_Plate.stl")),
     Target("cad.pcb_holder.bracket", (HOLDER_BRACKET, f"{_HOLDER}/PCB_Holder_Bracket.stl")),
+    Target("cad.references.blowers", tuple(f"cad/references/renders/{Path(x).stem}.png" for x in BLOWER_STEPS),
+           BLOWER_STEPS),
+    Target("cad.part_cooling.part_cooling_5020", (COOLING["5020"], f"{_COOL}/Part_Cooling_5020.stl"), BLOWER_STEPS[:1]),
+    Target("cad.part_cooling.part_cooling_5015", (COOLING["5015"], f"{_COOL}/Part_Cooling_5015.stl"), BLOWER_STEPS[1:]),
+    Target("cad.part_cooling.assembly", tuple(f"{_COOL}/renders/Part_Cooling_{v}_Assembly.png" for v in COOLING),
+           (*COOLING.values(), *BLOWER_STEPS)),
     Target("cad.sovol_zero.mount_front_plate", (FRONT_PLATE, f"{_SZ}/Sovol_Zero_Mount_Front_Plate.stl")),
     Target("cad.sovol_zero.mount_top_bridge", (TOP_BRIDGE, f"{_SZ}/Sovol_Zero_Mount_Top_Bridge.stl")),
     Target("cad.sovol_zero.mount_fit_test", (f"{_SZ}/Sovol_Zero_Mount_Fit_Test.step",
@@ -68,7 +77,7 @@ TARGETS: tuple[Target, ...] = (
     Target("cad.sovol_zero.bed_spacer", (BED_SPACER, f"{_SZ}/Sovol_Zero_Bed_Spacer.stl")),
     Target("cad.sovol_zero.bed_raise", (f"{_SZ}/Sovol_Zero_Bed_Raise.step",), (BED_SPACER,)),
     Target("cad.sovol_zero.mount_integration", (f"{_SZ}/Sovol_Zero_Mount_Integration.step",),
-           (FRONT_PLATE, TOP_BRIDGE, HOLDER_PLATE, HOLDER_BRACKET, PCB_STEP)),
+           (FRONT_PLATE, TOP_BRIDGE, HOLDER_PLATE, HOLDER_BRACKET, PCB_STEP, *COOLING.values(), *BLOWER_STEPS)),
 )
 
 
