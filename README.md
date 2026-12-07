@@ -41,7 +41,7 @@ Follows the can-loveboard structure:
 
 - `hardware/v1/` - KiCad project, custom symbols and footprints, 3D models, schematic PDF, BOM, board STEP and renders (`bom/`), and the JLCPCB package (`fab/`).
 - `cad/` - mounting interface (`interface.py`), generic Nextruder parts (PCB carrier/cover, part cooling), shared helpers, reference models and loaders (`references/`), and one folder per printer-specific mount (`sovol_zero/`, with its parts and machining guide in its README).
-- `config/` - Katapult and Klipper/Kalico configuration (later).
+- [`config/`](config/) - Katapult and Klipper/Kalico firmware build and flashing steps, and the toolhead config [`toolhead.cfg`](config/toolhead.cfg).
 
 ## To do
 
@@ -52,7 +52,6 @@ Follows the can-loveboard structure:
    - Securely clamp (strain-relieve) the 24 V and CAN cables.
 2. **Sovol Zero mount:** small, simple CNC part(s) implementing the interface, plus an X-endstop.
 3. **Part cooling:** first version of both options in [`cad/part_cooling/`](cad/part_cooling/); print and test the airflow, then pick one.
-4. **Configuration:** Katapult and Klipper/Kalico in `config/` (later).
 
 ## Design guidance
 
