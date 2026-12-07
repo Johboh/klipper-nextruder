@@ -32,7 +32,7 @@ The Nextruder connectors use the same pinout as the stock Prusa LoveBoard (check
 - The **Nextruder is the reference frame** for all generic parts (origin at the nozzle tip). The interface is in [`cad/interface.py`](cad/interface.py) and [`cad/README.md`](cad/README.md).
 - The printer-specific mount holds the Nextruder on three M3 holes in the heatsink rear face with **10 mm standoffs**, and carries the PCB holder and printed parts.
 - **Sovol Zero:** the extruder motor overhangs the X rail, so the nozzle sits 11 mm higher than stock; the bed is raised 11 mm on two printed spacer blocks to reach it (slotted around the Z lead screws, M3x22 instead of the stock M3x10). The stock belt clamps stay exactly in place.
-- **Part cooling:** a blower 8.5 mm in front of the heatsink fan, outlet down into a C-ring round the nozzle that blows down through a slot in its floor, onto the print round the nozzle rather than onto the nozzle. Two printed options: the Core One `5020` 5V blower (costs ~4.4 mm of front Y travel, door clearance) or a `5015` (as on the Prusa XL+). See [`cad/README.md`](cad/README.md#part-cooling).
+- **Part cooling:** a blower 8.5 mm in front of the heatsink fan, outlet down into a C-ring round the nozzle that blows down through a slot in its floor, onto the print round the nozzle rather than onto the nozzle. Two printed options: the Core One `5020` 5V blower (its front Y limit moves ~4.9 mm back for door clearance) or a `5015` (as on the Prusa XL+). See [`cad/README.md`](cad/README.md#part-cooling).
 
 ## Repository layout
 
