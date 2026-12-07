@@ -3,9 +3,9 @@
 The 4 mm plate (Y 26.5..30.5) sits 1 mm behind the motor back; its outline is
 the board's (+0.3 mm), clipped at Z 64 (below that belongs to the printer mount).
 
-* Pockets 2 mm deep on the board side take the hand-soldered THT pin tails
-  (JST-XH ``J10``/``J11``, SWD ``J9``, XT30 ``J7``, USB-C shell ``J8``; tails cut
-  to <= 1.5 mm).  Windows through the plate keep ``U4``'s (stepper driver) and
+* Pockets 2 mm deep on the board side take the THT pin tails (JST-XH
+  ``J10``/``J11``, SWD ``J9``, XT30 ``J7``, USB-C shell ``J8``), soldered by JLCPCB
+  and not cut (<= ``interface.THT_TAIL_MAX``).  Windows through the plate keep ``U4``'s (stepper driver) and
   ``U8``'s thermal vias in free air.
 * ``H1``: M3x6 button head from the rear through the board into a DIN 562 square
   nut in a pocket on the motor side (dropped in before the holder goes on; the

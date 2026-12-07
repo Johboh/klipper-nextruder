@@ -35,7 +35,7 @@ The PCB stands vertical right behind the extruder motor with **F.Cu (every part 
 |---|---|
 | Board outline | `X -17..41`, `Z 64..127` (58 x 63 mm), stepped: the printer-right part (`X > 10`, XT30 + USB-C) tops at `Z 117`. The stock Loveboard is 61 x 44 at `X -30..31`, `Z 68.2..112.2` |
 | B.Cu / F.Cu plane | `Y = 30.5` / `32.1`: 5 mm behind the motor back (`Y 25.5`): 1 mm air, then the 4 mm holder plate (`Y 26.5..30.5`) |
-| THT pins in the motor shadow (`X -9..33`, `Z 66.2..109.2`) | XT30 (part), JST-XH `J10`/`J11`, SWD `J9`: hand-soldered, tails cut to **<= 1.5 mm** on B.Cu (they sit in 2 mm pockets in the holder) |
+| THT pins in the motor shadow (`X -9..33`, `Z 66.2..109.2`) | XT30 (part), JST-XH `J10`/`J11`, SWD `J9`: soldered by JLCPCB, tails not cut, **<= 1.8 mm** on B.Cu (JST-XH; they sit in 2 mm pockets in the holder) |
 | Height limit | Nothing above the filament inlet (`Z 131.4`) with the plugs mated: XT30 plug ~14 mm above `Z 117`, CLIK-Mate `J4` ~4.4 mm above `Z 127`. A USB-C plug sticks out ~20 mm. Exception: the holder's cable fin (to `Z 145.5`) |
 | Bottom | `Z 64`, 1.8 mm above the Sovol top bridge (`Z 62.2`) |
 | Rearmost generic point (parts, vertical JST-XH plugs, holder, cover) | `Y = 48.5` (our budget, not a measured printer stop; moved back 2.5 mm with the board) |

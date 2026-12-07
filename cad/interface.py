@@ -91,13 +91,15 @@ PCB_THICKNESS: float = 1.6
 # Stack from the motor back to the rear (agreed 2026-12-06): motor | air gap |
 # printed PCB holder plate (``cad/pcb_holder``) | board | cover (later).  The board
 # lies flat on the holder; the holder is HOLDER_THICKNESS thick under the board
-# (a square nut for H1 fits in it) with pockets for the hand-soldered THT pin
-# tails (XT30, JST-XH, SWD, cut to <= THT_TAIL_MAX on B.Cu).
+# (a square nut for H1 fits in it) with pockets for the THT pin tails (XT30,
+# JST-XH, SWD).  JLCPCB solders them and does not cut them: THT_TAIL_MAX is the
+# longest tail behind B.Cu (JST-XH, 3.4 mm pin below the housing - 1.6 mm board;
+# LCSC's 3D models: XT30 0.4, SWD 0.7 mm), under the 2 mm pocket depth.
 HOLDER_AIR_GAP: float = 1.0      # motor back -> holder front face
 HOLDER_THICKNESS: float = 4.0
 HOLDER_FRONT_Y: float = MOTOR_REAR_Y + HOLDER_AIR_GAP           # 26.5
 PCB_MOTOR_GAP: float = HOLDER_AIR_GAP + HOLDER_THICKNESS       # 5.0
-THT_TAIL_MAX: float = 1.5
+THT_TAIL_MAX: float = 1.8
 PCB_BCU_Y: float = MOTOR_REAR_Y + PCB_MOTOR_GAP   # 30.5
 PCB_FCU_Y: float = PCB_BCU_Y + PCB_THICKNESS      # 32.1
 # Board envelope (X, Z): 58 x 63, stepped.  The bottom clears the Sovol top

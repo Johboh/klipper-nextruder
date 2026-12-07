@@ -5,17 +5,17 @@
 Writes, like can-loveboard:
   fab/gerbers/                               Gerbers (Protel extensions) + Excellon PTH/NPTH drills + job file
   fab/klipper-nextruder_v1_gerbers.zip       the upload ZIP (no drill map)
-  fab/klipper-nextruder_v1_jlcpcb_bom.csv    SMD lines for JLCPCB assembly (Comment, Designator, Footprint, LCSC Part #)
-  fab/klipper-nextruder_v1_jlcpcb_cpl.csv    SMD placements (Designator, Mid X, Mid Y, Layer, Rotation)
-  fab/klipper-nextruder_v1_manual_tht_lcsc_bom.csv   hand-soldered THT parts, ordered separately from LCSC
+  fab/klipper-nextruder_v1_jlcpcb_bom.csv    every assembled part, SMD + THT (Comment, Designator, Footprint, LCSC Part #)
+  fab/klipper-nextruder_v1_jlcpcb_cpl.csv    their placements (Designator, Mid X, Mid Y, Layer, Rotation)
   fab/README_JLCPCB_ORDER.txt                upload + order settings and the placement check list
 and the tracked documentation exports (so they cannot fall behind the board):
   bom/klipper-nextruder_v1_bom.csv           full BOM: every part incl. THT and DNP (Designator, Value, Footprint,
                                              LCSC, MPN, JLCPCB_Type, Qty, DNP), grouped by LCSC + footprint
   bom/klipper-nextruder_v1_schematic.pdf     schematic PDF
 
-Split: footprints with the SMD attribute go to JLCPCB (DNP excluded), footprints with the THT attribute are
-hand-soldered, the rest (mounting holes, solder jumper) are not parts.
+JLCPCB assembles every footprint with the SMD or THT attribute (DNP excluded): Economic PCBA reflows the SMD
+parts and hand-solders the THT ones (only ~EUR 3 more than soldering them ourselves, quote of 2026-12-07).  The
+rest (mounting hole, solder jumper) are not parts.
 """
 import collections, csv, math, os, re, shutil, subprocess, zipfile
 import pcbnew
@@ -50,6 +50,10 @@ JLC_FRAME: dict[str, tuple[float, float, float]] = {
     "Molex_CLIK-Mate_502585-0370_1x03-1MP_P1.50mm_Horizontal": (0.0, 0.0, -0.275),     # C277602
     "Molex_CLIK-Mate_502585-0470_1x04-1MP_P1.50mm_Horizontal": (0.0, 0.0, -0.275),     # C724099
     "SW_TS-1187A_5.1x5.1mm": (0.0, 0.0, -0.025),
+    # THT (hand-soldered by JLCPCB, still placed by the CPL)
+    "AMASS_XT30PW-2plus2-M_Horizontal": (0.0, 0.13, -3.86),                             # C19268030 (on the pads: LCSC numbers the CAN pins 3/4 the other way)
+    "PinHeader_1x05_P1.27mm_Vertical": (270.0, 0.0, 2.54),                              # C22438102
+    "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical": (0.0, 2.5, 0.0),                           # C144394
 }
 
 
@@ -115,56 +119,58 @@ for fp in b.GetFootprints():
 missing = [fp.GetReference() for fp in smd + tht if not fld(fp, "LCSC")]
 if missing:
     raise SystemExit(f"parts without an LCSC number: {missing}")
-if any(fp.IsFlipped() for fp in smd):
-    raise SystemExit("SMD part on B.Cu: this board is single-sided top assembly")
+if any(fp.IsFlipped() for fp in smd + tht):
+    raise SystemExit("part on B.Cu: this board is single-sided top assembly")
+jlc = smd + tht
 
-lines = collections.OrderedDict()
-for fp in sorted(smd, key=lambda f: natural(f.GetReference())):
-    lines.setdefault(fld(fp, "LCSC"), []).append(fp)
-with open(f"{FAB}/{NAME}_v1_jlcpcb_bom.csv", "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
-    w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
-    for lcsc, fps in sorted(lines.items(), key=lambda kv: natural(kv[1][0].GetReference())):
-        values = list(dict.fromkeys(fp.GetValue() for fp in fps))
-        w.writerow([values[0], ranges([fp.GetReference() for fp in fps]),
-                    fps[0].GetFPID().GetLibItemName().wx_str(), lcsc])
+def write_bom(path, parts):
+    """JLCPCB BOM: one line per LCSC number"""
+    lines = collections.OrderedDict()
+    for fp in sorted(parts, key=lambda f: natural(f.GetReference())):
+        lines.setdefault(fld(fp, "LCSC"), []).append(fp)
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
+        for lcsc, fps in sorted(lines.items(), key=lambda kv: natural(kv[1][0].GetReference())):
+            values = list(dict.fromkeys(fp.GetValue() for fp in fps))
+            w.writerow([values[0], ranges([fp.GetReference() for fp in fps]),
+                        fps[0].GetFPID().GetLibItemName().wx_str(), lcsc])
+    return lines
 
-# CPL: kicad-cli placement (SMD attribute only, DNP excluded), renamed to JLCPCB's headers
-tmp = f"{FAB}/_pos.csv"
-run("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "front", "--smd-only", "--exclude-dnp",
-    "-o", tmp, PCB)
-with open(tmp, encoding="utf-8") as f, open(f"{FAB}/{NAME}_v1_jlcpcb_cpl.csv", "w", newline="", encoding="utf-8") as o:
-    w = csv.writer(o)
-    w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
-    rows = list(csv.DictReader(f))
+
+def write_cpl(path, parts):
+    """JLCPCB CPL: kicad-cli placement (DNP excluded), renamed to JLCPCB's headers, in LCSC's footprint frames;
+    returns the frame corrections"""
+    want = {fp.GetReference() for fp in parts}
+    tmp = f"{FAB}/_pos.csv"
+    run("pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "front", "--exclude-dnp", "-o", tmp, PCB)
+    with open(tmp, encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["Ref"] in want]
+    os.remove(tmp)
+    assert {r["Ref"] for r in rows} == want, {r["Ref"] for r in rows} ^ want
     corrected = []
-    for r in sorted(rows, key=lambda r: natural(r["Ref"])):
-        x, y, rot = float(r["PosX"]), float(r["PosY"]), float(r["Rot"])     # kicad-cli: Y up (KiCad -y)
-        fp = b.FindFootprintByReference(r["Ref"])
-        frame = JLC_FRAME.get(fp.GetFPID().GetLibItemName().wx_str())
-        if frame:
-            for q in fp.Pads():   # the local -> board transform must reproduce every pad position
-                lp, bp = q.GetFPRelativePosition(), q.GetPosition()
-                u, v = to_board(fp, lp.x / 1e6, lp.y / 1e6)
-                assert math.hypot(u - bp.x / 1e6, v - bp.y / 1e6) < 1e-3, (r["Ref"], q.GetNumber())
-            u, v = to_board(fp, frame[1], frame[2])
-            x, y, rot = u, -v, rot + frame[0]
-            corrected.append(f"{r['Ref']} {frame[0]:+g} deg, origin ({frame[1]:g}, {frame[2]:g})")
-        w.writerow([r["Ref"], f"{x:.4f}mm", f"{y:.4f}mm", "Top" if r["Side"] == "top" else "Bottom", f"{rot % 360:.1f}"])
-os.remove(tmp)
-cpl_refs = {r["Ref"] for r in rows}
-assert cpl_refs == {fp.GetReference() for fp in smd}, cpl_refs ^ {fp.GetReference() for fp in smd}
+    with open(path, "w", newline="", encoding="utf-8") as o:
+        w = csv.writer(o)
+        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for r in sorted(rows, key=lambda r: natural(r["Ref"])):
+            x, y, rot = float(r["PosX"]), float(r["PosY"]), float(r["Rot"])     # kicad-cli: Y up (KiCad -y)
+            fp = b.FindFootprintByReference(r["Ref"])
+            frame = JLC_FRAME.get(fp.GetFPID().GetLibItemName().wx_str())
+            if frame:
+                for q in fp.Pads():   # the local -> board transform must reproduce every pad position
+                    lp, bp = q.GetFPRelativePosition(), q.GetPosition()
+                    u, v = to_board(fp, lp.x / 1e6, lp.y / 1e6)
+                    assert math.hypot(u - bp.x / 1e6, v - bp.y / 1e6) < 1e-3, (r["Ref"], q.GetNumber())
+                u, v = to_board(fp, frame[1], frame[2])
+                x, y, rot = u, -v, rot + frame[0]
+                corrected.append(f"{r['Ref']} {frame[0]:+g} deg, origin ({frame[1]:g}, {frame[2]:g})")
+            w.writerow([r["Ref"], f"{x:.4f}mm", f"{y:.4f}mm", "Top" if r["Side"] == "top" else "Bottom",
+                        f"{rot % 360:.1f}"])
+    return corrected
 
-thl = collections.OrderedDict()
-for fp in sorted(tht, key=lambda f: natural(f.GetReference())):
-    thl.setdefault(fld(fp, "LCSC"), []).append(fp)
-with open(f"{FAB}/{NAME}_v1_manual_tht_lcsc_bom.csv", "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
-    w.writerow(["Designator", "Comment", "MPN", "LCSC Part #", "Qty", "Mounting Side", "Footprint"])
-    for lcsc, fps in thl.items():
-        w.writerow([ranges([fp.GetReference() for fp in fps]), fps[0].GetValue() if len(fps) == 1 else fld(fps[0], "MPN").split("(")[0],
-                    fld(fps[0], "MPN"), lcsc, len(fps),
-                    "Top (F.Cu), soldered from the back", fps[0].GetFPID().GetLibItemName().wx_str()])
+
+lines = write_bom(f"{FAB}/{NAME}_v1_jlcpcb_bom.csv", jlc)
+corrected = write_cpl(f"{FAB}/{NAME}_v1_jlcpcb_cpl.csv", jlc)
 
 # ---- full BOM + schematic PDF (tracked, in bom/) ----
 full = collections.OrderedDict()
@@ -183,29 +189,20 @@ run("sch", "export", "pdf", "-o", f"{DOC}/{NAME}_v1_schematic.pdf", f"{HERE}/{NA
 types = collections.Counter(fld(fps[0], "JLCPCB_Type") or "?" for fps in lines.values())
 bb = b.GetBoardEdgesBoundingBox()
 W, H = bb.GetWidth() / 1e6, bb.GetHeight() / 1e6
-ic = [r for r in sorted((fp.GetReference() for fp in smd), key=natural) if r[0] in "UQY"]
-con = [r for r in sorted((fp.GetReference() for fp in smd), key=natural) if r[0] in "JP" or r.startswith("SW")]
+ic = [r for r in sorted((fp.GetReference() for fp in jlc), key=natural) if r[0] in "UQY"]
+con = [r for r in sorted((fp.GetReference() for fp in jlc), key=natural) if r[0] in "JP" or r.startswith("SW")]
 tb = b.GetTitleBlock()
-txt = f"""JLCPCB Manufacturing & Economic PCBA Order Guide - {NAME} {tb.GetRevision()} ({tb.GetDate()})
+txt = f"""JLCPCB Manufacturing & PCBA Order Guide - {NAME} {tb.GetRevision()} ({tb.GetDate()})
 {'=' * 78}
 Generated by hardware/v1/export_fab.py from {NAME}.kicad_pcb. Regenerate after every board change.
 
-1. Upload Files to JLCPCB (Economic Top-Side SMT PCBA)
-------------------------------------------------------
+1. Upload Files to JLCPCB
+-------------------------
 - Gerber ZIP : {NAME}_v1_gerbers.zip   ({len(files)} files, Protel extensions + Excellon PTH/NPTH, no drill map)
-- BOM CSV    : {NAME}_v1_jlcpcb_bom.csv   ({len(lines)} unique top-side SMT lines, {len(smd)} parts)
-- CPL CSV    : {NAME}_v1_jlcpcb_cpl.csv   ({len(smd)} top-side SMT placements, absolute origin)
+- BOM CSV    : {NAME}_v1_jlcpcb_bom.csv   ({len(lines)} unique lines, {len(jlc)} parts: {len(smd)} SMT + {len(tht)} THT)
+- CPL CSV    : {NAME}_v1_jlcpcb_cpl.csv   ({len(jlc)} top-side placements, absolute origin)
 
-2. Separate LCSC Order (hand-soldered through-hole parts)
----------------------------------------------------------
-- THT BOM    : {NAME}_v1_manual_tht_lcsc_bom.csv ({len(thl)} lines, {len(tht)} parts)
-""" + "".join(f"  - {ranges([fp.GetReference() for fp in fps])}: {', '.join(dict.fromkeys(fp.GetValue() for fp in fps))} ({fld(fps[0], 'MPN')}, LCSC {l}, Qty {len(fps)})\n"
-              for l, fps in thl.items()) + f"""  Also order the mating plugs: XT30(2+2)-F for the CAN/24V umbilical, XHP-3 housings + SXH-001T-P0.6 crimps
-  for the endstop / aux fan.
-  BEFORE making the XT30 cable: check the molded +/- on the real XT30PW(2+2)-M against the back silk
-  (+24V = pin far from the CAN pins, GND = pin next to them). The Amass catalogue drawing has no polarity marks.
-
-3. JLCPCB PCB Fab Settings
+2. JLCPCB PCB Fab Settings
 --------------------------
 - Layers              : 4
 - Dimensions          : {W:.1f} x {H:.1f} mm (auto-detected from Edge.Cuts)
@@ -217,15 +214,15 @@ Generated by hardware/v1/export_fab.py from {NAME}.kicad_pcb. Regenerate after e
 - Via Covering        : Tented (free). No via touches a pad, so POFV / epoxy fill is not needed.
 - Confirm Production  : Yes (first prototype)
 
-4. JLCPCB PCBA Settings
+3. JLCPCB PCBA Settings
 -----------------------
-- PCBA Type           : Economic, Top Side only
+- PCBA Type           : Economic, Top Side only; the THT parts ({ranges([fp.GetReference() for fp in tht])}) are hand-soldered by JLCPCB
 - Tooling Holes       : Added by JLCPCB
-- Parts Breakdown     : {types.get('Basic', 0)} Basic + {types.get('Preferred', 0)} Preferred + {types.get('Extended', 0)} Extended = {len(lines)} unique lines ({len(smd)} parts)
+- Parts Breakdown     : {types.get('Basic', 0)} Basic + {types.get('Preferred', 0)} Preferred + {types.get('Extended', 0)} Extended + {types.get('THT', 0)} THT = {len(lines)} unique lines ({len(jlc)} parts)
 - DNP (not placed)    : {', '.join(f'{fp.GetReference()} ({fp.GetValue()})' for fp in dnp) or 'none'}
 - Not parts           : solder jumper JP1 (closed in copper), mounting hole H1
 
-5. Check in JLCPCB's Component Placement Preview before paying
+4. Check in JLCPCB's Component Placement Preview before paying
 --------------------------------------------------------------
 Rotations are KiCad's, except where our footprint's frame differs from LCSC's (export_fab.py JLC_FRAME):
   {'; '.join(corrected)}.
@@ -238,5 +235,5 @@ model still disagrees:
 - Diodes and LEDs: cathode marks (D*)
 """
 open(f"{FAB}/README_JLCPCB_ORDER.txt", "w", encoding="utf-8", newline="\n").write(txt)
-print(f"fab: {len(files)} gerber/drill files, {len(lines)} BOM lines / {len(smd)} SMD parts, {len(tht)} THT parts, DNP {[fp.GetReference() for fp in dnp]}")
+print(f"fab: {len(files)} gerber/drill files, {len(lines)} BOM lines / {len(smd)} SMD + {len(tht)} THT parts, DNP {[fp.GetReference() for fp in dnp]}")
 print("types:", dict(types))
