@@ -22,6 +22,7 @@ Part status source: [CDFER jlcpcb-parts-database](https://github.com/CDFER/jlcpc
 | `JP2` (THT jumper) | 2.54 mm 1×2 header, hand-soldered | `BOOT` tactile switch `TS-1187A-B-A-B` (`C318884`) | THT → **Basic** SMD | Same nets (`SWCLK/BOOT0` via `R53` 1 kΩ to +3V3). JLCPCB places it, so there is nothing to hand-solder. |
 | *(new)* `SW2` | – | `RESET` tactile switch, same part (`C318884`) | – → **Basic** (same line) | `NRST` to GND (alongside `C28`). DFU entry becomes hold BOOT + tap RESET, with no power cycle needed. No extra fee (same line as the BOOT switch). |
 | `U9` | `SRV05-4` (`C7420376`) | `SRV05-4-P-T7` (`C85364`) | ? → **Preferred** | `C7420376` is missing from the current Preferred export. `C85364` is the ProTek SRV05-4: datasheet pinout 1 IO1, 2 GND, 3 IO2, 4 IO3, 5 REF, 6 IO4, which matches the existing wiring (D− on 1/6, D+ on 3/4, VBUS on 5). |
+| `R15` / `R16`, `R17` | 4.7 kΩ thermistor pull-ups (`C25900`) | `R15` 1 kΩ (`C11702`); `R16`, `R17` 10 kΩ (`C25744`) | Basic → Basic (one line fewer) | Added 2026-12-07. Each pull-up now roughly matches its thermistor's resistance over its working range. Hotend `J1` (100 k NTC at 200–300 °C, ~0.5 k–75 Ω): slope at 300 °C ~3.3 mV/°C with 1 kΩ against ~0.8 mV/°C with 4.7 kΩ (~0.25 instead of ~1 °C per raw 12-bit count), so ripple and ground bounce move the reading 4× less. At room temperature it reads ~0.5 °C per count, which does not matter for an idle nozzle. Thermistor self-heating peaks at ~2.7 mW, where the thermistor equals 1 kΩ. The pull-ups feed from `+3V3_TH` through `FB2` (50 mΩ): ≤ 3.1 mA there drops ≤ 0.2 mV, and `VREF+` has its own bead from the same `+3V3`, so the reading stays ratiometric. Heatbreak `J12` and board `TH1` (100 k NTC at 25–100 °C, ~100 k–6 k): 10 kΩ sits closer to the middle of that range than 4.7 kΩ. Klipper/Kalico: `pullup_resistor: 1000` under `[extruder]`, `pullup_resistor: 10000` for the heatbreak and board sensors. |
 
 ## Kept as Extended (justified)
 
@@ -57,7 +58,7 @@ Part status source: [CDFER jlcpcb-parts-database](https://github.com/CDFER/jlcpc
 |---|---|---|
 | Extended lines | 23 | **18** (13 ICs/passives + 4 Molex + USB-C) |
 | Preferred lines (no fee) | 6 | 8 |
-| Basic lines | 27 | 33 |
+| Basic lines | 27 | 32 |
 | Setup fees per order (≈ $3/line) | ≈ $69 | ≈ $54 |
 | Hand-soldered THT parts | 7 | 4 |
 
