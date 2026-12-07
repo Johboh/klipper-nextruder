@@ -89,14 +89,17 @@ def main() -> None:
                                lw=1.2, label=("Connector zones (new board)" if cmts and first else
                                               None if cmts else f"Motor shadow: THT tails <= {nx.THT_TAIL_MAX:g} mm")))
         first = first and not cmts
-    for s, x, y in re.findall(rf'\(gr_text "([^"]+)"\s*\(at {NUM} {NUM}', text):
-        if len(s) < 12:  # connector zone labels only
-            X, Z = _n(float(x), float(y))
-            ax.text(X, Z, s, color="tab:purple", fontsize=8, va="center")
+    for body in re.findall(r'\t\(gr_text "([^"]+)"\n(.*?)\n\t\)', text, re.S):
+        s, rest = body
+        if '"Cmts.User"' in rest and len(s) < 12:
+            m = re.search(rf"\(at {NUM} {NUM}", rest)
+            if m:
+                X, Z = _n(float(m.group(1)), float(m.group(2)))
+                ax.text(X, Z, s, color="tab:purple", fontsize=8, va="center")
 
     # Mounting holes
     for body in re.findall(r'\t\(footprint "MountingHole:.*?\n\t\)', text, re.S):
-        x, y = map(float, re.search(rf"\n\t\t\(at {NUM} {NUM}\)", body).groups())
+        x, y = map(float, re.search(rf"\n\t\t\(at {NUM} {NUM}", body).groups())
         ref = re.search(r'"Reference" "(\w+)"', body).group(1)
         X, Z = _n(x, y)
         ax.add_patch(Circle((X, Z), 1.6, fill=False, color="tab:blue", lw=1.5))
@@ -105,7 +108,7 @@ def main() -> None:
 
     # Connectors of the new board (footprint origins)
     first = True
-    for body in re.findall(r'\t\(footprint "[^"]*(?:CLIK-Mate|Micro-Fit|XT30|USB_C|JST_XH)[^"]*".*?\n\t\)', text, re.S):
+    for body in re.findall(r'\t\(footprint "[^"]*(?:CLIK-Mate|Micro-Fit|XT30|USB_C|JST_XH|PinHeader)[^"]*".*?\n\t\)', text, re.S):
         x, y = map(float, re.search(rf"\n\t\t\(at {NUM} {NUM}", body).groups())
         ref = re.search(r'"Reference" "(\w+)"', body).group(1)
         X, Z = _n(x, y)

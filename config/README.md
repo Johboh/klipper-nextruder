@@ -12,8 +12,9 @@ Build settings for **Katapult** and **Klipper / Kalico**, how to flash them, and
 | USB (DFU / bench) | `PA11` D−, `PA12` D+ | USB-C on the top edge. USB alone powers the MCU, so 24 V is not needed to flash |
 | `BOOT` button | `PA14-BOOT0` (shared with `SWCLK`) | Pulls `BOOT0` high while held |
 | `RESET` button | `NRST` | |
-| Status LED | `PC13` | Active high |
-| SWD | `PA13`, `PA14`, `NRST` | 1.27 mm 1×5 header (`1:3V3 2:DIO 3:CLK 4:RST 5:GND`) |
+| Status LED (`D6`) | `PC13` | Active high (dim white, top edge; `D9` red LED shows heater active) |
+| SWD (`J9`) | `PA13`, `PA14`, `NRST` | 1.27 mm 1×5 header (`1:3V3 2:DIO 3:CLK 4:RST 5:GND`) |
+| Spare GPIO (`J13`) | `PB10`, `PB11`, `PB8` | 1.27 mm 1×6 header (`1:+5V 2:+3V3 3:GND 4:PB10 5:PB11 6:PB8`; I2C2 on `PB10`/`PB11`) |
 
 ## 1. Katapult
 

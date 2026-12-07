@@ -195,8 +195,8 @@ def main() -> None:
     lb = lay.bounding_box()            # before rendering: the render re-parents the children
     render_png([RenderPart(shape, color, label) for label, shape, color in items], OUT_PNG,
                title="Sovol Zero mount: 2x 5 mm CNC plates, standoffs, screws",
-               views=(("Front-right", (1.0, -1.0, 0.8)), ("Rear-left", (-1.0, 1.0, 0.8)),
-                      ("Left", (-1.0, 0.0, 0.0))))
+               views=(("Front-right", (1.0, -1.0, 0.8)), ("Front-left", (-1.0, -1.0, 0.8)),
+                      ("Rear-left", (-1.0, 1.0, 0.8)), ("Left", (-1.0, 0.0, 0.0))))
     render_png([RenderPart(lay.children[0], PART_COLORS["steel"], "Front plate (front face up)"),
                 RenderPart(lay.children[1], PART_COLORS["blue"], "Top bridge (top face up)")], OUT_NESTED_PNG,
                title="CNC nesting, Op 1 face up (X right, Y up)",

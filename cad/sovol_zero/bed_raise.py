@@ -105,15 +105,31 @@ def main() -> None:
         children.append(shape)
     export_step(Compound(children=children, label="Sovol_Zero_Bed_Raise"), str(OUT_STEP))
     crop = Pos(-70.0, 112.0, 355.0) * Box(50.0, 50.0, 75.0)  # left connector
+    cbb = crop.bounding_box()
     parts = []
     for label, shape, color in items:
-        cut = shape & crop
-        if cut.solids():
-            parts.append(PreviewPart(cut, color, label))
+        kept = []
+        for s in shape.solids():
+            bb = s.bounding_box()
+            if (bb.max.X < cbb.min.X or bb.min.X > cbb.max.X
+                    or bb.max.Y < cbb.min.Y or bb.min.Y > cbb.max.Y
+                    or bb.max.Z < cbb.min.Z or bb.min.Z > cbb.max.Z):
+                continue
+            if (bb.min.X >= cbb.min.X and bb.max.X <= cbb.max.X
+                    and bb.min.Y >= cbb.min.Y and bb.max.Y <= cbb.max.Y
+                    and bb.min.Z >= cbb.min.Z and bb.max.Z <= cbb.max.Z):
+                kept.append(s)
+            else:
+                cut = s & crop
+                if cut.solids():
+                    kept += cut.solids()
+        if kept:
+            parts.append(PreviewPart(Compound(children=kept), color, label))
     render_preview(parts, OUT_PNG,
-                   views=[("Front-left", (-0.8, 0.45, 1.0)), ("Front", (0.0, 0.0, 1.0)), ("Rear-left", (-0.8, 0.5, -1.0))],
+                   views=[("Front-left", (-0.8, 0.45, 1.0)), ("Front-right", (0.8, 0.45, 1.0)),
+                          ("Front", (0.0, 0.0, 1.0)), ("Rear-left", (-0.8, 0.45, -1.0))],
                    title=f"Sovol Zero bed raised {sz.BED_RAISE:g} mm: spacers under the support plate (left connector)",
-                   up=(0.0, 1.0, 0.0), tolerance=0.1)
+                   up=(0.0, 1.0, 0.0), tolerance=0.25)
     print(f"wrote {OUT_STEP.name} and {OUT_PNG.name}")
 
 

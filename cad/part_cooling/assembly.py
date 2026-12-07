@@ -156,8 +156,8 @@ def main() -> None:
         parts = [PreviewPart(shape, color, label) for label, shape, color in items(name)]
         out = cooling.HERE / "renders" / f"Part_Cooling_{name}_Assembly.png"
         render_preview(parts, out,
-                       views=[("Front-left", (-0.8, -1.0, 0.5)), ("Left", (-1.0, 0.0, 0.0)),
-                              ("From below, front-right", (0.6, -0.8, -1.0))],
+                       views=[("Front-left", (-0.8, -1.0, 0.5)), ("Front-right", (0.9, -1.0, 0.45)),
+                              ("Left", (-1.0, 0.0, 0.0)), ("From below, front-right", (0.6, -0.8, -1.0))],
                        title=f"Part cooling, {name} blower ({nx.BLOWER_GAP:g} mm in front of the heatsink fan)",
                        tolerance=0.2)
         print(f"wrote {out.name}")

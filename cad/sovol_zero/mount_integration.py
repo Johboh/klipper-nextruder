@@ -76,7 +76,7 @@ def scene() -> tuple[list[tuple[str, Compound, tuple[float, float, float]]], lis
     screws, nuts = holder.hardware()
     nextruder = load_nextruder(inlet_lift=holder.INLET_LIFT, hotend_angle=nx.HOTEND_ANGLE, fan_screws=False)
     items = [(NEXTRUDER, nextruder.moved(loc), (0.70, 0.72, 0.76)),
-             (PCB, load_pcb().moved(loc), (0.15, 0.45, 0.25)),
+             (PCB, load_pcb().moved(loc), (0.18, 0.56, 0.30)),
              (HOLDER_PLATE, import_step(HOLDER_PLATE_STEP).moved(loc), (0.12, 0.62, 0.62)),
              (HOLDER_BRACKET, import_step(HOLDER_BRACKET_STEP).moved(loc), (0.55, 0.35, 0.75)),
              (HOLDER_SCREWS, Compound(children=screws).moved(loc), (0.15, 0.15, 0.17)),
@@ -120,8 +120,12 @@ def main() -> None:
     parts += [PreviewPart(shape, color, label) for label, shape, color in items if label not in hidden]
     tip, stock = sz.NEXTRUDER_TIP, sz.STOCK_NOZZLE_TIP
     render_preview(parts, OUT_PNG,
-                   views=[("Front-right", (0.8, 0.45, 1.0)), ("Left (front = right)", (-1.0, 0.0, 0.0)),
-                          ("Rear-left", (-0.8, 0.5, -1.0))],
+                   views=[("Front-right", (0.8, 0.45, 1.0)),
+                          ("Front-left", (-0.8, 0.45, 1.0)),
+                          ("Left (front = right)", (-1.0, 0.0, 0.0)),
+                          ("Rear-left", (-0.8, 0.45, -1.0)),
+                          ("Rear-right", (0.8, 0.45, -1.0)),
+                          ("Right (front = left)", (1.0, 0.0, 0.0))],
                    title=f"Sovol Zero: Nextruder on the 2-piece 5 mm mount (nozzle vs stock: "
                          f"X {tip[0] - stock[0]:+.2f}, up {tip[1] - stock[1]:+.2f}, front {tip[2] - stock[2]:+.2f} mm)",
                    up=(0.0, 1.0, 0.0), tolerance=0.4)
