@@ -7,10 +7,10 @@ Two variants share this builder (``part_cooling_5020.py``, ``part_cooling_5015.p
 heatsink fan draws through the open 4-sided gap (left edge and Nextruder thumbscrews uncovered).
 
 * **Frame:** a 2.5 mm truss behind the blower with three posts to the heatsink fan's corners: the two left
-  fan screws (M3x18) become M3x20 and the upper-right Nextruder mount screw (M3x25) becomes M3x30, each
-  with its head sunk in its post so the tip ends where it did.  Both blower ears take ISO 7380 button-head
-  M3 screws from the intake side into captive DIN 562 thin M3 square nuts seated in 3.0 mm bosses (clearing
-  the motor cover and the lower-right Nextruder screw head).
+  fan screws (M3x18) become M3x20 and the upper-right Nextruder mount screw (M3x25) becomes M3x30 (all
+  standard ISO 4762 socket heads, sunk in counterbored posts below the blower back face).  Both blower
+  ears take standard ISO 4762 M3 screws from the intake side into captive DIN 562 thin M3 square nuts
+  seated in 3.0 mm bosses (clearing the motor cover and the lower-right Nextruder screw head).
 * **Duct:** the raised outlet (Z ~ 21–22 mm) feeds a smooth multi-station lofted chute (zero 90° bends,
   <= 43° overhang) over an offset teardrop flow splitter (shifted toward the blower's high-velocity outer
   wall to balance left/right mass flow) into a tapered volute crescent wrapping left, front and right of
@@ -97,21 +97,22 @@ WEB: float = 2.5                                # truss web behind the blower, Y
 POST: float = 8.0
 M3_CLEAR: float = 3.4
 CBORE_D: float = 6.2
-M3_HEAD: tuple[float, float] = (5.5, 3.0)       # ISO 4762 (posts)
-M3_BTN_HEAD: tuple[float, float] = (5.7, 1.65)  # ISO 7380 button head (blower ears)
+M3_HEAD: tuple[float, float] = (5.5, 3.0)       # ISO 4762 standard socket head (all posts & blower ears)
 SQ_NUT_W: float = 5.7                           # DIN 562 thin M3 square nut (5.5 x 5.5 x 1.8 mm)
 SQ_NUT_WALL: float = 0.9                        # front retaining wall behind blower back face
-# (X, Z, fan face Y, screw length, tip Y): stock M3x18 -> M3x20, M3x25 -> M3x30, tips unchanged
+# (X, Z, fan face Y, screw length, tip Y): all standard ISO 4762 SHCS, heads recessed below BLOWER_BACK_Y (-22.5).
+# Upper-right M3x30 sinks to seat Y -19.3 (head -22.3..-19.3, 0.2 mm clear of blower; tip 10.7, 0.3 mm clear of
+# the 6 mm standoff bore bottom at Y 11.0).
 POSTS: tuple[tuple[float, float, float, float, float], ...] = (
     (-4.0, 29.24, nx.HEATSINK_FAN_FRONT_Y, 20.0, 2.5),
     (-4.0, 61.24, nx.HEATSINK_FAN_FRONT_Y, 20.0, 2.5),
-    (28.0, 61.24, nx.HEATSINK_FAN_FRONT_Y, 30.0, 10.0),
+    (28.0, 61.24, nx.HEATSINK_FAN_FRONT_Y, 30.0, 10.7),
 )
 EAR_BOSS_D: float = 7.6
 EAR_BOSS_DEPTH: float = 3.0                     # Y -22.5..-19.5: clears motor cover (-19.15) and LR M3x25 head (-18.0)
 EAR_SCREW_LEN: dict[str, float] = {
-    "5015": 18.0,                               # M3x18 ISO 7380 into DIN 562 square nut (3.0 mm past back face)
-    "5020": 22.0,                               # M3x22 ISO 7380 into DIN 562 square nut (2.0 mm past back face)
+    "5015": 18.0,                               # M3x18 ISO 4762 into DIN 562 square nut (3.0 mm past back face)
+    "5020": 22.0,                               # M3x22 ISO 4762 into DIN 562 square nut (2.0 mm past back face)
 }
 
 
@@ -491,7 +492,7 @@ def ear_screw_length(b: Blower) -> float:
 
 
 def hardware(b: Blower) -> list:
-    """Screws in the Nextruder frame: the three post screws and two ISO 7380 ear button-head screws."""
+    """Screws in the Nextruder frame: all standard ISO 4762 M3 socket-head screws (3 posts + 2 ears)."""
 
     def screw(head, length, x, z, under_y):
         hd, hh = head
@@ -501,7 +502,7 @@ def hardware(b: Blower) -> list:
     for x, z, _, length, tip_y in POSTS:
         out += screw(M3_HEAD, length, x, z, tip_y - length)
     for x, z in ears(b):
-        out += screw(M3_BTN_HEAD, ear_screw_length(b), x, z, BLOWER_BACK_Y - b.thickness)
+        out += screw(M3_HEAD, ear_screw_length(b), x, z, BLOWER_BACK_Y - b.thickness)
     return out
 
 
@@ -516,9 +517,9 @@ def variant(name: str) -> Blower:
 
 
 def front_y(b: Blower) -> float:
-    """The frontmost point of the assembly: the ear button-head screws on the blower's intake face."""
+    """The frontmost point of the assembly: the standard ISO 4762 ear screw heads on the blower's intake face."""
 
-    return BLOWER_BACK_Y - b.thickness - M3_BTN_HEAD[1]
+    return BLOWER_BACK_Y - b.thickness - M3_HEAD[1]
 
 
 def _boxes_meet(a, b) -> bool:
