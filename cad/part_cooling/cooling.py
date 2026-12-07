@@ -56,35 +56,35 @@ HERE = Path(__file__).resolve().parent
 BLOWER_AXIS_Z: float = 46.5
 BLOWER_BACK_Y: float = nx.HEATSINK_FAN_FRONT_Y - nx.BLOWER_GAP     # -22.5
 
-# --- crescent volute & converging slot ---------------------------------------------------------------
-WALL: float = 1.2
+# --- crescent volute & converging slot (compact XL+-style tight & long wrap) -------------------------
+WALL: float = 1.05
 FLOOR_Z: float = 2.8                            # 0.7 mm above full-lift sheet (+2.1), 1.8 mm above bed wiper (+1.0)
-RING_ARC: tuple[float, float] = (169.0, 354.0)  # 185° outer wrap: full left -> front -> full right; clears switches & hotend
-ARC_SAMPLES: int = 19
+RING_ARC: tuple[float, float] = (142.0, 364.0)  # 222° wrap: rear-left -> front -> rear-right; clears switches & hotend
+ARC_SAMPLES: int = 25
 
 # Converging inner-rim nozzle: floor ramp drops at JET_FLOOR_ANGLE (solid on bed -> 0° overhang);
-# upper nozzle wall drops at JET_TOP_ANGLE (42° print overhang, support-free!).  Even with +8° turbulent
-# jet spread, airflow clears both the brass nozzle hex and cone while converging onto the print below the tip.
-R_LIP_IN: float = 11.2
-R_INNER_WALL: float = 14.8
-JET_FLOOR_ANGLE: float = 42.0                   # degrees below horizontal
-JET_TOP_ANGLE: float = 48.0                     # degrees below horizontal
-JET_ANGLE: float = 45.0                         # mean aiming angle
+# upper nozzle wall drops at JET_TOP_ANGLE (45° print overhang, support-free!).  Shorter throw
+# (R_LIP_IN 10.4 mm) keeps higher jet velocity while clearing the nozzle hex and cone even with +8° spread.
+R_LIP_IN: float = 10.4
+R_INNER_WALL: float = 12.2
+JET_FLOOR_ANGLE: float = 40.0                   # degrees below horizontal
+JET_TOP_ANGLE: float = 46.0                     # degrees below horizontal (44° print overhang)
+JET_ANGLE: float = 43.0                         # mean aiming angle
 
-# Volute tapering from front entry (270°) toward both tips: keeps internal velocity & static pressure even.
-R_OUT_FRONT: float = 23.4
-R_OUT_TIP: float = 18.2
-WALL_TOP_Z_FRONT: float = 15.6
-WALL_TOP_Z_TIP: float = 11.6
+# Slim volute tapering from front entry (270°) to pointed XL+-style horn tips (~35 mm side-to-side width).
+R_OUT_FRONT: float = 20.6
+R_OUT_TIP: float = 14.8
+WALL_TOP_Z_FRONT: float = 15.0
+WALL_TOP_Z_TIP: float = 10.0
 
-# Variable normal slot gap (front, side, tip) per blower: narrower at front stagnation zone, wider toward tips.
-# Matched to ~2.7–3.7× contraction from each blower's internal mouth for high velocity without stall.
+# Variable normal slot gap (front, side, tip) per blower: scaled for the longer 222° arc so net exit
+# area stays matched to ~2.7–3.4× contraction from each blower's internal mouth for crisp exit velocity.
 SLOT_GAPS: dict[str, tuple[float, float, float]] = {
-    "5015": (2.20, 2.75, 3.00),                 # ~80 mm² net exit area (2.77× from ~222 mm² internal mouth)
-    "5020": (2.55, 3.15, 3.40),                 # ~92 mm² net exit area (higher CFM 5020)
+    "5015": (1.85, 2.30, 2.55),                 # ~80 mm² net exit area across 222° arc
+    "5020": (2.15, 2.65, 2.90),                 # ~93 mm² net exit area (higher CFM 5020)
 }
-VANE_THICK: float = 0.85                        # radial guide vanes standing on the floor across the slot
-VANE_PITCH_DEG: float = 31.0                    # 5 vanes -> inner-lip bridges <= 5.1 mm (support-free)
+VANE_THICK: float = 0.80                        # radial guide vanes standing on the floor across the slot
+VANE_PITCH_DEG: float = 34.0                    # 6 vanes -> inner-lip bridges <= 4.9 mm (support-free)
 
 # --- smooth transition chute & collar ----------------------------------------------------------------
 COLLAR_CLEAR: float = 0.3
@@ -206,7 +206,7 @@ def _radial_profiles(b: Blower, ang_deg: float, inner_cut: bool = False):
     # 45° V-roof peak
     r_mid = 0.5 * (R_INNER_WALL + r_out)
     z_peak = top_z_eff + 0.5 * (r_out - R_INNER_WALL)
-    ch = 2.0
+    ch = min(1.8, 0.35 * (r_out - R_LIP_IN))
 
     if not inner_cut:
         return [
@@ -224,17 +224,17 @@ def _radial_profiles(b: Blower, ang_deg: float, inner_cut: bool = False):
     # Inner air cavity + converging slot extending 1.8 mm inward to cleanly pierce the inner face
     r_out_in = r_out - WALL
     r_in_wall_in = R_INNER_WALL + WALL
-    z_chan_floor = FLOOR_Z + 1.8
-    r_ramp_end = min(R_LIP_IN + (z_chan_floor - z_lip_bot) / tf, r_out_in - 1.5)
+    z_chan_floor = FLOOR_Z + 1.5
+    r_ramp_end = min(R_LIP_IN + (z_chan_floor - z_lip_bot) / tf, r_out_in - 0.8)
     z_ramp_end = z_lip_bot + (r_ramp_end - R_LIP_IN) * tf
 
     r_ch_bot = z_ramp_end + r_out - ch - FLOOR_Z - WALL * s2
-    r_ch_bot = max(r_ramp_end + 0.4, min(r_ch_bot, r_out_in - 0.3))
+    r_ch_bot = max(r_ramp_end + 0.25, min(r_ch_bot, r_out_in - 0.2))
     z_ch_top = r_out_in - r_out + ch + FLOOR_Z + WALL * s2
 
     z_peak_in = z_peak - WALL * s2
     z_top_in = top_z_eff - WALL * (s2 - 1.0)
-    z_hood_at_inwall = min(z_hood_in_tip + (r_in_wall_in - r_hood_tip) * tt, z_top_in - 0.5)
+    z_hood_at_inwall = min(z_hood_in_tip + (r_in_wall_in - r_hood_tip) * tt, z_top_in - 0.4)
 
     r_ext = R_LIP_IN - 1.8
     z_bot_ext = z_lip_bot - 1.8 * tf
@@ -319,11 +319,11 @@ def _chute(b: Blower, inner: bool):
     d_mouth_in = (y1 - y0) - 1.4
 
     # Scale bottom chute width & front overhang cleanly with blower size (5015 vs wider/deeper 5020)
-    w_bot = max(24.4, w_top - 2.6)
+    w_bot = max(23.6, w_top - 3.2)
     d_bot = 11.4 if b.thickness <= 16.0 else 13.0
-    yc_bot = -20.4 if b.thickness <= 16.0 else -21.2
-    yc_1 = yc_bot + 0.21 * (yc_top - yc_bot)
-    yc_2 = yc_bot + 0.55 * (yc_top - yc_bot)
+    yc_bot = -18.4 if b.thickness <= 16.0 else -19.4
+    yc_1 = yc_bot + 0.22 * (yc_top - yc_bot)
+    yc_2 = yc_bot + 0.56 * (yc_top - yc_bot)
     d_1 = d_bot + 0.36 * (d_top - d_bot)
     d_2 = d_bot + 0.76 * (d_top - d_bot)
     w_1 = w_bot + 0.30 * (w_top - w_bot)
@@ -352,11 +352,11 @@ def _chute(b: Blower, inner: bool):
         core_trim = Cylinder(R_INNER_WALL + 0.6, 200.0)
         return (body + collar) - scroll_trim - core_trim
 
-    # Inner chute cavity inset strictly by WALL (>= 1.25 mm) inside outer stations
+    # Inner chute cavity inset strictly by WALL (>= 1.15 mm) inside outer stations
     stations_in = [
-        (FLOOR_Z + 1.8,  yc_bot + 0.4, w_bot - 2.8, d_bot - 2.8, 1.8),
-        (FLOOR_Z + 5.5,  yc_1,         w_1 - 2.8,   d_1 - 2.6,   1.8),
-        (FLOOR_Z + 12.2, yc_2,         w_2 - 2.8,   d_2 - 2.6,   1.6),
+        (FLOOR_Z + 1.5,  yc_bot + 0.4, w_bot - 2.6, d_bot - 2.6, 1.6),
+        (FLOOR_Z + 5.5,  yc_1,         w_1 - 2.6,   d_1 - 2.4,   1.6),
+        (FLOOR_Z + 12.2, yc_2,         w_2 - 2.6,   d_2 - 2.4,   1.5),
         (mouth - 0.2,    yc_top,       w_mouth_in,  d_mouth_in,  1.0),
         (mouth + 0.5,    yc_top,       w_mouth_in,  d_mouth_in,  1.0),
     ]
@@ -382,22 +382,22 @@ def _flow_splitter():
     to balance left/right mass flow 50/50 and guide descending air smoothly into both volute arms."""
 
     pts_bot = [
-        (SPLITTER_X,       -22.0),
-        (SPLITTER_X - 0.9, -20.0),
-        (SPLITTER_X - 2.6, -15.2),
-        (SPLITTER_X + 2.6, -15.2),
-        (SPLITTER_X + 0.9, -20.0),
+        (SPLITTER_X,       -19.6),
+        (SPLITTER_X - 0.8, -17.6),
+        (SPLITTER_X - 2.3, -12.7),
+        (SPLITTER_X + 2.3, -12.7),
+        (SPLITTER_X + 0.8, -17.6),
     ]
     pts_top = [
-        (SPLITTER_X,       -17.8),
-        (SPLITTER_X - 0.6, -16.8),
-        (SPLITTER_X - 1.8, -15.2),
-        (SPLITTER_X + 1.8, -15.2),
-        (SPLITTER_X + 0.6, -16.8),
+        (SPLITTER_X,       -15.6),
+        (SPLITTER_X - 0.6, -14.6),
+        (SPLITTER_X - 1.7, -12.7),
+        (SPLITTER_X + 1.7, -12.7),
+        (SPLITTER_X + 0.6, -14.6),
     ]
-    with BuildSketch(Plane.XY.offset(FLOOR_Z + 1.0), mode=Mode.PRIVATE) as s0:
+    with BuildSketch(Plane.XY.offset(FLOOR_Z + 0.8), mode=Mode.PRIVATE) as s0:
         Polygon(*pts_bot, align=None)
-    with BuildSketch(Plane.XY.offset(FLOOR_Z + 11.2), mode=Mode.PRIVATE) as s1:
+    with BuildSketch(Plane.XY.offset(FLOOR_Z + 10.0), mode=Mode.PRIVATE) as s1:
         Polygon(*pts_top, align=None)
     return loft([s0.sketch, s1.sketch], ruled=True)
 
