@@ -47,7 +47,7 @@
 			)
 		)
 	)
-	(text "XT30PW(2+2) right angle | 5A 0603 Fuse + SMBJ26CA + ZD015PG-C (-40V)\nLMR51430XFDDCR (24V->5.1V 3A) | AP2112K-3.3\nTJA1051TK/3/1J (HVSON-8) + H24VNT2B + 120R (JP1 solder jumper, closed), C20 split DNP\nUSB-C flashing (J8, TYPE-C-31-M-12, 5.1k CC) + SRV05-4 + FB1/FB2"
+	(text "XT30PW(2+2) right angle | 8A 1206 Fuse + SMBJ26CA + ZD015PG-C (-40V)\nLMR51430XFDDCR (24V->5.1V 3A) | AP2112K-3.3\nTJA1051TK/3/1J (HVSON-8) + H24VNT2B + 120R (JP1 solder jumper, closed), C20 split DNP\nUSB-C flashing (J8, TYPE-C-31-M-12, 5.1k CC) + SRV05-4 + FB1/FB2"
 		(exclude_from_sim no)
 		(at 40.00 55.00 0)
 		(effects (font (size 1.6 1.6)) (justify left top))
@@ -80,7 +80,7 @@
 			)
 		)
 	)
-	(text "STM32G0B1CCU7 (UFQFPN-48, 256KB, 105C) | 12MHz HSE\nNative FDCAN (PB0/PB1) & USB FS (PA11/12)\nLIS2DW12TR-MS Accelerometer (Dedicated SPI1)\nOptional X-Endstop (PB2, 3-pin JST-XH)\nBOOT (SW1) + RESET (SW2) buttons"
+	(text "STM32G0B1CCU7 (UFQFPN-48, 256KB, 105C) | 12MHz HSE\nNative FDCAN (PB0/PB1) & USB FS (PA11/12)\nLIS2DW12TR-MS Accelerometer (Dedicated SPI1)\nOptional X-Endstop (PB2, 3-pin JST-XH) + Spare GPIO (J13 1x6)\nBOOT (SW1) + RESET (SW2) buttons"
 		(exclude_from_sim no)
 		(at 220.00 55.00 0)
 		(effects (font (size 1.6 1.6)) (justify left top))

@@ -3151,6 +3151,420 @@
 			(embedded_fonts no)
 		)
 		(symbol "Switch:SW_Push" (pin_numbers (hide yes)) (pin_names (offset 1.016) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes) (in_pos_files yes) (duplicate_pin_numbers_are_jumpers no) (property "Reference" "SW" (at 1.27 2.54 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)) (justify left))) (property "Value" "SW_Push" (at 0 -1.524 0) (show_name no) (do_not_autoplace no) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 0 5.08 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 0 5.08 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "Push button switch, generic, two pins" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (property "ki_keywords" "switch normally-open pushbutton push-button" (at 0 0 0) (show_name no) (do_not_autoplace no) (hide yes) (effects (font (size 1.27 1.27)))) (symbol "SW_Push_0_1" (circle (center -2.032 0) (radius 0.508) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 0 1.27) (xy 0 3.048)) (stroke (width 0) (type default)) (fill (type none))) (circle (center 2.032 0) (radius 0.508) (stroke (width 0) (type default)) (fill (type none))) (polyline (pts (xy 2.54 1.27) (xy -2.54 1.27)) (stroke (width 0) (type default)) (fill (type none))) (pin passive line (at -5.08 0 0) (length 2.54) (name "1" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27))))) (pin passive line (at 5.08 0 180) (length 2.54) (name "2" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))) (embedded_fonts no))
+	
+		(symbol "power:+5V"
+			(power global)
+			(pin_numbers
+			(hide yes)
+		)
+			(pin_names
+			(offset 0)
+			(hide yes)
+		)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "#PWR"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+			(property "Value" "+5V"
+			(at 0 3.556 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+			(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+			(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+			(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+			(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+			(symbol "+5V_0_1"
+			(polyline
+				(pts
+					(xy -0.762 1.27) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+			(symbol "+5V_1_1"
+			(pin power_in line
+				(at 0 0 90)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+			(embedded_fonts no)
+		)
+	(symbol "Connector_Generic:Conn_01x06"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 7.62 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x06"
+				(at 0 -10.16 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x06, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x06_1_1"
+				(rectangle
+					(start -1.27 6.35)
+					(end 1.27 -8.89)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 5.207)
+					(end 0 4.953)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -4.953)
+					(end 0 -5.207)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -7.493)
+					(end 0 -7.747)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 5.08 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -5.08 0)
+					(length 3.81)
+					(name "Pin_5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -7.62 0)
+					(length 3.81)
+					(name "Pin_6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 	)
 	(junction
 		(at 35.56 45.72)
@@ -3538,10 +3952,6 @@
 		(pts (xy 231.14 152.40) (xy 259.08 152.40))
 		(stroke (width 0) (type default))
 		(uuid "ac2362f2-50ba-5bfb-ab31-4435411ed71b")
-	)
-	(no_connect
-		(at 231.14 167.64)
-		(uuid "73525e06-f5d4-4a79-9ede-5026822ece22")
 	)
 	(wire
 		(pts (xy 231.14 170.18) (xy 246.38 170.18))
@@ -4557,11 +4967,11 @@
 		(dnp no)
 		(uuid "7f456ee3-1114-589d-a621-a09b38a375fe")
 		(property "Reference" "R11" (at 45.7200 259.1200 90) (effects (font (size 1.27 1.27))))
-		(property "Value" "1k" (at 45.7200 264.1200 90) (effects (font (size 1.27 1.27))))
+		(property "Value" "2k" (at 45.7200 264.1200 90) (effects (font (size 1.27 1.27))))
 		(property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 45.7200 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "" (at 45.7200 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C11702" (at 45.7200 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "0402WGF1001TCE" (at 45.7200 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C4109" (at 45.7200 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "MPN" "0402WGF2001TCE" (at 45.7200 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "JLCPCB_Type" "Basic" (at 45.7200 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "6d5e6b63-49f2-5d54-aa55-9c4f8c2885a4"))
 		(pin "2" (uuid "3ebfb3ab-e46f-535a-b589-5cebcd8cbd70"))
@@ -5261,14 +5671,6 @@
 		(uuid "308311a6-8b8d-54f6-9b10-beed9d659cca")
 	)
 	(no_connect
-		(at 231.1400 172.7200)
-		(uuid "ff564b8f-d456-59f8-a47e-d8e7cee2ef62")
-	)
-	(no_connect
-		(at 231.1400 175.2600)
-		(uuid "0640b918-2df4-52f0-b760-0d6187e09aa2")
-	)
-	(no_connect
 		(at 231.1400 185.4200)
 		(uuid "b6788300-9ca3-5222-ba0b-fbfe9f084a28")
 	)
@@ -5326,6 +5728,77 @@
 	)
 	(wire (pts (xy 76.20 198.12) (xy 76.20 203.20)) (stroke (width 0) (type default)) (uuid "ac75df85-c918-4f13-a126-6709e27e1f0f"))
 	(wire (pts (xy 76.20 213.36) (xy 76.20 217.17)) (stroke (width 0) (type default)) (uuid "d736c6f1-7000-4169-9dc5-de45103a5365"))
+	(wire (pts (xy 231.14 167.64) (xy 246.38 167.64)) (stroke (width 0) (type default)) (uuid "4ef56f31-cbb5-4aad-a3ff-609b03744a8e"))
+	(label "AUX_IO" (at 246.38 167.64 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "d8bf29fd-f170-491c-a357-837478812f94"))
+	(wire (pts (xy 231.14 172.72) (xy 246.38 172.72)) (stroke (width 0) (type default)) (uuid "45b514f5-0999-4b16-be8f-5112c566bb09"))
+	(label "AUX_SCL" (at 246.38 172.72 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "cfa5c158-43de-411e-ab7e-ed46a1dca063"))
+	(wire (pts (xy 231.14 175.26) (xy 246.38 175.26)) (stroke (width 0) (type default)) (uuid "33895eee-a058-49dd-b9fc-6aa1ef86df0b"))
+	(label "AUX_SDA" (at 246.38 175.26 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "21a0af48-5b55-4a83-b194-151ded8b1987"))
+	(text "7. Spare GPIO Header J13 (1x6, 1.27mm, 5V/3V3/GND/PB10/PB11/PB8)" (at 325.12 246.38 0) (effects (font (size 1.8 1.8) (bold yes)) (justify left bottom)) (uuid "007e0e42-0d05-437f-a781-e80b57adfe89"))
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x06")
+		(at 365.7600 261.6200 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a3c2ad3a-9607-4803-b7c1-99e1d5093b69")
+		(property "Reference" "J13" (at 368.7600 253.6200 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "AUX_GPIO" (at 368.7600 270.6200 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Connector_PinHeader_1.27mm:PinHeader_1x06_P1.27mm_Vertical" (at 365.7600 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 365.7600 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C22438103" (at 365.7600 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "MPN" "HX PZ1.27-1x6P ZZ" (at 365.7600 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "JLCPCB_Type" "THT" (at 365.7600 261.6200 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "e6d78a32-a608-4057-8a67-bab1ed71b7cb"))
+		(pin "2" (uuid "58e51955-2daa-4d4e-a0ea-53fadd8641ef"))
+		(pin "3" (uuid "fd143d9d-529f-4e22-b825-74f2b127439b"))
+		(pin "4" (uuid "8235dc89-b3da-43a0-8cd3-38f349bb97db"))
+		(pin "5" (uuid "0045b6f5-4778-4a06-8c6b-df4407f04829"))
+		(pin "6" (uuid "6bf596ca-6fc5-4c4d-84bc-42c62bb1adec"))
+		(instances
+			(project "klipper-nextruder"
+				(path "/fe023c51-980f-53a6-8bf2-e40035c3def8/3ec1a579-83a0-5ccf-93f8-ece4241661d9" (reference "J13") (unit 1))
+			)
+		)
+	)
+	(wire (pts (xy 360.6800 256.5400) (xy 347.9800 256.5400)) (stroke (width 0) (type default)) (uuid "5469de61-f69b-4ce3-b76f-39450f277b61"))
+	(wire (pts (xy 347.9800 256.5400) (xy 347.9800 254.0000)) (stroke (width 0) (type default)) (uuid "93b406b7-8048-4e50-8712-04e544214073"))
+	(symbol (lib_id "power:+5V") (at 347.9800 254.0000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "ee788412-9f84-4ef8-bd5e-8ecd27742570")
+		(property "Reference" "#PWR3101" (at 347.9800 256.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "+5V" (at 347.9800 250.5400 0) (effects (font (size 1.1 1.1))))
+		(property "Footprint" "" (at 347.9800 254.0000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 347.9800 254.0000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "c7cd9a63-88f6-4ebd-b8a4-ddd68d970e09"))
+		(instances (project "klipper-nextruder" (path "/fe023c51-980f-53a6-8bf2-e40035c3def8/3ec1a579-83a0-5ccf-93f8-ece4241661d9" (reference "#PWR3101") (unit 1))))
+	)
+	(wire (pts (xy 360.6800 259.0800) (xy 355.6000 259.0800)) (stroke (width 0) (type default)) (uuid "cca8cf3f-9431-4b24-9a77-eedf76856c97"))
+	(wire (pts (xy 355.6000 259.0800) (xy 355.6000 254.0000)) (stroke (width 0) (type default)) (uuid "50fe8458-8e8a-4730-8c3e-f4c0e89d4f9a"))
+	(symbol (lib_id "power:+3V3") (at 355.6000 254.0000 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "7706409b-b8d5-45f4-9569-b158e3c22d23")
+		(property "Reference" "#PWR3102" (at 355.6000 256.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "+3V3" (at 355.6000 250.5400 0) (effects (font (size 1.1 1.1))))
+		(property "Footprint" "" (at 355.6000 254.0000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 355.6000 254.0000 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "378e4c1b-ad52-445f-bd22-7d78f0deffa2"))
+		(instances (project "klipper-nextruder" (path "/fe023c51-980f-53a6-8bf2-e40035c3def8/3ec1a579-83a0-5ccf-93f8-ece4241661d9" (reference "#PWR3102") (unit 1))))
+	)
+	(wire (pts (xy 360.6800 261.6200) (xy 345.4400 261.6200)) (stroke (width 0) (type default)) (uuid "9f05722e-16f4-4405-b88b-291eae0bfd3f"))
+	(wire (pts (xy 345.4400 261.6200) (xy 345.4400 274.3200)) (stroke (width 0) (type default)) (uuid "94dc2001-6fe4-43da-b50b-3d65c18b888b"))
+	(symbol (lib_id "power:GND") (at 345.4400 274.3200 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "714aacc6-61a4-4800-97dd-cedcc1f306ec")
+		(property "Reference" "#PWR3103" (at 345.4400 277.2400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Value" "GND" (at 345.4400 277.2400 0) (effects (font (size 1.1 1.1))))
+		(property "Footprint" "" (at 345.4400 274.3200 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Datasheet" "" (at 345.4400 274.3200 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(pin "1" (uuid "49d3dc21-6322-49f9-8192-98e7bece6ad0"))
+		(instances (project "klipper-nextruder" (path "/fe023c51-980f-53a6-8bf2-e40035c3def8/3ec1a579-83a0-5ccf-93f8-ece4241661d9" (reference "#PWR3103") (unit 1))))
+	)
+	(wire (pts (xy 360.6800 264.1600) (xy 350.5200 264.1600)) (stroke (width 0) (type default)) (uuid "84ce3d17-d238-4b12-8643-db66940408f3"))
+	(label "AUX_SCL" (at 350.5200 264.1600 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "eb6f6029-b0d0-467e-9360-a4966a5affaa"))
+	(wire (pts (xy 360.6800 266.7000) (xy 350.5200 266.7000)) (stroke (width 0) (type default)) (uuid "aa129856-f2ce-4e07-b973-4a45c2c71521"))
+	(label "AUX_SDA" (at 350.5200 266.7000 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "238e631f-4bb8-43ef-821c-91772207d0d8"))
+	(wire (pts (xy 360.6800 269.2400) (xy 350.5200 269.2400)) (stroke (width 0) (type default)) (uuid "14dc8d43-38d6-49ff-b283-63520412a511"))
+	(label "AUX_IO" (at 350.5200 269.2400 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "0f05c6ce-8644-4fcf-9d71-1462cdbc847b"))
 	(sheet_instances
 		(path "/"
 			(page "1")

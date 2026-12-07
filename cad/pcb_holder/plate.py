@@ -72,6 +72,7 @@ TAIL_POCKETS: dict[str, tuple[float, float, float, float]] = {
     "J10": (-2.35, 6.35, 66.45, 70.35),
     "J11": (-2.35, 6.35, 74.85, 78.75),
     "J9": (7.92, 16.0, 74.0, 77.0),
+    "J13": (4.3, 7.3, 91.15, 100.5),
     "J7": (25.75, 38.9, 102.71, 110.23),
     "J8": (12.18, 23.82, 108.12, 116.15),
 }
@@ -193,11 +194,11 @@ def build():
             _box(x0, x1, rear - TAIL_POCKET_DEPTH, rear + 0.1, z0, z1)
         for x0, x1, z0, z1 in THERMAL_WINDOWS.values():
             _box(x0, x1, front - 0.1, rear + 0.1, z0, z1)
-        # H1: screw hole, square nut pocket on the motor side
-        (hx, hz), = nx.PCB_HOLES
-        _hole_y(hx, hz, h.M3_CLEAR, front - 0.1, rear + 0.1)
+        # H1 / H2: screw holes, square nut pockets on the motor side
         w = h.NUT_SLOT[0]
-        _box(hx - w / 2, hx + w / 2, front - 0.1, front + h.H1_NUT_POCKET_DEPTH, hz - w / 2, hz + w / 2)
+        for hx, hz in nx.PCB_HOLES:
+            _hole_y(hx, hz, h.M3_CLEAR, front - 0.1, rear + 0.1)
+            _box(hx - w / 2, hx + w / 2, front - 0.1, front + h.H1_NUT_POCKET_DEPTH, hz - w / 2, hz + w / 2)
         # bracket joint: countersunk from the board side
         depth = (h.JOINT_CSINK_D - h.M3_CLEAR) / 2
         for x, z in h.JOINT_XZ:

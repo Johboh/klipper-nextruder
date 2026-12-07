@@ -53,6 +53,7 @@ JLC_FRAME: dict[str, tuple[float, float, float]] = {
     # THT (hand-soldered by JLCPCB, still placed by the CPL)
     "AMASS_XT30PW-2plus2-M_Horizontal": (0.0, 0.13, -3.86),                             # C19268030 (on the pads: LCSC numbers the CAN pins 3/4 the other way)
     "PinHeader_1x05_P1.27mm_Vertical": (270.0, 0.0, 2.54),                              # C22438102
+    "PinHeader_1x06_P1.27mm_Vertical": (270.0, 0.0, 3.175),                             # C22438103
     "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical": (0.0, 2.5, 0.0),                           # C144394
 }
 

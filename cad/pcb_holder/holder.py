@@ -77,13 +77,15 @@ def hardware() -> tuple[list, list]:
     def along_y(x, y_mid, z, shape):
         return Pos(x, y_mid, z) * Rot(90, 0, 0) * shape
 
-    (hx, hz), = nx.PCB_HOLES
     head_d, head_h, length = H1_SCREW
     fcu = nx.PCB_FCU_Y
-    screws = [along_y(hx, fcu + head_h / 2, hz, Cylinder(head_d / 2, head_h)),
-              along_y(hx, fcu - length / 2, hz, Cylinder(1.5, length))]
     nut_y = PLATE_FRONT_Y + H1_NUT_POCKET_DEPTH - NUT[1] / 2
-    nuts = [Pos(hx, nut_y, hz) * Box(NUT[0], NUT[1], NUT[0]) - along_y(hx, nut_y, hz, Cylinder(1.5, NUT[1] + 0.2))]
+    screws, nuts = [], []
+    for hx, hz in nx.PCB_HOLES:
+        screws += [along_y(hx, fcu + head_h / 2, hz, Cylinder(head_d / 2, head_h)),
+                   along_y(hx, fcu - length / 2, hz, Cylinder(1.5, length))]
+        nuts.append(Pos(hx, nut_y, hz) * Box(NUT[0], NUT[1], NUT[0])
+                    - along_y(hx, nut_y, hz, Cylinder(1.5, NUT[1] + 0.2)))
 
     head_top = PLATE_REAR_Y - (JOINT_CSINK_D - JOINT_HEAD_D) / 2      # head face 0.2 below the seat
     head_h = (JOINT_HEAD_D - 3.0) / 2                                  # 90°: the cone ends at Ø3

@@ -133,10 +133,10 @@ GENERIC_MAX_Y: float = 48.5
 STOCK_LOVEBOARD_X: tuple[float, float] = (-30.0, 31.0)
 STOCK_LOVEBOARD_Z: tuple[float, float] = (68.2, 112.2)
 
-# PCB mounting hole H1: one M3 (3.2 mm) near the board centre, inside the motor
-# shadow.  An M3 button head from the rear goes through the board into a square
-# nut captured in the holder.
-PCB_HOLES: tuple[tuple[float, float], ...] = ((0.5, 96.5),)
+# PCB mounting holes H1 & H2: two M3 (3.2 mm) inside the motor shadow (H1 near the
+# board centre, H2 bottom-right beside the LIS2DW12 IMU).  M3x6 button heads from
+# the rear go through the board into DIN 562 square nuts captured in the holder.
+PCB_HOLES: tuple[tuple[float, float], ...] = ((0.5, 96.5), (27.8, 67.8))
 PCB_HOLE_KEEPOUT_R: float = 3.5
 
 # --- Printer-specific zone -----------------------------------------------------
