@@ -19,7 +19,8 @@ in the Nextruder frame at its assembly position.
 CAM (5 mm 6061 plate; step by step for a Makera in ``README.md``):
 * Op 1, front face up: all through holes (4x Ø3.4 joint holes with Ø6.0 x 2.2
   counterbores, 5x Ø2.5 tap holes: 3 standoffs + 2 stock switch, 2x Ø2.4 M2),
-  outer contour; thread-mill or hand-tap the 5 tap holes M3.
+  2.0 mm deep x 10.0 mm wide curved cable channel pocket, outer contour;
+  thread-mill or hand-tap the 5 tap holes M3.
 * Op 2 / 3, part standing on its left / right edge: 2x M3 tap holes per edge
   (Ø2.5 x 6.5 deep, centred on the 5 mm thickness), tap M3.
 
@@ -30,8 +31,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from build123d import (BuildPart, BuildSketch, Cylinder, Locations, Mode, Plane, Polygon, Pos, Rot,
-                       extrude, fillet)
+from build123d import (BuildLine, BuildPart, BuildSketch, CenterArc, Cylinder, Line, Locations, Mode, Plane, Polygon,
+                       Pos, Rot, extrude, fillet, make_face)
 
 from cad import interface as nx
 from cad.common import check_hole_walls, drilled_hole, export_part
@@ -79,9 +80,54 @@ SWITCH_HOLES = sz.x_switch_holes()            # stock switch, M3 tapped
 MICROSWITCH_HOLES = sz.MICROSWITCH_HOLES       # compact microswitch, M2 clearance
 
 
+# Front-face curved cable channel for the heater cartridge & thermistor leads (Op 1 pocket, 2.0 mm deep,
+# 10.0 mm wide, zero hard corners): a smooth 90° circular arc centred on (LEFT_X, BODY_BOTTOM_Y), running
+# perpendicularly from the bottom edge (X 39.98..49.98) to the left edge (Y 181.50..191.50, midway between
+# the two blind left belt-clamp holes with >= 4.5 mm solid aluminum wall to every hole and 2.7 mm outside
+# the centre standoff's 5.5 AF hex seat).
+CHANNEL_DEPTH: float = 2.0
+CHANNEL_R_INNER: float = 16.5
+CHANNEL_WIDTH: float = 10.0
+CHANNEL_R_OUTER: float = CHANNEL_R_INNER + CHANNEL_WIDTH
+CHANNEL_EXIT_R: float = 2.0    # smooth blend where the channel opens onto the bottom and left plate edges
+CHANNEL_EXTEND: float = 5.0    # past the plate edges so the pocket opens cleanly with rounded exit lips
+
+
+def _cable_channel():
+    """2.0 mm deep smooth curved cable channel cut into the front face (Sovol world).
+
+    Built as a single seam-free 2D profile (two concentric 90° arcs joined tangentially to
+    perpendicular exit extensions); ``build_world()`` then applies R 2.0 mm fillets to all
+    four exit corners so cables never meet a sharp edge.
+    """
+
+    front = REAR_Z + THICKNESS
+    cx, cy = LEFT_X, BODY_BOTTOM_Y
+    r0, r1 = CHANNEL_R_INNER, CHANNEL_R_OUTER
+    ext = CHANNEL_EXTEND
+    with BuildPart() as ch:
+        with BuildSketch(Plane.XY.offset(front - CHANNEL_DEPTH)):
+            with BuildLine():
+                # Inner boundary: left exit -> 90°..0° inner arc -> bottom exit
+                Line((cx - ext, cy + r0), (cx, cy + r0))
+                CenterArc((cx, cy), r0, 90.0, -90.0)
+                Line((cx + r0, cy), (cx + r0, cy - ext))
+                # Connect bottom exit across width to outer boundary
+                Line((cx + r0, cy - ext), (cx + r1, cy - ext))
+                # Outer boundary: bottom exit -> 0°..90° outer arc -> left exit
+                Line((cx + r1, cy - ext), (cx + r1, cy))
+                CenterArc((cx, cy), r1, 0.0, 90.0)
+                Line((cx, cy + r1), (cx - ext, cy + r1))
+                # Close across left exit
+                Line((cx - ext, cy + r1), (cx - ext, cy + r0))
+            make_face()
+        extrude(amount=CHANNEL_DEPTH + 0.5)
+    return ch.part
+
+
 def features() -> list[tuple[str, object]]:
-    """What gets cut, one solid per hole as machined (Sovol world): through holes, counterbores, and the
-    side edges' blind M3 holes with their 118° drill points."""
+    """What gets cut, one solid per hole/pocket as machined (Sovol world): through holes, counterbores,
+    the blind edge holes with their 118° drill points, and the front-face curved cable channel."""
 
     mid_z, front = REAR_Z + THICKNESS / 2, REAR_Z + THICKNESS
     cuts = []
@@ -94,6 +140,7 @@ def features() -> list[tuple[str, object]]:
     for side, x0, rot in (("left", LEFT_X, Rot(0, -90, 0)), ("right", RIGHT_X, Rot(0, 90, 0))):  # local -Z -> inward
         for i, y in enumerate(sz.BELT_CLAMP_SCREW_Y):
             cuts.append((f"{side} clamp {i + 1}", Pos(x0, y, sz.BELT_CLAMP_SCREW_Z) * rot * drilled_hole(M3_TAP, SIDE_TAP_DEPTH)))
+    cuts.append(("cable channel", _cable_channel()))
     return cuts
 
 
@@ -113,6 +160,17 @@ def build_world():
     plate = part.part
     for _, cut in cuts:
         plate -= cut
+    # Smooth R 2.0 mm exit blends where the cable channel vertical walls meet the bottom and left plate edges
+    front = REAR_Z + THICKNESS
+    exit_edges = [
+        e for e in plate.edges()
+        if abs(e.bounding_box().min.Z - (front - CHANNEL_DEPTH)) < 0.05
+        and abs(e.bounding_box().max.Z - front) < 0.05
+        and e.bounding_box().size.X < 0.05 and e.bounding_box().size.Y < 0.05
+        and (abs(e.bounding_box().min.Y - BODY_BOTTOM_Y) < 0.05 or abs(e.bounding_box().min.X - LEFT_X) < 0.05)
+    ]
+    if exit_edges:
+        plate = fillet(exit_edges, CHANNEL_EXIT_R)
     return plate
 
 

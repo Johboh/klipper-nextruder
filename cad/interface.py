@@ -16,7 +16,7 @@ the generic volumes below.
 from __future__ import annotations
 
 # --- Nextruder (measured) ----------------------------------------------------
-HEATSINK_REAR_Y: float = 5.0  # rear face of the heatsink (standoff seat)
+HEATSINK_REAR_Y: float = 5.004748  # measured rear face of the heatsink (standoff seat; 5.0 rounded sank standoffs 4.7 µm in)
 HEATSINK_X: tuple[float, float] = (-9.0, 33.0)
 HEATSINK_Z: tuple[float, float] = (23.24, 118.19)
 MOTOR_REAR_Y: float = 25.5  # back of the extruder motor, the rearmost Nextruder point

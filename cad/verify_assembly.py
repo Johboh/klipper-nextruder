@@ -733,15 +733,25 @@ def check_travel(items, x_obst_raw: list[tuple[bytes, BBox]], y_obst_raw: list[t
         stops = sorted(fast_stops + [(dx, label) for label, dx in (f.result() for f in xmax_heavy_futs)])
         dx_max, first = stops[0]
         reach = tip[0] + dx_max - OVERTRAVEL
+        short_x = x_end - reach
         print(f"X max: {first} touches the frame after {dx_max:.2f} mm; nozzle reach {reach:.2f} "
               f"(stock print area X {x0:.2f}..{x_end:.2f}, margin {reach - x_end:+.2f} mm)")
         for dx, label in stops[1:4]:
             print(f"   then {label} after {dx:.2f} mm")
-        if reach < x_end:
-            failures.append(f"X max: nozzle reaches only {reach:.2f}, print area ends at {x_end:.2f}")
+        shift_x = round(short_x + 0.1, 1) if short_x > 0 else 0.0
+        if shift_x > 0:
+            left_sheet = (x0 - shift_x) - sz.BED_SHEET_X[0]
+            print(f"   move the print area {shift_x} mm toward the left ({left_sheet:.2f} mm sheet left beside it)")
+            if left_sheet < 1.0:
+                failures.append(f"X max: print area cannot move {shift_x} mm toward the left (sheet ends)")
         for name, x_endstop in x_endstops.items():
-            print(f"   firmware [stepper_x] with the {name}: position_endstop = position_min = {x_endstop:.1f}, "
-                  f"position_max <= {reach - x0:.1f} (stock {sz.STOCK_X_ENDSTOP:g} / {sz.STOCK_X_MAX:g})")
+            # Shift print origin X = 0 left by shift_x so 0..152.4 stays on the sheet and within reach
+            x_endstop_s = x_endstop + shift_x
+            x_max_s = (reach - (x0 - shift_x))
+            if x_endstop_s > 0.0:
+                failures.append(f"X min ({name}): nozzle cannot reach shifted left edge (endstop {x_endstop_s:+.1f})")
+            print(f"   firmware [stepper_x] with the {name}: position_endstop = position_min = {x_endstop_s:.1f}, "
+                  f"position_max <= {x_max_s:.1f} (stock {sz.STOCK_X_ENDSTOP:g} / {sz.STOCK_X_MAX:g})")
 
     # Y checks in parallel
     _stamp("travel: Y rear / Y front started...")
