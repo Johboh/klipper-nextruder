@@ -60,7 +60,7 @@ MOTOR_TOP_Z: float = 109.24
 # axis: it points HOTEND_ANGLE from +X toward +Y (rear-right), away from the X limit
 # switch (rear-left) and the mount plate's switch ear behind the nozzle, into the open
 # side of the part-cooling shroud (``cad/part_cooling``).
-HOTEND_ANGLE: float = 45.0
+HOTEND_ANGLE: float = 60.0
 HEATER_BLOCK_REACH: float = 15.08     # long end from the filament axis (the short end: 5.97)
 HEATER_BLOCK_HALF_WIDTH: float = 6.5
 HEATER_SOCK: float = 1.5
@@ -76,7 +76,7 @@ MOTOR_COVER_FRONT_Y: float = -19.15
 MOTOR_COVER_BOTTOM_Z: float = 66.26
 # Part-cooling blower in front of the heatsink fan: the fan draws its air through this
 # gap, open on all four sides.
-BLOWER_GAP: float = 8.5
+BLOWER_GAP: float = 7.0
 
 # Approximate centre of mass of the bare Nextruder (estimated densities).
 NEXTRUDER_COM: tuple[float, float, float] = (10.7, 7.0, 79.2)
