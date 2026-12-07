@@ -33,7 +33,7 @@ Mounts the Prusa Core One Nextruder on the Sovol Zero's X carriage (MGN9H block)
 - **Nextruder to standoffs:** `2×` M3x25 ISO 4762 (upper-right becomes M3x30 when part cooling is fitted) and `1×` M3x12 low-head (centre hole, under the heatsink fan).
 - **X limit switch:** `2×` M3x10 (stock switch) or `2×` M2x12 + M2 nuts (compact microswitch).
 - **Belt clamps:** reuse the stock M3x12 screws.
-- **PCB holder foot into top bridge:** `1×` M3x5 button head (ISO 7380).
+- **PCB holder foot into top bridge:** `1×` M3x6 countersunk (ISO 10642).
 - **Bed spacers:** `8×` M3x22 ISO 4762 (replacing the stock M3x10 support-plate screws).
 
 ## Machining on a Makera (Carvera, Carvera Air, Z1)

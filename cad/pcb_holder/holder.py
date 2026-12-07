@@ -10,10 +10,10 @@ pieces, each flat on the bed without supports:
 
 Two M3x8 countersunk screws (ISO 10642) go from the board side through the plate
 into DIN 562 square nuts in the bracket's tab; the board covers their heads.
-At the bottom a 2 mm foot on the plate runs under the board's edge to behind it
-and is held by one M3x5 button head in the printer mount
-(``interface.HOLDER_ANCHOR_HOLES``).  ``H1``: an
-M3x6 button head (ISO 7380) from the rear through the board into a square nut in
+At the bottom a foot on the plate runs under the board's edge to a 2.4 mm pad
+behind it and is held by one flush M3x6 countersunk screw (ISO 10642) in the
+printer mount (``interface.HOLDER_ANCHOR_HOLES``).  ``H1``/``H2``: two M3x6
+button heads (ISO 7380) from the rear through the board into square nuts in
 the plate.
 """
 
@@ -51,8 +51,10 @@ INLET_LIFT: float = RING_TOP_Z - nx.INLET_FITTING_SEAT_Z   # how far the referen
 ARM_BOTTOM_Z: float = nx.MOTOR_TOP_Z + 3.0         # 3 mm over the motor top, as Prusa's mount
 
 # --- bottom anchor --------------------------------------------------------------
-FOOT_THICKNESS: float = 2.0                        # Z 62.2..64.2 behind the board
-ANCHOR_SCREW: tuple[float, float, float] = (5.7, 1.65, 5.0)   # ISO 7380 M3x5: 3 mm into the mount
+FOOT_THICKNESS: float = 2.4                        # Z 62.2..64.6 behind the board (0.9 mm land below 1.5 mm csink)
+ANCHOR_SCREW_LENGTH: float = 6.0                   # ISO 10642 M3x6 countersunk (overall): 3.8 mm into the mount
+ANCHOR_HEAD_D: float = 6.0
+ANCHOR_CSINK_D: float = 6.4                        # head face 0.2 below pad top (Z 64.4), 1.0 below SW1/SW2 bodies
 
 
 def board_outline(grow: float = 0.0):
@@ -96,9 +98,11 @@ def hardware() -> tuple[list, list]:
         screws.append(along_y(x, head_top - head_h - shank / 2, z, Cylinder(1.5, shank)))
         nuts.append(Pos(x, JOINT_NUT_Y, z) * Box(NUT[0], NUT[1], NUT[0])
                     - along_y(x, JOINT_NUT_Y, z, Cylinder(1.5, NUT[1] + 0.2)))
-    head_d, head_h, length = ANCHOR_SCREW
-    seat = nx.HOLDER_ANCHOR_SEAT_Z + FOOT_THICKNESS
+    anchor_top = nx.HOLDER_ANCHOR_SEAT_Z + FOOT_THICKNESS - (ANCHOR_CSINK_D - ANCHOR_HEAD_D) / 2
+    anchor_h = (ANCHOR_HEAD_D - 3.0) / 2
+    anchor_shank = ANCHOR_SCREW_LENGTH - anchor_h
     for x, y in nx.HOLDER_ANCHOR_HOLES:
-        screws.append(Pos(x, y, seat + head_h / 2) * Cylinder(head_d / 2, head_h))
-        screws.append(Pos(x, y, seat - length / 2) * Cylinder(1.5, length))
+        # Cone(bottom_r, top_r, height): Ø3.0 at bottom, Ø6.0 at top (anchor_top)
+        screws.append(Pos(x, y, anchor_top - anchor_h / 2) * Cone(3.0 / 2, ANCHOR_HEAD_D / 2, anchor_h))
+        screws.append(Pos(x, y, anchor_top - anchor_h - anchor_shank / 2) * Cylinder(1.5, anchor_shank))
     return screws, nuts

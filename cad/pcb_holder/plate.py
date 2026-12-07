@@ -18,19 +18,18 @@ the board's (+0.3 mm), clipped at Z 64 (below that belongs to the printer mount)
   are plug mouths.
 * Two countersunk M3 holes hold the bracket (``bracket.py``) on the plate's
   motor side.
-* Bottom anchor: a 2 mm foot along the plate's bottom edge sits on the printer
+* Bottom anchor: a foot along the plate's bottom edge sits on the printer
   mount's seat (``interface.HOLDER_ANCHOR_SEAT_Z``, Z 62.2), runs under the
-  board's bottom edge (0.2 mm below it) and ends in a pad behind the board
-  (X 8..23.8, clear of the endstop header ``J10`` and its plug) with one M3x5
-  button head down into the mount (``interface.HOLDER_ANCHOR_HOLES``, under the
-  BOOT / RESET buttons), reached from above behind the board.  The pad stays
-  below the buttons (Z 64.9).
+  board's bottom edge (0.2 mm below it) and ends in a 2.4 mm pad behind the
+  board (X 6.0..23.8, 0.4 mm below ``J10`` and 0.8 mm below ``SW1``/``SW2``)
+  with one flush M3x6 countersunk screw (ISO 10642) down into the mount
+  (``interface.HOLDER_ANCHOR_HOLES``, under the BOOT / RESET buttons), reached
+  from above behind the board.
 * Cable fin: the plate rises from the board's printer-right step (X 25.3..41.3)
-  in front of the XT30 plug to Z 145.5, beside the filament tube.  Two zip-tie
-  slot pairs: the lower one holds the CAN / 24 V cable 4 mm above its plug, the
-  upper one that cable plus a USB-C cable beside it.  A 1.4 mm saddle on the
-  board side keeps the cable in line with the plug.  It stays 1 mm or more off
-  the mated XT30 and USB-C plugs (``interface.MATED_PLUGS``, checked here).
+  in front of the XT30 plug to Z 132.5 (below the lifted filament inlet top at
+  Z 132.68).  Two zip-tie slot pairs (Z 121.5 and Z 128.0) strap the XT30 plug
+  body and cable boot without adding height above the Nextruder.  It stays
+  >= 1 mm off the mated XT30 and USB-C plugs (``interface.MATED_PLUGS``).
 
 Print flat, board side up (the motor side on the bed): the foot is a 2 mm wall
 growing up along the bottom edge.  No supports.
@@ -81,32 +80,31 @@ TAIL_POCKETS: dict[str, tuple[float, float, float, float]] = {
 FOOT_X: tuple[float, float] = (-10.5, 23.8)        # on the Sovol top bridge (X -10.9..24.1)
 FOOT_BOARD_CLEAR: float = 0.2                      # under the board's bottom edge
 FOOT_PAD_Y: tuple[float, float] = (32.3, 44.4)
-# One pad round the anchor screw, wide for stability: from just right of the endstop header J10
-# (X <= 7.5, its plug plugs in from the rear) to the bridge's end; it tops at Z 64.2, under the buttons (64.9).
-FOOT_PADS_X: tuple[tuple[float, float], ...] = ((8.0, 23.8),)
+# One pad round the anchor screw, 2.4 mm thick for a flush M3x6 countersunk
+# screw (0.9 mm cylindrical land below the 1.5 mm cone, >= 2.2 mm radial wall
+# all around).  Tops at Z 64.6, 0.4 mm below J10 (Z 65.0) and 0.8 mm below the
+# BOOT / RESET switch bodies (Z 65.4; screw head recessed to Z 64.4).
+FOOT_PADS_X: tuple[tuple[float, float], ...] = ((6.0, 23.8),)
 THERMAL_WINDOWS: dict[str, tuple[float, float, float, float]] = {
     "U4": (7.45, 15.55, 81.95, 90.05),
     "U8": (-0.5, 5.5, 105.5, 111.5),
 }
-# Cable fin: the plate rises from the board's printer-right step (Z 117.3) behind the XT30 (J7), in
-# front of its plug (the plate's plane, Y 26.5..30.5), to interface.CABLE_FIN_TOP_Z.  Its left edge
-# stays clear of a mated USB-C plug (J8); see FIN_PLUG_CLEAR.  Zip ties go through slot pairs either
-# side of the cable and round it on the board side.
+# Cable fin: the plate rises from the board's printer-right step (Z 117.3) in
+# front of the XT30 plug (the plate's plane, Y 26.5..30.5) to
+# interface.CABLE_FIN_TOP_Z (Z 132.5, below the lifted filament inlet top at
+# Z 132.68).  Stays >= 1.15 mm off the mated XT30 plug and >= 1.9 mm off a
+# mated USB-C plug (interface.MATED_PLUGS).  Two zip-tie slot pairs with 2.0 mm
+# outer walls strap the XT30 plug body (lower) and cable boot / optional USB-C
+# cable (upper).
 FIN_X: tuple[float, float] = (25.3, 41.3)          # right edge: the plate outline
 FIN_R: float = 2.0                                 # top corners
 FIN_PLUG_CLEAR: float = 0.8                        # least gap to the mated plugs (interface.MATED_PLUGS)
-CABLE_X: float = 32.5                              # J7's axis: the CAN / 24 V cable leaves its plug here
 TIE_SLOT: tuple[float, float] = (2.0, 4.0)         # X x Z: ties up to 3.6 mm wide, 1.3 mm thick
-# (slot Z centre, (left slot X centre, right slot X centre))
+# (slot Z centre, (left slot X centre, right slot X centre)) — 2.0 mm side walls, 2.5 mm top/mid walls
 TIE_ROWS: tuple[tuple[float, tuple[float, float]], ...] = (
-    (135.0, (CABLE_X - 4.5, CABLE_X + 4.5)),      # the XT30 cable alone (7 mm between the slots), 4 mm over its plug
-    (141.5, (27.5, 39.1)),                         # XT30 cable + a USB-C cable beside it (9.6 mm)
+    (121.5, (28.3, 38.3)),                         # mid XT30 plug body
+    (128.0, (28.3, 38.3)),                         # XT30 strain-relief boot / cable exit
 )
-# Saddle between the lower slots on the board side: the cable lies on it in line with the plug
-# (plug axis Y 34.7; a 5 mm cable on it centres at Y 34.4).
-SADDLE_X: tuple[float, float] = (CABLE_X - 3.5, CABLE_X + 3.5)
-SADDLE_Z: tuple[float, float] = (132.0, nx.CABLE_FIN_TOP_Z - 1.5)
-SADDLE_TOP_Y: float = LIP_TOP_Y
 
 
 def _at_y(face, y: float):
@@ -174,22 +172,24 @@ def build():
     with BuildPart() as part:
         extrude(_at_y(_above_mount(h.board_outline(PLATE_GROW)), rear), amount=rear - front)
         extrude(_at_y(lips_face(), LIP_TOP_Y), amount=LIP_TOP_Y - front)
-        # cable fin: saddle on the board side, zip-tie slots through
+        # cable fin: flush plate plane with zip-tie slots through
         extrude(_at_y(fin_face(), rear), amount=rear - front)
-        _box(*SADDLE_X, rear - 0.1, SADDLE_TOP_Y, *SADDLE_Z, Mode.ADD)
         w, t = TIE_SLOT
         for z, xs in TIE_ROWS:
             for x in xs:
-                _box(x - w / 2, x + w / 2, front - 0.1, SADDLE_TOP_Y + 0.1, z - t / 2, z + t / 2)
-        # bottom anchor foot
+                _box(x - w / 2, x + w / 2, front - 0.1, rear + 0.1, z - t / 2, z + t / 2)
+        # bottom anchor foot with flush M3x6 countersunk hole
         seat, bottom = nx.HOLDER_ANCHOR_SEAT_Z, nx.PCB_Z[0]
         _box(*FOOT_X, front, rear, seat, bottom + 0.1, Mode.ADD)
         _box(*FOOT_X, rear - 0.1, FOOT_PAD_Y[0] + 0.1, seat, bottom - FOOT_BOARD_CLEAR, Mode.ADD)
         for x0, x1 in FOOT_PADS_X:
             _box(x0, x1, FOOT_PAD_Y[0], FOOT_PAD_Y[1], seat, seat + h.FOOT_THICKNESS, Mode.ADD)
+        anchor_csink_depth = (h.ANCHOR_CSINK_D - h.M3_CLEAR) / 2
         for x, y in nx.HOLDER_ANCHOR_HOLES:
             with Locations((x, y, seat + h.FOOT_THICKNESS / 2)):
                 Cylinder(h.M3_CLEAR / 2, h.FOOT_THICKNESS + 0.2, mode=Mode.SUBTRACT)
+            with Locations((x, y, seat + h.FOOT_THICKNESS - anchor_csink_depth / 2)):
+                Cone(h.M3_CLEAR / 2, h.ANCHOR_CSINK_D / 2, anchor_csink_depth, mode=Mode.SUBTRACT)
         for x0, x1, z0, z1 in TAIL_POCKETS.values():
             _box(x0, x1, rear - TAIL_POCKET_DEPTH, rear + 0.1, z0, z1)
         for x0, x1, z0, z1 in THERMAL_WINDOWS.values():

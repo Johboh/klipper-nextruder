@@ -18,7 +18,7 @@ CAM (5 mm 6061 plate, nested with the front plate; step by step for a Makera in
 * Op 1, top face up: 4x Ø3.4 through holes, Ø6.6 x 0.3 counterbores over 90°
   countersinks to Ø6.0, 1x Ø2.5
   through hole for the PCB holder's foot (``interface.HOLDER_ANCHOR_HOLES``),
-  thread M3; outer contour.  The M3x5 in it ends 2 mm above the carriage block.
+  thread M3; outer contour.  The M3x6 countersunk screw in it ends 1.2 mm above the carriage block.
 * Op 2, part standing on its rear edge (front edge up): 4x M3 tap holes
   (Ø2.5 x 6.5 deep, centred on the 5 mm thickness), thread M3 6 mm deep.
 

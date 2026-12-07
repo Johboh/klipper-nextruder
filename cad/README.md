@@ -36,7 +36,7 @@ The PCB stands vertical right behind the extruder motor with **`F.Cu` (every par
 | Board outline | `X -17..41`, `Z 64..127` (`58 × 63 mm`), stepped: printer-right side (`X > 10`, XT30 + USB-C) tops at `Z 117` (stock LoveBoard: `61 × 44 mm` at `X -30..31`, `Z 68.2..112.2`) |
 | `B.Cu` / `F.Cu` plane | `Y = 30.5` / `32.1` (5 mm behind the motor back at `Y 25.5`: 1 mm air + 4 mm holder plate) |
 | THT pins in the motor shadow (`X -9..33`, `Z 66.2..109.2`) | `J7` XT30, `J9` SWD, `J10`/`J11` JST-XH, `J13` AUX GPIO: JLCPCB-soldered, tails uncut (`<= 1.8 mm` on `B.Cu`), recessed in 2 mm holder pockets |
-| Height limit | Nothing above the filament inlet (`Z 131.4`) with plugs mated (XT30 ~14 mm above `Z 117`, CLIK-Mate `J4` ~4.4 mm above `Z 127`; USB-C plug sticks out ~20 mm). Exception: the holder's cable fin (to `Z 145.5`) |
+| Height limit | Nothing above the lifted filament inlet (`Z 132.68` with the bracket ring; stock `Z 131.4`): mated XT30 ~14 mm above `Z 117`, CLIK-Mate `J4` ~4.4 mm above `Z 127`, holder cable fin tops at `Z 132.5` (USB-C flashing plug sticks out ~20 mm when plugged in) |
 | Bottom | `Z 64.0`, 1.8 mm above the printer-mount seat (`Z 62.2`) |
 | Rearmost generic budget | `Y = 48.5` (parts, vertical JST-XH plugs, holder, future cover) |
 | Printer-specific carriage zone | `Y 25.5..58.5`, below `Z = 64.0`: reserved for the printer mount, which provides a flat seat at `Z 62.2` and one M3 tapped hole at `(11.5, 39.0)` for the holder foot |
@@ -73,10 +73,10 @@ Generic, printed in two support-free parts ([`pcb_holder/`](pcb_holder/); shared
 | :---: | :---: |
 | ![PCB holder plate](pcb_holder/renders/PCB_Holder_Plate.png) | ![PCB holder bracket](pcb_holder/renders/PCB_Holder_Bracket.png) |
 
-- **Plate (`Y 26.5..30.5`):** board outline `+0.3 mm`, 1 mm behind the motor back. Includes 2 mm board-side pockets for all THT pin tails (`J7`, `J8` shell, `J9`, `J10`, `J11`, `J13`), through-windows under the `U4` (MCU) and `U8` (TMC2209) thermal vias, corner retention lips (`1.5 mm` wide, `0.2 mm` off the board), a bottom anchor foot (`Z 62.2`, M3x5 button head into the mount at `(11.5, 39.0)`), and a top cable fin (`Z 145.5`) with two zip-tie slot pairs and an alignment saddle for the XT30 + optional USB-C cable. Prints flat, board side up.
+- **Plate (`Y 26.5..30.5`):** board outline `+0.3 mm`, 1 mm behind the motor back. Includes 2 mm board-side pockets for all THT pin tails (`J7`, `J8` shell, `J9`, `J10`, `J11`, `J13`), through-windows under the `U4` (MCU) and `U8` (TMC2209) thermal vias, corner retention lips (`1.5 mm` wide, `0.2 mm` off the board), a bottom anchor foot (`Z 62.2`, `2.4 mm` rear pad with a flush M3x6 countersunk screw into the mount at `(11.5, 39.0)` leaving full finger room below `BOOT`/`RESET`), and a low-profile top cable fin (`Z 132.5`, strictly below the lifted filament inlet at `Z 132.68`) with two zip-tie slot pairs behind the XT30 plug and boot. Prints flat, board side up.
 - **Board mounting:** `2x` M3x6 button heads (ISO 7380) from the rear through `H1` and `H2` into DIN 562 M3 square nuts dropped into motor-side pockets before assembly. Screw tips stop `0.6 mm` in front of the motor.
 - **Bracket:** ring seated on the heatsink's `10 × 10 mm` inlet post (`1.1 mm` floor under the QMS push-fit inlet; skirts prevent rotation; hex stays wrench-accessible) with an arm 3 mm above the motor top to a rear tab. Two M3x8 countersunk screws (ISO 10642) from the board side join the plate to square nuts in the tab. An `8 × 9.5 mm` open-back slot routes the motor cable up to `J4`. Prints flat on its rear face.
-- **Hardware:** `2x` M3x6 ISO 7380, `1x` M3x5 ISO 7380, `2x` M3x8 ISO 10642, `4x` DIN 562 M3 square nuts, `2x` zip ties (2.5–3.6 mm). Print in PETG, ASA, or ABS (1 mm from the motor).
+- **Hardware:** `2x` M3x6 ISO 7380 (button head), `1x` M3x6 ISO 10642 (countersunk, bottom anchor), `2x` M3x8 ISO 10642 (countersunk, bracket joint), `4x` DIN 562 M3 square nuts, `2x` zip ties (2.5–3.6 mm). Print in PETG, ASA, or ABS (1 mm from the motor).
 - **Next:** protective rear PCB cover (not yet designed).
 
 ## Part cooling

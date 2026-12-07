@@ -110,12 +110,11 @@ PCB_X: tuple[float, float] = (-17.0, 41.0)
 PCB_Z: tuple[float, float] = (64.0, 127.0)
 PCB_STEP_X: float = 10.0
 PCB_STEP_TOP_Z: float = 117.0
-# Nothing generic (board, mated plugs except a USB-C cable) above this: the top
-# of the QMS push-fit filament inlet.  One exception: the PCB holder's cable fin
-# (``pcb_holder/plate.py``, to CABLE_FIN_TOP_Z) rises behind the XT30 cable, which
-# leaves upward there anyway, with the filament tube.
+# Nothing generic (board, mated plugs except a USB-C cable, or holder fin) rises
+# above the lifted filament inlet (Z 132.68 with the bracket ring).  The PCB
+# holder's cable fin tops at CABLE_FIN_TOP_Z (below the lifted inlet).
 FILAMENT_INLET_TOP_Z: float = 131.4
-CABLE_FIN_TOP_Z: float = 145.5
+CABLE_FIN_TOP_Z: float = 132.5
 # Mated cable plugs on the top edge, keep-out boxes (X0, X1, Y0, Y1, Z0, Z1) from the
 # mouth (Z 117) to the cable exit; nothing generic may enter them.  XT30(2+2)-F: the
 # receptacle housing (X 24.75..40.25, Y 32.15..37.31) + 0.5 mm, ~14 mm long.  USB-C:
@@ -144,13 +143,14 @@ PCB_HOLE_KEEPOUT_R: float = 3.5
 CARRIAGE_ZONE_Y: tuple[float, float] = (MOTOR_REAR_Y, GENERIC_MAX_Y + 10.0)
 CARRIAGE_ZONE_MAX_Z: float = PCB_Z[0]
 # The PCB holder's bottom anchor (the one generic thing inside the carriage zone):
-# a 2 mm foot runs from the holder plate under the board's bottom edge to behind
-# the board and sits on a flat face of the printer mount at HOLDER_ANCHOR_SEAT_Z.
+# a foot runs from the holder plate under the board's bottom edge to behind the
+# board and sits on a flat face of the printer mount at HOLDER_ANCHOR_SEAT_Z.
 # Every printer mount provides that seat under the foot (X -10.5..23.8,
-# Y 26.5..44.4) and a vertical M3 tapped hole, >= 4 mm of thread, at (X, Y) below; an
-# M3x5 button head goes down through the foot's pad from above, behind the board,
-# under the BOOT / RESET buttons (head top 2 mm below their centre); a hex key
-# from above passes 1.6 mm behind the SWD header and the USB-C body.
+# Y 26.5..44.4) and a vertical M3 tapped hole, >= 4 mm of thread, at (X, Y) below;
+# an M3x6 countersunk screw (ISO 10642) sits flush inside the 2.4 mm pad from
+# above, behind the board, well below the BOOT / RESET buttons (head top at
+# Z 64.4 vs switch bodies at Z 65.4 and button caps at Z 67.0); a hex key from
+# above passes 1.6 mm behind the SWD header and the USB-C body.
 # The Sovol top bridge's measured top face (it sits on the MGN9H block's measured pads); not
 # rounded: 62.2 sank the foot 3.5 µm into the bridge.
 HOLDER_ANCHOR_SEAT_Z: float = 62.2035

@@ -79,8 +79,8 @@ BLOCK, RAIL, BEAM = "X carriage block (MGN9H)", "X rail", "X beam"
 # Stock M3x12 (modelled Ø3.0) in the plate's Ø2.5 tap holes: 4x 6 mm of thread.
 THREADED: dict[frozenset, float] = {frozenset((mi.CLAMPS, asm.FRONT_PLATE)): 60.0,
                                     frozenset((asm.SCREWS, BLOCK)): 60.0,
-                                    # PCB holder foot: M3x5 (modelled Ø3.0), 3 mm in a Ø2.5 tap hole
-                                    frozenset((mi.HOLDER_SCREWS, asm.TOP_BRIDGE)): 8.0}
+                                    # PCB holder foot: M3x6 csk (modelled Ø3.0), 3.8 mm in a Ø2.5 tap hole (~8.2 mm³)
+                                    frozenset((mi.HOLDER_SCREWS, asm.TOP_BRIDGE)): 10.0}
 CONTACTS = {frozenset(p) for p in (
     (mi.NEXTRUDER, asm.STANDOFFS), (asm.FRONT_PLATE, asm.STANDOFFS), (mi.NEXTRUDER, asm.NEXTRUDER_SCREWS),
     (asm.STANDOFFS, asm.NEXTRUDER_SCREWS), (asm.FRONT_PLATE, asm.TOP_BRIDGE), (asm.FRONT_PLATE, mi.CLAMPS),
@@ -93,7 +93,7 @@ CONTACTS = {frozenset(p) for p in (
     (mi.HOLDER_BRACKET, mi.HOLDER_NUTS), (mi.HOLDER_SCREWS, mi.HOLDER_NUTS),
     (mi.HOLDER_BRACKET, mi.HOLDER_SCREWS),  # joint screws in the tab's clearance holes
     (mi.HOLDER_PLATE, asm.TOP_BRIDGE),      # the holder foot sits on the bridge
-    (mi.HOLDER_SCREWS, asm.TOP_BRIDGE),     # its M3x5 in the bridge's tapped hole
+    (mi.HOLDER_SCREWS, asm.TOP_BRIDGE),     # its M3x6 csk in the bridge's tapped hole
 )}
 # Part cooling, per blower: the frame's posts on the heatsink fan, the blower on the frame, the post screws into
 # the heatsink (and the upper-right one into its standoff), the ear screws through the blower into the frame.
