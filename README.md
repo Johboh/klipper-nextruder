@@ -46,12 +46,8 @@ Follows the can-loveboard structure:
 ## To do
 
 1. **Printed PCB holder/cover:**
-   - Holder plate, board screw, corner lips, inlet ring and the cable fin with zip-tie slots: first version in [`cad/pcb_holder/`](cad/pcb_holder/) (see [`cad/README.md`](cad/README.md#pcb-holder)).
    - Cover: keep the CLIK-Mate connectors on both side edges accessible.
    - Provide openings, all on the rear (parts) side, for the endstop and 24 V aux fan headers, the USB-C port, the XT30 (CAN + 24 V) and the motor plug (top edge, cables upward), and the BOOT/RESET buttons (bottom edge).
-   - Securely clamp (strain-relieve) the 24 V and CAN cables.
-2. **Sovol Zero mount:** small, simple CNC part(s) implementing the interface, plus an X-endstop.
-3. **Part cooling:** first version of both options in [`cad/part_cooling/`](cad/part_cooling/); print and test the airflow, then pick one.
 
 ## Design guidance
 
