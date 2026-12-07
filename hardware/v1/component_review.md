@@ -50,7 +50,7 @@ Part status source: [CDFER jlcpcb-parts-database](https://github.com/CDFER/jlcpc
 
 `J7` footprint (`AMASS_XT30PW-2plus2-M_Horizontal`) follows the Amass drawing (power holes d1.90 at 5.00 mm, signal pins 3.85 mm from the `-` pin, 1.23 / 3.23 mm from the power row). The drawing does not number the pins. The numbers are chosen so the same `XT30(2+2)-F` cable plug mates the same contacts as on the vertical `XT30PB(2+2)`: 1 = `+24V` (outer), 2 = `GND`, 3 = `CAN_H` (lower contact, hole nearer the mouth), 4 = `CAN_L` (upper contact). The EasyEDA footprint numbers the two signal pins the other way round, so do not swap it in.
 
-`JP1` (CAN termination) is a bridged solder jumper (`SolderJumper_2_Bridged`, no part): termination is on by default, since the toolhead is normally the end of the bus. Cut the bridge to disable it.
+`JP1` (CAN termination) is a bridged solder jumper (`SolderJumper_2_Bridged`, no part): termination is on by default, since the toolhead is normally the end of the bus. Cut the bridge to disable it. `C20` (4.7 nF, `DNP`, kept from can-loveboard) is a footprint for split termination: fit it only if CAN errors (`bytes_invalid`, retransmits) trace to common-mode noise, and then change `R5` and `R6` to 60–62 Ω each (`R6` is `0 Ω` now, so `C20` on its own would load `CAN_L` alone). With split termination, cutting `JP1` still leaves `R6` + `C20` on `CAN_L`; that is acceptable only because the toolhead is always the end of the bus.
 
 ## Result
 
