@@ -55,6 +55,25 @@ JLC_FRAME: dict[str, tuple[float, float, float]] = {
     "PinHeader_1x05_P1.27mm_Vertical": (270.0, 0.0, 2.54),                              # C22438102
     "PinHeader_1x06_P1.27mm_Vertical": (270.0, 0.0, 3.175),                             # C22438103
     "JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical": (0.0, 2.5, 0.0),                           # C144394
+    # IC / MOSFET / 3-pin diode rotation deltas verified directly against JLCPCB 3D placement preview.
+    # Keyed by LCSC Part # (takes precedence over footprint name, since two LCSC parts in the same
+    # package -- e.g. SOT-23-5 C51118 vs C7972, SOT-23-6 C5219260 vs C85364 -- can have different native angles).
+    "C29759424": (270.0, 0.0, 0.0),   # U4  STM32G0B1CCU7 (QFN-48)
+    "C2150710":  (270.0, 0.0, 0.0),   # U8  TMC2209-LA-T (VQFN-28)
+    "C77801":    (270.0, 0.0, 0.0),   # U6  CS1237 (SOIC-8)
+    "C2875699":  (270.0, 0.0, 0.0),   # U3  TJA1051TK/3/1J (HVSON-8)
+    "C50385411": (270.0, 0.0, 0.0),   # U5  LIS2DW12TR-MS (LGA-12)
+    "C51118":    (270.0, 0.0, 0.0),   # U2  AP2112K-3.3TRG1 (SOT-23-5)
+    "C350557":   (270.0, 0.0, 0.0),   # U10 SN74AHCT1G125DCKR (SC-70-5)
+    "C53433534": (270.0, 0.0, 0.0),   # Q1  ZD015PG-C (PowerDI3333-8)
+    "C719095":   (270.0, 0.0, 0.0),   # Q2  WSD4070DN33 (PowerDI3333-8)
+    "C85364":    (180.0, 0.0, 0.0),   # U9  SRV05-4 (SOT-23-6; U1 C5219260 is +0 deg)
+    "C7972":     (180.0, 0.0, 0.0),   # U7  LMV321IDBVR (SOT-23-5)
+    "C15127":    (180.0, 0.0, 0.0),   # Q3, Q5 AO3401A (SOT-23)
+    "C28646263": (180.0, 0.0, 0.0),   # Q7  HL2309 (SOT-23)
+    "C20615827": (180.0, 0.0, 0.0),   # D4  H24VNT2B (SOT-23)
+    "C7420322":  (180.0, 0.0, 0.0),   # Q4, Q6, Q8 2N7002W (SOT-323)
+    "C22466373": (180.0, 0.0, 0.0),   # D7, D12, D14, D16 BAT54SW (SOT-323)
 }
 
 
@@ -156,7 +175,7 @@ def write_cpl(path, parts):
         for r in sorted(rows, key=lambda r: natural(r["Ref"])):
             x, y, rot = float(r["PosX"]), float(r["PosY"]), float(r["Rot"])     # kicad-cli: Y up (KiCad -y)
             fp = b.FindFootprintByReference(r["Ref"])
-            frame = JLC_FRAME.get(fp.GetFPID().GetLibItemName().wx_str())
+            frame = JLC_FRAME.get(fld(fp, "LCSC")) or JLC_FRAME.get(fp.GetFPID().GetLibItemName().wx_str())
             if frame:
                 for q in fp.Pads():   # the local -> board transform must reproduce every pad position
                     lp, bp = q.GetFPRelativePosition(), q.GetPosition()
