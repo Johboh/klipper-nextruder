@@ -1999,7 +1999,7 @@
 		(uuid "8e16bcfd-582a-58b2-a14e-3a5743b805cc")
 		(property "Reference" "U8" (at 185.8000 97.5400 0) (effects (font (size 1.27 1.27)) (justify left)))
 		(property "Value" "TMC2209-LA-T" (at 185.8000 100.0400 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "Package_DFN_QFN:VQFN-28-1EP_5x5mm_P0.5mm_EP3.7x3.7mm_ThermalVias" (at 177.8000 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "klipper-nextruder:VQFN-28-1EP_5x5mm_P0.5mm_EP3.7x3.7mm_ThermalVias_D0.3mm" (at 177.8000 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "" (at 177.8000 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C2150710" (at 177.8000 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "MPN" "TMC2209-LA-T" (at 177.8000 129.5400 0) (effects (font (size 1.27 1.27)) (hide yes)))

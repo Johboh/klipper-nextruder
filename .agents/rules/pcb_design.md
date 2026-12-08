@@ -28,8 +28,8 @@
 - **Design Rule Floors (`.kicad_pro`):**
   - Copper-to-copper clearance: `≥ 0.127 mm` (5 mil; hard floor `0.10 mm`).
   - Minimum signal track width: `≥ 0.15 mm` (6 mil; `0.127 mm` only for QFN fanout).
-  - Minimum via: `0.40 mm` pad / `0.20 mm` drill (prefer `0.45/0.20` for signals to satisfy hole-clearance invariant, `0.50/0.25`–`0.60/0.30` for power).
-  - Hole-to-copper (different net) & via-to-via drill spacing: `≥ 0.25 mm`.
+  - Minimum via: `0.50 mm` pad / `0.30 mm` drill (`0.10 mm` / 4 mil annular ring; `0.60/0.30` for 24 V & motor phases, `0.80/0.40` for main 24 V / buck SW) — keeps every drill `≥ 0.30 mm` (including `U4`/`U8` local `*_D0.3mm` QFN thermal-via footprints) so JLCPCB's free `0.3mm/(0.4/0.45mm)` tier applies with no via surcharge and no mandatory 4-Wire Kelvin Test.
+  - Hole-to-copper (different net): `≥ 0.22 mm` (JLCPCB 4L spec `0.20 mm`; `(0.50 - 0.30)/2 + 0.13 = 0.23 mm ≥ 0.22 mm`); via-to-via drill spacing: `≥ 0.25 mm`.
   - Copper-to-`Edge.Cuts` clearance: `≥ 0.30 mm`.
 - **Mounting Holes:** Keep copper/tracks/vias outside `Ø 6.1 mm` (encoded as `F.Cu`/`B.Cu` rule areas before DSN export) and component bodies `≥ 3.5 mm` from hole centers.
 - **Assembly / BOM Hygiene:** Prefer JLCPCB Basic/Preferred parts; mark `DNP` identically in schematic, PCB, and BOM; use `≥ 16 V` (or `≥ 10 V 0603`) MLCCs on 5 V rails; verify TVS clamp voltage against downstream IC `Abs Max`.
@@ -54,15 +54,15 @@ Never let Freerouting route blindly:
 
    | Netclass | Track | Clearance | Via pad / drill | Notes |
    |---|---|---|---|---|
-   | `Default` (signals) | `0.15` | `0.13` | `0.45 / 0.20` | Satisfies hole-clearance invariant |
-   | `Power_3V3`, `Ground` | `0.25` | `0.13` | `0.45 / 0.20` | Pad-to-plane vias |
-   | `Diff_USB` / `Diff_CAN` | `0.25` | `0.13` | `0.45 / 0.20` | Pre-routed & locked |
-   | `Power_5V` | `0.70` | `0.15` | `0.50 / 0.25` | Via-stitched to `In2.Cu` |
-   | `Power_USB` (`VBUS`) | `0.40` | `0.13` | `0.50 / 0.25` | Escapes 0.5 mm USB-C pad field |
+   | `Default` (signals) | `0.15` | `0.13` | `0.50 / 0.30` | JLCPCB free `0.3 mm` tier (`0.10 mm` annular ring) |
+   | `Power_3V3`, `Ground` | `0.25` | `0.13` | `0.50 / 0.30` | Pad-to-plane vias |
+   | `Diff_USB` / `Diff_CAN` | `0.25` | `0.13` | `0.50 / 0.30` | Pre-routed & locked |
+   | `Power_5V` | `0.70` | `0.15` | `0.50 / 0.30` | Via-stitched to `In2.Cu` |
+   | `Power_USB` (`VBUS`) | `0.40` | `0.13` | `0.50 / 0.30` | Escapes 0.5 mm USB-C pad field |
    | `Power_24V`, `Motor_Phase` | `0.50` | `0.15` | `0.60 / 0.30` | Section 3 minimums |
    | `Power_24V_Main`, `Buck_SW` | `1.20` / `0.80` | `0.20` | `0.80 / 0.40` | Pre-routed & locked |
 
-   **Hole-clearance invariant:** Assert `(via_pad - via_drill) / 2 + clearance >= 0.25 mm` for every netclass so Freerouting never triggers DRC `hole_clearance` violations.
+   **Hole-clearance invariant:** Assert `(via_pad - via_drill) / 2 + clearance >= 0.22 mm` for every netclass (`>= 0.20 mm` JLCPCB 4L spec) so Freerouting never triggers DRC `hole_clearance` violations.
 2. **Pre-Route & Lock Critical Nets:**
    - Pre-route and **lock**: buck `SW` node, crystal + load caps, differential pairs (`USB`, `CAN`, side-by-side vias if changing layers), differential load-cell `AINP`/`AINN` (`F.Cu` only, `0` vias, over solid `In1.Cu` GND), motor phases (straight from `U8` to `J4`), and short `VBUS`/OR-diode/power stubs into `In2.Cu` partitions.
    - Keep `~2 mm` clear below MCU pin rows and `≥ 1 mm` straight `F.Cu` escape on every unrouted fine-pitch IC pin. Join `GND` pins adjacent to an exposed pad with a short stub to the pad instead of a blocking via.

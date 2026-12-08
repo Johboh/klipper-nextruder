@@ -4222,7 +4222,7 @@
 		(uuid "73316eb5-a876-567d-95ad-0303fa40ddea")
 		(property "Reference" "U4" (at 178.2000 92.7800 0) (effects (font (size 1.27 1.27)) (justify left)))
 		(property "Value" "STM32G0B1CCU7" (at 211.2000 92.7800 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Footprint" "Package_DFN_QFN:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm_ThermalVias" (at 203.2000 144.7800 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "Footprint" "klipper-nextruder:QFN-48-1EP_7x7mm_P0.5mm_EP5.6x5.6mm_ThermalVias_D0.3mm" (at 203.2000 144.7800 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "" (at 203.2000 144.7800 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "LCSC" "C29759424" (at 203.2000 144.7800 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "MPN" "STM32G0B1CCU7" (at 203.2000 144.7800 0) (effects (font (size 1.27 1.27)) (hide yes)))
