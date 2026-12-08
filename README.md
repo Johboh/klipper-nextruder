@@ -4,7 +4,7 @@ A custom toolhead PCB, CNC mount, printed carrier/cooling parts, and Klipper/Kal
 
 Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesigned around a dedicated board outline and custom mechanical interface rather than the stock LoveBoard footprint.
 
-> **Status:** CAD (CNC mount, PCB holder, part cooling, bed spacers) is complete and passes full solid interference, clearance, and travel checks. PCB v1 schematic and placement are updated and pass ERC (`0` violations) and pre-routing DRC (`0` violations); final Freerouting pass and JLCPCB fab export are next after a physical stock-cable length check. Not yet fabricated or tested on a printer.
+> **Status:** CAD (CNC mount, PCB holder, part cooling, bed spacers) is complete, passes full solid interference, clearance, and travel checks, and connector cable lengths have been physically verified on a Prusa Core One Nextruder with a 3D-printed PCB + holder mockup. PCB v1 is fully routed with Freerouting 2.6.0, passes ERC (`0` violations) and KiCad 10 DRC (`0` errors, `0` warnings, `0` unconnected, `0` parity issues), and has a verified JLCPCB fab/PCBA export. Not yet fabricated or tested on a printer.
 
 ![Sovol Zero full toolhead integration](cad/sovol_zero/renders/Sovol_Zero_Mount_Integration.png)
 
@@ -25,8 +25,6 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 | :---: | :---: |
 | ![Klipper Nextruder v1 Top](hardware/v1/bom/klipper-nextruder_v1_pcb_top.png) | ![Klipper Nextruder v1 Bottom](hardware/v1/bom/klipper-nextruder_v1_pcb_bottom.png) |
 
-*Note: 3D renders above show the previous routed v1 pass and will be refreshed after the pending Freerouting run (which adds second M3 hole `H2`, spare GPIO header `J13`, 8 A fuse `F1`, and top-edge status/heater LEDs).*
-
 ### Mechanical (`cad/`)
 
 | Sovol Zero 2-piece 5 mm CNC mount | Part cooling (`5020` Core One blower option) |
@@ -44,7 +42,7 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 
 ## Remaining to-do
 
-1. **PCB final routing & fab:** verify stock Nextruder cable lengths against the stepped connector layout, run Freerouting + DRC + `hardware/v1/export_fab.py`, refresh `bom/` 3D renders, and order prototype boards.
+1. **Prototype fabrication & bring-up:** order v1 prototype boards from JLCPCB (`hardware/v1/fab/`), verify Component Placement Preview, flash Katapult/Klipper, and bench-test all sensors, TMC2209, heater, fans, and load cell.
 2. **Printed rear PCB cover:** protective cover over `F.Cu` keeping the side-edge CLIK-Mates, top-edge plugs (`J4`/`J7`/`J8`), rear headers (`J10`/`J11`/`J13`), and bottom `BOOT`/`RESET` buttons accessible.
 
 ## Engineering rules

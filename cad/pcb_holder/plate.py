@@ -58,9 +58,9 @@ LIP_WIDTH: float = 1.5
 LIP_TOP_Y: float = nx.PCB_FCU_Y - 0.2              # plug bodies above the board stay clear
 # Where lips are kept, (X0, X1, Z0, Z1) windows over the band round the outline.
 LIP_WINDOWS: tuple[tuple[float, float, float, float], ...] = (
-    (-20.0, -14.0, 64.0, 66.3),     # bottom-left corner, up to J6 (Z 66.7)
-    (38.0, 44.0, 64.0, 68.2),       # bottom-right corner, up to J2 (Z 68.5)
-    (40.0, 44.0, 93.2, 116.4),      # right edge from J14 (Z 92.8) round the corner, short of the XT30 plug
+    (-20.0, -14.0, 64.0, 65.0),     # bottom-left corner, below lowered J6 (body Z 65.25)
+    (32.0, 38.0, 64.0, 71.0),       # bottom-right corner on stepped edge (X 35), below J2 (body Z 72.4)
+    (40.0, 44.0, 95.2, 116.4),      # right edge above nudged J14 (pads Z 94.55) round corner, short of XT30
     (10.0, 11.6, 118.3, 126.4),     # right side of the tall part, left of the USB-C plug (X 12.6)
     (-16.4, -4.0, 126.0, 130.0),    # top edge from the corner to J4 (X -3.3)
 )

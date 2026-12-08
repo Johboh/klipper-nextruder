@@ -8,16 +8,17 @@ Mounts the Prusa Core One Nextruder on the Sovol Zero's X carriage (MGN9H block)
 
 | Part | Files | Made by | Notes |
 |---|---|---|---|
-| Front plate | [`Sovol_Zero_Mount_Front_Plate.step`](Sovol_Zero_Mount_Front_Plate.step) / [`.stl`](Sovol_Zero_Mount_Front_Plate.stl) | CNC, 5 mm 6061 | `54.5 × 60.2 mm`, `26.0 g`. Holds the Nextruder on 3× 10 mm standoffs; includes a `2.0 mm` deep × `10.0 mm` wide smooth curved channel for heater/thermistor leads, tapped side edges for the stock belt clamps, and a lower-left ear for the X limit switch. |
+| Front plate (solid) | [`Sovol_Zero_Mount_Front_Plate.step`](Sovol_Zero_Mount_Front_Plate.step) / [`.stl`](Sovol_Zero_Mount_Front_Plate.stl) | CNC, 5 mm 6061 | `54.5 × 60.2 mm`, `27.7 g`. Holds the Nextruder on 3× 10 mm standoffs; tapped side edges for the stock belt clamps; lower-left ear for the X limit switch with a `4.5 × 2.2 mm` zip-tie slot at the top for endstop cable strain relief. |
+| Front plate (hex) | [`Sovol_Zero_Mount_Front_Plate_Hex.step`](Sovol_Zero_Mount_Front_Plate_Hex.step) / [`.stl`](Sovol_Zero_Mount_Front_Plate_Hex.stl) | CNC, 5 mm 6061 | `54.5 × 60.2 mm`, `23.2 g` (`-4.6 g` / `-16%`). Drop-in variant of the front plate with 7× rounded through-cut hexagons (`7.5 mm` AF, `2.4 mm` ribs, `R1.2` corners for `T3` Ø2.0) centred around the middle standoff boss. |
 | Top bridge | [`Sovol_Zero_Mount_Top_Bridge.step`](Sovol_Zero_Mount_Top_Bridge.step) / [`.stl`](Sovol_Zero_Mount_Top_Bridge.stl) | CNC, 5 mm 6061 | `35.0 × 24.9 mm`, `10.6 g`. Bolts to the MGN9H block; front edge carries the front plate; top face carries the PCB holder foot (`1× M3`). |
-| Both, nested | [`Sovol_Zero_Mount_CNC_Nested.step`](Sovol_Zero_Mount_CNC_Nested.step) | — | Both CNC plates flat on `Z = 0`, Op 1 face up, 6 mm apart (`54.5 × 91.1 mm`). Start CAM from this file. |
+| Both, nested | [`Sovol_Zero_Mount_CNC_Nested.step`](Sovol_Zero_Mount_CNC_Nested.step) | — | Both CNC plates (solid front plate + top bridge) flat on `Z = 0`, Op 1 face up, 6 mm apart (`54.5 × 91.1 mm`). Swap in `Sovol_Zero_Mount_Front_Plate_Hex.step` to cut the hex variant. |
 | Fit test | [`Sovol_Zero_Mount_Fit_Test.step`](Sovol_Zero_Mount_Fit_Test.step) / [`.stl`](Sovol_Zero_Mount_Fit_Test.stl) | 3D print | Both CNC parts fused into one solid. Print to verify fit before cutting aluminum (not for printing: the load cell requires a stiff metal carriage). |
 | Bed spacer (2×) | [`Sovol_Zero_Bed_Spacer.step`](Sovol_Zero_Bed_Spacer.step) / [`.stl`](Sovol_Zero_Bed_Spacer.stl) | 3D print | Raises the bed 11 mm; replace the 8× stock M3x10 support-plate screws with M3x22. |
 | Assemblies | [`Sovol_Zero_Mount_Assembly.step`](Sovol_Zero_Mount_Assembly.step), [`Sovol_Zero_Mount_Integration.step`](Sovol_Zero_Mount_Integration.step), [`Sovol_Zero_Bed_Raise.step`](Sovol_Zero_Bed_Raise.step) | — | Verification / inspection only. |
 
-| Front plate | Top bridge |
-| :---: | :---: |
-| ![Front plate](renders/Sovol_Zero_Mount_Front_Plate.png) | ![Top bridge](renders/Sovol_Zero_Mount_Top_Bridge.png) |
+| Front plate (solid) | Front plate (hex) | Top bridge |
+| :---: | :---: | :---: |
+| ![Front plate](renders/Sovol_Zero_Mount_Front_Plate.png) | ![Front plate hex](renders/Sovol_Zero_Mount_Front_Plate_Hex.png) | ![Top bridge](renders/Sovol_Zero_Mount_Top_Bridge.png) |
 
 | Mount assembly | Raised bed (left Z connector) |
 | :---: | :---: |
@@ -31,7 +32,7 @@ Mounts the Prusa Core One Nextruder on the Sovol Zero's X carriage (MGN9H block)
 - **Front plate to top bridge:** `4×` M3x8 low-head (DIN 7984).
 - **Top bridge to MGN9H block:** `4×` M3x8 countersunk (ISO 10642).
 - **Nextruder to standoffs:** `2×` M3x25 ISO 4762 (upper-right becomes M3x30 when part cooling is fitted) and `1×` M3x12 low-head (centre hole, under the heatsink fan).
-- **X limit switch:** `2×` M3x10 (stock switch) or `2×` M2x12 + M2 nuts (compact microswitch).
+- **X limit switch:** `2×` M3x10 (stock switch) or `2×` M2x12 + M2 nuts (compact microswitch), plus `1×` small zip tie (`2.5 mm` wide) through the top ear slot for cable strain relief.
 - **Belt clamps:** reuse the stock M3x12 screws.
 - **PCB holder foot into top bridge:** `1×` M3x6 countersunk (ISO 10642).
 - **Bed spacers:** `8×` M3x22 ISO 4762 (replacing the stock M3x10 support-plate screws).
@@ -50,7 +51,8 @@ All 14 threads are **M3×0.5**, right-hand, internal. Every M3 hole is pre-drill
 | Front plate | Op 1 (front) | M3 thread | 2 | Ø2.5 | through, thread full | stock X switch (lower-left ear) |
 | Front plate | Op 1 (front) | M2 clearance | 2 | Ø2.4 | through | compact microswitch (nuts behind) |
 | Front plate | Op 1 (front) | clearance + counterbore | 4 | Ø3.4 through, Ø6.0 × 2.2 counterbore | through / 2.2 | joint screws into bridge |
-| Front plate | Op 1 (front) | curved open pocket | 1 | `10.0` wide, `R16.5 / R26.5` arc, `R2.0` exit blends | `2.0` (`3.0` floor left) | heater & thermistor cable channel |
+| Front plate | Op 1 (front) | rounded through-slot | 1 | `4.5 × 2.2`, `R1.1` ends | through | X-endstop cable zip-tie slot (top of ear) |
+| Front plate *(hex variant)* | Op 1 (front) | rounded hex pockets | 7 | `7.5` AF, `R1.2` corners, `2.4` ribs | through | weight reduction (`-4.6 g`) |
 | Front plate | Op 2 (left edge) | M3 thread | 2 | Ø2.5 | `6.5` full Ø (`7.25` tip), thread `6.0` | left belt clamp |
 | Front plate | Op 3 (right edge) | M3 thread | 2 | Ø2.5 | `6.5` full Ø (`7.25` tip), thread `6.0` | right belt clamp |
 | Top bridge | Op 1 (top) | clearance + counterbore + 90° countersink | 4 | Ø3.4 through; Ø6.6 × 0.3 counterbore; 90° countersink Ø6.0 -> Ø3.4 (`1.3` wide) | through / 0.3 / 0.3–1.6 | MGN9H block screws |
@@ -69,10 +71,10 @@ Six tools, all 1/8" (`3.175 mm`) shank (fills one Carvera ATC rack; on Carvera A
 |---|---|---|
 | `T1` | Drill Ø2.5 (`12 mm` flute) | all 14 M3 pre-holes (6 through in Op 1, 8 blind in Ops 2–4) |
 | `T2` | Drill Ø2.4 | 2× M2 clearance holes in front plate |
-| `T3` | Single-flute metal flat end Ø2.0 × 8 | 8× Ø3.4 through holes (helical pocket) and all 8 counterbores |
+| `T3` | Single-flute metal flat end Ø2.0 × 8 | 8× Ø3.4 through holes (helical pocket), all 8 counterbores, endstop ear zip-tie slot, and *(hex variant)* 7× hex lightening pockets |
 | `T4` | Chamfering bit 90°, 1/8" shank | bridge countersinks, `0.3 mm` thread lead-ins on M3 holes, optional edge break |
 | `T5` | Thread mill 3.175 × M3 × 9 mm (Ø2.42, 0.5 pitch, 9 mm reach) | all 14 M3 threads |
-| `T6` | Single-flute metal flat end Ø3.175 × 12 | front-plate cable channel pocket (`2.0 mm` deep) and outer contours (inner corners are `R2.0 > 1.588` tool radius) |
+| `T6` | Single-flute metal flat end Ø3.175 × 12 | outer contours (inner corners are `R2.0 > 1.588` tool radius) |
 
 ### Stock & setup
 
@@ -89,15 +91,15 @@ Six tools, all 1/8" (`3.175 mm`) shank (fills one Carvera ATC rack; on Carvera A
    - Helical-pocket all 8× Ø3.4 through holes to `5.3 mm` (4× plate, 4× bridge).
    - Pocket the plate's 4× counterbores (`Ø6.0 × 2.2` deep).
    - Pocket the bridge's 4× counterbores (`Ø6.6 × 0.3` deep).
+   - Pocket the plate's endstop ear zip-tie slot (`4.5 × 2.2 mm`, `R1.1` ends) through to `5.2 mm` (ramped entry).
+   - *(Hex variant only)* Pocket the 7× rounded hexagons (`7.5 mm` AF, `R1.2` corners) through to `5.2 mm` (ramped entry, light finishing pass).
 4. **`T4` (90° chamfer bit):**
    - Cut the bridge's 4× countersinks from `Ø6.0` to `Ø3.4` (`1.3 mm` wide, `Z -0.3` down to `-1.6 mm`; 3D chamfer on the cone face or 2D chamfer on the Ø3.4 edge starting `0.3 mm` down).
    - Chamfer the 6× M3 holes `0.3 mm` as thread lead-ins.
-   - *(Optional)* `0.3 mm` outer edge break while held — skip across the two cable-channel exit openings on the front plate (or deburr the channel rims by hand after Step 6).
+   - *(Optional)* `0.3 mm` outer edge break while held.
 5. **`T5` (M3 thread mill):** thread all 6× Ø2.5 holes (`M3×0.5`, right-hand, internal, full `5.0 mm`; the mill dips `~0.5 mm` into the spoilboard to finish the bottom turn).
-6. **`T6` (Ø3.175 flat end):**
-   - Pocket the front plate's curved cable channel to `2.0 mm` deep (open pocket exiting the bottom and left edges; `3.0 mm` floor remains).
-   - Outside contour both parts to `5.2 mm` deep (climb milling, ramped entry, light spring pass). If clamped rather than taped, leave 3 tabs per part (`~3 × 0.6 mm`).
-7. **Release & deburr:** lift parts, trim any tabs, deburr bottom edges and cable-channel rims, and test every thread with an M3 screw.
+6. **`T6` (Ø3.175 flat end):** outside contour both parts to `5.2 mm` deep (climb milling, ramped entry, light spring pass). If clamped rather than taped, leave 3 tabs per part (`~3 × 0.6 mm`).
+7. **Release & deburr:** lift parts, trim any tabs, deburr bottom edges (and hex/slot rims), and test every thread with an M3 screw.
 
 ### Ops 2–4: blind edge holes (part standing in a vise)
 
@@ -110,7 +112,7 @@ Six tools, all 1/8" (`3.175 mm`) shank (fills one Carvera ATC rack; on Carvera A
 
 | Op | Part & edge up | Hole centres along edge | Watch out |
 |---|---|---|---|
-| **2** | Front plate, **left** edge (switch-ear side) | `8.0` and `30.0 mm` below the plate's top edge | 1) The switch ear rises `10.5 mm` above this edge, `5.3 mm` from the lower hole: set tool stickout `>= 19 mm` so the collet nut clears it (`12 mm` drill flute and `9 mm` thread-mill reach both clear the `6.5 mm` depth). 2) The cable channel opens onto this edge at `14.2–24.2 mm` below the top edge (`2.0 mm` deep from the front face): probe Z and the 5 mm face centre on the full-thickness region, not inside the channel notch. |
+| **2** | Front plate, **left** edge (switch-ear side) | `8.0` and `30.0 mm` below the plate's top edge | The switch ear rises `10.5 mm` above this edge, `5.3 mm` from the lower hole: set tool stickout `>= 19 mm` so the collet nut clears it (`12 mm` drill flute and `9 mm` thread-mill reach both clear the `6.5 mm` depth). |
 | **3** | Front plate, **right** edge | `8.0` and `30.0 mm` below the plate's top edge | — |
 | **4** | Top bridge, **front** edge (square corners; rear corners are rounded) | `2.5`, `11.0`, `18.0`, and `26.5 mm` from the **printer-right end** (the end nearer the single Ø2.5 holder hole, `12.6 mm` away) | The `2.5 mm` hole sits `1.25 mm` from the end: stand the bridge on its rear edge with vise jaws spanning its full length. |
 

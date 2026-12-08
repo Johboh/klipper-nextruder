@@ -40,8 +40,11 @@ H1_NUT_POCKET_DEPTH: float = 2.0                   # into the plate from its mot
 JOINT_SCREW_LENGTH: float = 8.0
 JOINT_HEAD_D: float = 6.0
 JOINT_CSINK_D: float = 6.4                         # countersink at the board-side face: head 0.2 below it
-# Inside the plate's tall printer-left part (X <= 10.3, Z <= 127.3), either side of the motor cable slot.
-JOINT_XZ: tuple[tuple[float, float], ...] = ((-11.0, 122.5), (6.5, 122.5))
+# Inside the plate's tall printer-left part (X <= 1.8, Z <= 127.3), side-by-side on the
+# left side of the bracket tab above the arm (Z 122.5 > RING_TOP_Z 119.29) so the arm stays
+# uncut, both M3x8 tips clear into open air, and X > 1.8 directly beneath J4 (X = +3.0) stays
+# completely open for the extruder motor cable.
+JOINT_XZ: tuple[tuple[float, float], ...] = ((-10.8, 122.5), (-2.6, 122.5))
 JOINT_NUT_Y: float = 24.5                          # nut centre in the bracket's tab (screw tip at Y 22.3)
 
 # --- ring and arm ---------------------------------------------------------------
@@ -62,10 +65,13 @@ def board_outline(grow: float = 0.0):
 
     (x0, x1), (z0, z1) = nx.PCB_X, nx.PCB_Z
     sx, sz = nx.PCB_STEP_X, nx.PCB_STEP_TOP_Z
-    convex = ((x0, z0), (x1, z0), (x1, sz), (sx, z1), (x0, z1))
+    jx, jz = nx.PCB_J2_STEP_X, nx.PCB_J2_STEP_Z
+    concave = ((sx, sz), (jx, jz))
+    convex = ((x0, z0), (jx, z0), (x1, jz), (x1, sz), (sx, z1), (x0, z1))
     with BuildSketch() as sk:
-        Polygon((x0, z0), (x1, z0), (x1, sz), (sx, sz), (sx, z1), (x0, z1), align=None)
-        fillet([v for v in sk.vertices() if abs(v.X - sx) < 1e-6 and abs(v.Y - sz) < 1e-6], BOARD_STEP_R)
+        Polygon((x0, z0), (jx, z0), (jx, jz), (x1, jz), (x1, sz), (sx, sz), (sx, z1), (x0, z1), align=None)
+        fillet([v for v in sk.vertices() if any(abs(v.X - x) < 1e-6 and abs(v.Y - z) < 1e-6 for x, z in concave)],
+               BOARD_STEP_R)
         fillet([v for v in sk.vertices() if any(abs(v.X - x) < 1e-6 and abs(v.Y - z) < 1e-6 for x, z in convex)],
                BOARD_CORNER_R)
         if grow:

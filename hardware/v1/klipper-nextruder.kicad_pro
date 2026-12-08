@@ -747,7 +747,7 @@
         "pattern": "+5V"
       },
       {
-        "netclass": "Power_5V",
+        "netclass": "Power_USB",
         "pattern": "Net-(D3-K)"
       },
       {

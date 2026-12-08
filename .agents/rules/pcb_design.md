@@ -5,7 +5,7 @@
 ---
 
 ## 1. Mechanical Constraints
-- **Board Outline (`Edge.Cuts`):** `58 × 63 mm`, stepped — KiCad `x 100..158`, `y 100..163` (`x < 131` printer-right step starts at `y 110`); `2 mm` outer and `1 mm` inner corner radii. Nextruder frame: `X -17..41`, `Z 64..127` (`X > 10` tops at `Z 117`). Never resize, reshape, or shift without explicit instruction.
+- **Board Outline (`Edge.Cuts`):** `58 × 63 mm`, double-stepped — KiCad `x 100..158`, `y 100..163` (`x < 131` printer-right top step starts at `y 110`; `y > 145` printer-right bottom `J2` step starts at `x 106`); `2 mm` outer and `1 mm` inner corner radii. Nextruder frame: `X -17..41`, `Z 64..127` (`X > 10` tops at `Z 117`; `Z < 82` ends at `X 35`). Never resize, reshape, or shift without explicit instruction.
 - **Board facing:** `F.Cu` (all parts and connectors) faces the **rear**, away from the extruder motor; bare `B.Cu` sits flat on the printed holder plate (`motor | 1 mm air | 4 mm holder | board`; `B.Cu` at `Y 30.5`, `cad/interface.py`). KiCad top view therefore looks from the rear (`x = 141 - X`, `y = 227 - Z`). Always verify connector sides in the Nextruder-frame plot (`cad/pcb_envelope.py`), never by eye in KiCad.
 - **Height limit:** With plugs mated (excluding USB-C flashing cable), nothing exceeds the Nextruder filament inlet (`Z 131.4`; XT30 plug `~14 mm`, CLIK-Mate `~4.4 mm`).
 - **Mounting Holes (`2×` M3):** `H1` at Nextruder `(0.5, 96.5)` / KiCad `(140.5, 130.5)` and `H2` at Nextruder `(27.8, 67.8)` / KiCad `(113.2, 159.2)`, both inside the motor shadow. M3x6 ISO 7380 button heads enter from the rear into DIN 562 square nuts captured in `PCB_Holder_Plate`. Keep non-connector corners/edges free for the holder retention lips.
@@ -71,7 +71,7 @@ Never let Freerouting route blindly:
    - Confirm `0` pre-routing DRC violations (aside from expected airwires) before exporting `.dsn`.
 3. **Run Freerouting 2.x (Headless CLI):**
    - Binary: `tools/freerouting/cli/freerouting-cli.exe` (gitignored).
-   - Pre-flight `.dsn`: verify `F.Cu`/`B.Cu` are `signal`, `In1.Cu`/`In2.Cu` are `power`, netclasses match the table, edge keepouts exist, add `+10 µm` clearance margin in `.dsn` for rounded-pad approximation, and verify zero pre-routed vias touch SMD pads.
+   - Pre-flight `.dsn`: verify `F.Cu`/`B.Cu` are `signal`, `In1.Cu`/`In2.Cu` are `power`, strip outer `F.Cu`/`B.Cu` `GND` `(plane ...)` conduction areas so Freerouting drops dedicated `GND` pad vias into `In1.Cu`, verify netclasses match the table and edge keepouts exist, add `+10 µm` clearance margin in `.dsn` for rounded-pad approximation, and verify zero pre-routed vias touch SMD pads.
    - Command (never allow neckdown or via-in-pad):
      ```
      freerouting-cli.exe -de board.dsn -do board.ses --router.autorouter.max_passes=30 \

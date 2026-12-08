@@ -102,14 +102,19 @@ PCB_MOTOR_GAP: float = HOLDER_AIR_GAP + HOLDER_THICKNESS       # 5.0
 THT_TAIL_MAX: float = 1.8
 PCB_BCU_Y: float = MOTOR_REAR_Y + PCB_MOTOR_GAP   # 30.5
 PCB_FCU_Y: float = PCB_BCU_Y + PCB_THICKNESS      # 32.1
-# Board envelope (X, Z): 58 x 63, stepped.  The bottom clears the Sovol top
+# Board envelope (X, Z): 58 x 63, double-stepped.  The bottom clears the Sovol top
 # bridge (Z 62.2) by 1.8 mm.  The printer-left part (X < PCB_STEP_X) reaches
 # PCB_Z[1]; the printer-right part (XT30 + USB-C, mouths up) stops at
 # PCB_STEP_TOP_Z so a mated XT30 plug (~14 mm) stays under the filament inlet.
+# At the bottom-right (Z < PCB_J2_STEP_Z), the edge steps 6 mm inward to
+# PCB_J2_STEP_X (35.0) so J2 (filament sensor) sits flush on the stepped edge
+# and the short gray sensor cable takes a direct diagonal from the motor side.
 PCB_X: tuple[float, float] = (-17.0, 41.0)
 PCB_Z: tuple[float, float] = (64.0, 127.0)
 PCB_STEP_X: float = 10.0
 PCB_STEP_TOP_Z: float = 117.0
+PCB_J2_STEP_X: float = 35.0
+PCB_J2_STEP_Z: float = 82.0
 # Nothing generic (board, mated plugs except a USB-C cable, or holder fin) rises
 # above the lifted filament inlet (Z 132.68 with the bracket ring).  The PCB
 # holder's cable fin tops at CABLE_FIN_TOP_Z (below the lifted inlet).

@@ -69,6 +69,8 @@ TARGETS: tuple[Target, ...] = (
            tuple(f"{_COOL}/renders/Part_Cooling_{v}_{k}.png" for v in COOLING for k in ("Assembly", "Airflow")),
            (*COOLING.values(), *BLOWER_STEPS)),
     Target("cad.sovol_zero.mount_front_plate", (FRONT_PLATE, f"{_SZ}/Sovol_Zero_Mount_Front_Plate.stl")),
+    Target("cad.sovol_zero.mount_front_plate_hex",
+           (f"{_SZ}/Sovol_Zero_Mount_Front_Plate_Hex.step", f"{_SZ}/Sovol_Zero_Mount_Front_Plate_Hex.stl")),
     Target("cad.sovol_zero.mount_top_bridge", (TOP_BRIDGE, f"{_SZ}/Sovol_Zero_Mount_Top_Bridge.stl")),
     Target("cad.sovol_zero.mount_fit_test", (f"{_SZ}/Sovol_Zero_Mount_Fit_Test.step",
                                              f"{_SZ}/Sovol_Zero_Mount_Fit_Test.stl"), (FRONT_PLATE, TOP_BRIDGE)),
