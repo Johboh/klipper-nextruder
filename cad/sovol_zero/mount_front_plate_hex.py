@@ -1,7 +1,7 @@
 """Sovol Zero mount, CNC part 1 of 2: hexagon-lightened 5 mm front plate variant.
 
 Drop-in replacement for ``mount_front_plate.py`` (identical outline, holes,
-counterbores, blind clamp threads, and endstop ear zip-tie slot) with a
+counterbores, blind clamp threads, and left-side zip-tie holes) with a
 honeycomb of through-cut rounded hexagons in the open plate body to reduce
 mass while preserving stiffness along the bridge-to-standoff load paths.
 
