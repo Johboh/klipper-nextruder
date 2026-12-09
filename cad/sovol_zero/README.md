@@ -87,7 +87,9 @@ Six tools, all 1/8" (`3.175 mm`) shank (fills one Carvera ATC rack; on Carvera A
 
 ### Op 1: both parts flat (front plate front face up, top bridge top face up)
 
-1. **`T4` (90° chamfer bit) — spot-drill *(recommended unless `T1`/`T2` are rigid stub carbide drills)*:** spot all 6× M3 (and 2× M2 if used) hole centres `0.3–0.5 mm` deep so `118°` drills do not walk on mill-finish 6061.
+*(Drilling tip for **TiN-coated solid carbide drills** in 6061 aluminum: add a drop of WD-40, cutting oil, or IPA on each hole, use full-retract pecks of `0.5–0.8 mm`, and keep RPM moderate around `6,000–8,000 RPM` so aluminum chips don't gall onto the TiN flutes.)*
+
+1. **`T4` (90° chamfer bit) — spot-and-chamfer *(optional in Op 1 if `T1`/`T2` are rigid stub solid carbide drills)*:** plunge `Z = -1.45 mm` (sharp point; subtract half the tip flat if blunt) on the 6× M3 hole centres (`Ø2.9 mm` cone = centering dimple + `0.2 mm` thread lead-in chamfer in one pass, keeping the `Ø3.175` shank clear of the surface) and `0.4 mm` deep on the 2× M2 holes if used. If you do this step, skip re-chamfering the M3 holes in step 5.
 2. **`T1` (Ø2.5 drill):** peck-drill the 6 M3 holes through (plate: 3× standoff + 2× switch; bridge: 1× holder). Drill to **`6.1 mm`** at the tip (`5.0 + 0.3` breakthrough `+ 0.75` 118° tip) so full diameter clears the bottom.
 3. **`T2` (Ø2.4 drill) *(optional)*:** peck-drill the plate's 2× M2 holes, same `6.1 mm` tip depth (skip if using the stock M3 switch).
 4. **`T3` (Ø2.0 flat end):**
@@ -96,8 +98,8 @@ Six tools, all 1/8" (`3.175 mm`) shank (fills one Carvera ATC rack; on Carvera A
    - Pocket the bridge's 4× counterbores (`Ø6.6 × 0.3` deep).
    - *(Hex variant only)* Pocket the 4× rounded hexagons (`7.5 mm` AF, `R1.2` corners) through to `5.2 mm` (ramped entry, light finishing pass).
 5. **`T4` (90° chamfer bit):**
-   - Cut the bridge's 4× countersinks from `Ø6.0` to `Ø3.4` (`1.3 mm` radial width, `Z -0.3` down to `-1.6 mm`) using **circular/2D chamfer interpolation in 2–3 Z passes** (not a straight drill plunge). Check your bit's tip-flat diameter in Makera Studio (`1.3 mm` chamfer on a `1.588 mm` radius bit leaves only `~0.1–0.2 mm` margin to the cylindrical shoulder), and test-fit an ISO 10642 M3 screw before releasing the part.
-   - Chamfer the 6× M3 holes `0.3 mm` as thread lead-ins.
+   - Cut the bridge's 4× countersinks from `Ø6.0` to `Ø3.4` (`1.3 mm` radial width, `Z -0.3` down to `-1.6 mm`) using **circular/2D chamfer interpolation in 2–3 Z passes** (not a straight drill plunge — these are `Ø6.0 mm`, wider than the bit, so they must follow `T3`). Check your bit's tip-flat diameter in Makera Studio (`1.3 mm` chamfer on a `1.588 mm` radius bit leaves only `~0.1–0.2 mm` margin to the cylindrical shoulder), and test-fit an ISO 10642 M3 screw before releasing the part.
+   - Chamfer the 6× M3 holes `0.2–0.3 mm` as thread lead-ins *(if not already spotted-and-chamfered in step 1)*.
 6. **`T5` (M3 thread mill):** thread all 6× Ø2.5 holes (`M3×0.5`, right-hand, internal, **climb milling bottom-up** in **2–3 radial passes**, e.g. `0.15 / 0.08 / 0.00 mm`, full `5.0 mm`; the mill dips `~0.5 mm` into the spoilboard to finish the bottom turn).
 7. **`T6` (Ø3.175 flat end):** outside contour both parts to `5.2 mm` deep (climb milling, ramped entry, light spring pass). If clamped rather than taped, leave 3 tabs per part (`~3 × 0.6 mm`).
 8. **`T4` *(optional edge break)*:** if taped down (no tabs), run a `0.3 mm` outer edge break *after* `T6` for a clean burr-free bevel without cutting a groove in solid stock.
@@ -106,11 +108,10 @@ Six tools, all 1/8" (`3.175 mm`) shank (fills one Carvera ATC rack; on Carvera A
 ### Ops 2–4: blind edge holes (part standing in a vise)
 
 - **Clamping & zero:** clamp the part vertically on parallels with the target edge up and level. Probe both 5 mm faces to set X zero on the exact thickness centre (`2.5 mm` from each face — a `0.3 mm` error leaves `0.95 mm` wall on one side).
-- **Per-op tool sequence** (draw a `5 mm` wide edge rectangle with Ø2.5 circles at the positions below):
-  1. `T4`: **spot-drill `0.3–0.5 mm` deep** on every hole centre *(important on the 5 mm edge so `T1` does not walk off-centre into the `1.25 mm` side wall)*.
-  2. `T1`: peck-drill `6.5 mm` full diameter (`7.25 mm` to drill tip). **Do not drill deeper than `6.5 mm` full Ø** — the thinnest wall to the adjacent front-plate counterbore is `0.91 mm`.
-  3. `T4`: `0.3 mm` thread lead-in chamfer.
-  4. `T5`: thread mill `M3×0.5` (**climb milling bottom-up, 2–3 radial passes**) to `6.0 mm` deep (stop at **`5.5–5.8 mm`** if your thread mill has a blunt unthreaded nose so it cannot bottom out at `6.5 mm`).
+- **Per-op tool sequence** (3 tool loads total — `T4` does spot-drill and thread lead-in chamfer in one pass; draw a `5 mm` wide edge rectangle with Ø2.5 circles at the positions below):
+  1. `T4`: **spot-and-chamfer** — slow plunge with a drop of oil/WD-40 to **`Z = -1.45 mm`** (sharp point; subtract half the tip flat if blunt) on every hole centre. Cuts a `Ø2.9 mm` cone that both centers `T1` on the narrow `5 mm` edge (protecting the `1.25 mm` side walls) and leaves a finished `0.2 mm` M3 thread lead-in chamfer.
+  2. `T1`: peck-drill `6.5 mm` full diameter (`7.25 mm` to drill tip) with lubrication and full-retract pecks (`0.5–0.8 mm`). **Do not drill deeper than `6.5 mm` full Ø** — the thinnest wall to the adjacent front-plate counterbore is `0.91 mm`.
+  3. `T5`: thread mill `M3×0.5` (**climb milling bottom-up, 2–3 radial passes**) to `6.0 mm` deep (stop at **`5.5–5.8 mm`** if your thread mill has a blunt unthreaded nose so it cannot bottom out at `6.5 mm`).
 - **Z height check:** verify `vise height + standing part (up to 60.2 mm) + tool stickout` fits under the spindle before homing/running (`Z1` Z travel is `100 mm`).
 
 | Op | Part & edge up | Hole centres along edge | Watch out |
