@@ -118,7 +118,7 @@ def main() -> None:
     parts = [PreviewPart(Compound(children=gantry), (0.50, 0.50, 0.54), "X beam / rail / block")]
     hidden = {x for name in BLOWERS if name != COOLING_SHOWN for x in cooling_labels(name)}
     parts += [PreviewPart(shape, color, label) for label, shape, color in items if label not in hidden]
-    tip, stock = sz.REAL_NOZZLE_TIP, sz.STOCK_NOZZLE_TIP
+    tip, stock = sz.NEXTRUDER_TIP, sz.STOCK_NOZZLE_TIP
     render_preview(parts, OUT_PNG,
                    views=[("Front-right", (0.8, 0.45, 1.0)),
                           ("Front-left", (-0.8, 0.45, 1.0)),

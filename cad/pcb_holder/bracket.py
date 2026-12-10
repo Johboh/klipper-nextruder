@@ -42,8 +42,8 @@ HERE = Path(__file__).resolve().parent
 RING_HALF_X: float = 7.5                           # 2.3 mm side walls (X -7.5..+7.5)
 RING_Y: tuple[float, float] = (-7.5, 7.5)          # 2.3 mm front/rear walls
 POST_CLEAR: float = 0.2
-SKIRT_BOTTOM_Z: float = 116.5                      # sides/rear (clears heatsink shoulder Z 116 & idler Z 116.14)
-FRONT_SKIRT_BOTTOM_Z: float = 117.0                # front: above the heatbreak screw holes (Z 116.69)
+SKIRT_BOTTOM_Z: float = 118.09                     # sides/rear (clears heatsink shoulder & idler)
+FRONT_SKIRT_BOTTOM_Z: float = 118.59               # front: above the heatbreak screw holes (Z 118.28)
 INLET_HOLE_D: float = 5.5                          # M5 thread through the 1.1 mm clamping floor
 COLLAR_TOP_Z: float = h.RING_TOP_Z + 2.5           # 121.79: 3.6 mm above post; leaves 3.8 mm of 8 mm hex exposed
 COLLAR_BORE_D: float = 10.2                        # clears lifted Ø9.24 mm hex corners (+0.48 mm radial)
@@ -56,7 +56,7 @@ ARM_STEP_Y: float = 12.5
 ARM_RAMP_START_Y: float = 17.0                     # 45° ramp from COLLAR_TOP_Z down to RING_TOP_Z before tab
 TAB_X: tuple[float, float] = (-15.2, 1.8)          # left side of plate's tall part; >= 1.55 mm nut walls
 TAB_FRONT_Y: float = 22.5
-TAB_TOP_Z: float = 126.0                           # below the plate top (127.3)
+TAB_TOP_Z: float = 127.59                          # below the plate top (128.89)
 
 
 def _box(x0, x1, y0, y1, z0, z1, mode=Mode.ADD):

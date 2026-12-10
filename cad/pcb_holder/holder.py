@@ -44,7 +44,7 @@ JOINT_CSINK_D: float = 6.4                         # countersink at the board-si
 # left side of the bracket tab above the arm (Z 122.5 > RING_TOP_Z 119.29) so the arm stays
 # uncut, both M3x8 tips clear into open air, and X > 1.8 directly beneath J4 (X = +3.0) stays
 # completely open for the extruder motor cable.
-JOINT_XZ: tuple[tuple[float, float], ...] = ((-10.8, 122.5), (-2.6, 122.5))
+JOINT_XZ: tuple[tuple[float, float], ...] = ((-10.8, 124.09), (-2.6, 124.09))
 JOINT_NUT_Y: float = 24.5                          # nut centre in the bracket's tab (screw tip at Y 22.3)
 
 # --- ring and arm ---------------------------------------------------------------

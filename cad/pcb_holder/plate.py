@@ -58,22 +58,22 @@ LIP_WIDTH: float = 1.5
 LIP_TOP_Y: float = nx.PCB_FCU_Y - 0.2              # plug bodies above the board stay clear
 # Where lips are kept, (X0, X1, Z0, Z1) windows over the band round the outline.
 LIP_WINDOWS: tuple[tuple[float, float, float, float], ...] = (
-    (-20.0, -14.0, 64.0, 65.0),     # bottom-left corner, below lowered J6 (body Z 65.25)
-    (32.0, 38.0, 64.0, 71.0),       # bottom-right corner on stepped edge (X 35), below J2 (body Z 72.4)
-    (40.0, 44.0, 95.2, 116.4),      # right edge above nudged J14 (pads Z 94.55) round corner, short of XT30
-    (10.0, 11.6, 118.3, 126.4),     # right side of the tall part, left of the USB-C plug (X 12.6)
-    (-16.4, -4.0, 126.0, 130.0),    # top edge from the corner to J4 (X -3.3)
+    (-20.0, -14.0, 65.59, 66.59),    # bottom-left corner, below lowered J6
+    (32.0, 38.0, 65.59, 72.59),      # bottom-right corner on stepped edge (X 35), below J2
+    (40.0, 44.0, 96.79, 117.99),     # right edge above nudged J14 round corner, short of XT30
+    (10.0, 11.6, 119.89, 127.99),    # right side of the tall part, left of the USB-C plug (X 12.6)
+    (-16.4, -4.0, 127.59, 131.59),   # top edge from the corner to J4 (X -3.3)
 )
 # THT pin-tail pockets on the board side, (X0, X1, Z0, Z1): pad extents
 # (hardware/v1/klipper-nextruder.kicad_pcb) + 1 mm.
 TAIL_POCKET_DEPTH: float = 2.0
 TAIL_POCKETS: dict[str, tuple[float, float, float, float]] = {
-    "J10": (-2.35, 6.35, 66.45, 70.35),
-    "J11": (-2.35, 6.35, 74.85, 78.75),
-    "J9": (7.92, 16.0, 74.0, 77.0),
-    "J13": (4.3, 7.3, 91.15, 100.5),
-    "J7": (25.75, 38.9, 102.71, 110.23),
-    "J8": (12.18, 23.82, 108.12, 116.15),
+    "J10": (-2.35, 6.35, 68.04, 71.94),
+    "J11": (-2.35, 6.35, 76.44, 80.34),
+    "J9": (7.92, 16.0, 75.59, 78.59),
+    "J13": (4.3, 7.3, 92.74, 102.09),
+    "J7": (25.75, 38.9, 104.30, 111.82),
+    "J8": (12.18, 23.82, 109.71, 117.74),
 }
 # Windows through the plate under the thermal-via fields (+1.5 mm).
 # Bottom anchor (Z from HOLDER_ANCHOR_SEAT_Z): under the plate and the board, then two pads behind it.
@@ -86,8 +86,8 @@ FOOT_PAD_Y: tuple[float, float] = (32.3, 44.4)
 # BOOT / RESET switch bodies (Z 65.4; screw head recessed to Z 64.4).
 FOOT_PADS_X: tuple[tuple[float, float], ...] = ((6.0, 23.8),)
 THERMAL_WINDOWS: dict[str, tuple[float, float, float, float]] = {
-    "U4": (7.45, 15.55, 81.95, 90.05),
-    "U8": (-0.5, 5.5, 105.5, 111.5),
+    "U4": (7.45, 15.55, 83.54, 91.64),
+    "U8": (-0.5, 5.5, 107.09, 113.09),
 }
 # Cable fin: the plate rises from the board's printer-right step (Z 117.3) in
 # front of the XT30 plug (the plate's plane, Y 26.5..30.5) to
@@ -102,8 +102,8 @@ FIN_PLUG_CLEAR: float = 0.8                        # least gap to the mated plug
 TIE_SLOT: tuple[float, float] = (2.0, 4.0)         # X x Z: ties up to 3.6 mm wide, 1.3 mm thick
 # (slot Z centre, (left slot X centre, right slot X centre)) — 2.0 mm side walls, 2.5 mm top/mid walls
 TIE_ROWS: tuple[tuple[float, tuple[float, float]], ...] = (
-    (121.5, (28.3, 38.3)),                         # mid XT30 plug body
-    (128.0, (28.3, 38.3)),                         # XT30 strain-relief boot / cable exit
+    (123.09, (28.3, 38.3)),                        # mid XT30 plug body
+    (129.59, (28.3, 38.3)),                        # XT30 strain-relief boot / cable exit
 )
 
 

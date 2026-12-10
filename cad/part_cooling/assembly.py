@@ -88,14 +88,13 @@ def render_airflow(b: Blower, out: Path) -> None:
         (zt_f, t_spread, ":", "+8° shear fringe"),
     ):
         ax.plot(ys, z0 - (ys + cooling.R_LIP_IN) * t_ang, color="#009bb4", ls=ls, lw=1.3, label=lbl)
-    ax.axhline(nx.NOZZLE_TIP_Z, color="k", ls=":", lw=0.8, label=f"Print plane (Z = {nx.NOZZLE_TIP_Z:.2f})")
-    ax.axhline(nx.NOZZLE_TIP_Z + 2.29, color="#c83232", ls=":", lw=0.8,
-               label=f"Bed full lift (Z = {nx.NOZZLE_TIP_Z + 2.29:+.2f})")
+    ax.axhline(0.0, color="k", ls=":", lw=0.8, label="Print plane (Z = 0)")
+    ax.axhline(2.29, color="#c83232", ls=":", lw=0.8, label="Bed full lift (Z = 2.29)")
     ax.set_title("YZ cutaway at X = 0 (chute -> crescent -> nozzle)")
     ax.set_xlabel("Y (+rear, -front) [mm]")
     ax.set_ylabel("Z (+up) [mm]")
     ax.set_xlim(-46, 16)
-    ax.set_ylim(-6, 30)
+    ax.set_ylim(-4, 30)
     ax.set_aspect("equal")
     ax.grid(True, alpha=0.3)
     ax.legend(fontsize=8, loc="upper right")
@@ -109,12 +108,12 @@ def render_airflow(b: Blower, out: Path) -> None:
         xs = np.array([sign * cooling.R_LIP_IN, 0.0])
         for z0, t_ang, ls in ((zb, tf, "--"), (0.5 * (zb + zt_s), tm, "--"), (zt_s, tt, "--"), (zt_s, t_spread, ":")):
             ax.plot(xs, z0 - cooling.R_LIP_IN * t_ang * np.array([0.0, 1.0]), color="#009bb4", ls=ls, lw=1.3)
-    ax.axhline(nx.NOZZLE_TIP_Z, color="k", ls=":", lw=0.8)
+    ax.axhline(0.0, color="k", ls=":", lw=0.8)
     ax.set_title("XZ cutaway at Y = 0 (opposing converging horns)")
     ax.set_xlabel("X [mm]")
     ax.set_ylabel("Z [mm]")
     ax.set_xlim(-25, 25)
-    ax.set_ylim(-6, 24)
+    ax.set_ylim(-4, 24)
     ax.set_aspect("equal")
     ax.grid(True, alpha=0.3)
 

@@ -53,12 +53,12 @@ HERE = Path(__file__).resolve().parent
 # X is computed per blower so the outlet mouth sits dead-centre on the nozzle (X = 0).
 # Z = 46.5 puts the mouth at Z ~ 21–22 mm (18–19 mm above FLOOR_Z for a smooth zero-90° chute) and
 # aligns the blower mass near the X-rail height while opening front visibility of the nozzle.
-BLOWER_AXIS_Z: float = 46.5
+BLOWER_AXIS_Z: float = 48.09
 BLOWER_BACK_Y: float = nx.HEATSINK_FAN_FRONT_Y - nx.BLOWER_GAP     # -22.5
 
 # --- crescent volute & converging slot (compact XL+-style tight & long wrap) -------------------------
 WALL: float = 1.05
-FLOOR_Z: float = 1.30                           # 2.89 mm above real tip (-1.59), 0.60 mm above full-lift sheet (+0.70)
+FLOOR_Z: float = 2.89                           # 0.60 mm above full-lift sheet (+2.29), 1.89 mm above bed wiper (+1.0)
 RING_ARC: tuple[float, float] = (142.0, 364.0)  # 222° wrap: rear-left -> front -> rear-right; clears switches & hotend
 ARC_SAMPLES: int = 25
 
@@ -74,8 +74,8 @@ JET_ANGLE: float = 43.0                         # mean aiming angle
 # Slim volute tapering from front entry (270°) to pointed XL+-style horn tips (~35 mm side-to-side width).
 R_OUT_FRONT: float = 20.6
 R_OUT_TIP: float = 14.8
-WALL_TOP_Z_FRONT: float = 13.5
-WALL_TOP_Z_TIP: float = 8.5
+WALL_TOP_Z_FRONT: float = 15.09
+WALL_TOP_Z_TIP: float = 10.09
 
 # Variable normal slot gap (front, side, tip) per blower: scaled for the longer 222° arc so net exit
 # area stays matched to ~2.7–3.4× contraction from each blower's internal mouth for crisp exit velocity.
@@ -106,9 +106,9 @@ SQ_NUT_WALL: float = 0.9                        # front retaining wall behind bl
 # Upper-right M3x30 sinks to seat Y -19.3 (head -22.3..-19.3, 0.2 mm clear of blower; tip 10.7, 0.3 mm clear of
 # the 6 mm standoff bore bottom at Y 11.0).
 POSTS: tuple[tuple[float, float, float, float, float], ...] = (
-    (-4.0, 29.24, nx.HEATSINK_FAN_FRONT_Y, 20.0, 2.5),
-    (-4.0, 61.24, nx.HEATSINK_FAN_FRONT_Y, 20.0, 2.5),
-    (28.0, 61.24, nx.HEATSINK_FAN_FRONT_Y, 30.0, 10.7),
+    (-4.0, 30.83, nx.HEATSINK_FAN_FRONT_Y, 20.0, 2.5),
+    (-4.0, 62.83, nx.HEATSINK_FAN_FRONT_Y, 20.0, 2.5),
+    (28.0, 62.83, nx.HEATSINK_FAN_FRONT_Y, 30.0, 10.7),
 )
 EAR_BOSS_D: float = 7.6
 EAR_BOSS_DEPTH: float = 3.0                     # Y -22.5..-19.5: clears motor cover (-19.15) and LR M3x25 head (-18.0)

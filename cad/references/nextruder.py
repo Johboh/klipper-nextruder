@@ -15,14 +15,13 @@ from build123d import Compound, Pos, Rot, import_step
 
 NEXTRUDER_STEP = Path(__file__).resolve().parent / "core_one_nextruder_with_nozzle.step"
 
-# Heatsink-anchored datum in the reference STEP: filament axis X = -2.94, Y = -58.40;
-# Z = 305.76 (heatsink bottom at Z = 329.00 -> 23.24 in Nextruder frame; real nozzle tip
-# in the updated STEP sits 24.83 mm below the heatsink bottom, at Z = -1.59 in Nextruder frame).
-REFERENCE_NOZZLE_TIP: tuple[float, float, float] = (-2.94, -58.40, 305.76)
+# Real nozzle tip in the reference STEP: filament axis X = -2.94, Y = -58.40;
+# tip Z = 304.17 (24.83 mm below the aluminum heatsink bottom at Z = 329.00).
+REFERENCE_NOZZLE_TIP: tuple[float, float, float] = (-2.94, -58.40, 304.17)
 
 
 def load_nextruder(inlet_lift: float = 0.0, hotend_angle: float = 0.0, fan_screws: bool = True) -> Compound:
-    """Return the Nextruder reference in the Nextruder frame (real nozzle tip at interface.NOZZLE_TIP_Z).
+    """Return the Nextruder reference in the Nextruder frame (nozzle tip at origin).
 
     ``inlet_lift`` raises the QMS push-fit filament inlet (the only solid reaching
     above Z 131) by that much, for a part clamped under it (the PCB holder ring).
