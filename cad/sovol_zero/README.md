@@ -1,6 +1,6 @@
 # Sovol Zero mount
 
-Mounts the Prusa Core One Nextruder on the Sovol Zero's X carriage (MGN9H block). Two CNC parts are cut from a single 5 mm 6061 aluminum plate while reusing the stock belt clamps and X limit switch. Two printed spacers raise the bed 11 mm to match the new nozzle height. Generic frames, clearances, and the mounting interface are in [`../README.md`](../README.md).
+Mounts the Prusa Core One Nextruder on the Sovol Zero's X carriage (MGN9H block). Two CNC parts are cut from a single 5 mm 6061 aluminum plate while reusing the stock belt clamps and X limit switch. Two printed spacers raise the bed 9.6 mm to match the real nozzle height. Generic frames, clearances, and the mounting interface are in [`../README.md`](../README.md).
 
 ![Sovol Zero integration](renders/Sovol_Zero_Mount_Integration.png)
 
@@ -13,7 +13,7 @@ Mounts the Prusa Core One Nextruder on the Sovol Zero's X carriage (MGN9H block)
 | Top bridge | [`Sovol_Zero_Mount_Top_Bridge.step`](Sovol_Zero_Mount_Top_Bridge.step) / [`.stl`](Sovol_Zero_Mount_Top_Bridge.stl) | CNC, 5 mm 6061 | `35.0 × 24.9 mm`, `10.6 g`. Bolts to the MGN9H block; front edge carries the front plate; top face carries the PCB holder foot (`1× M3`). |
 | Both, nested | [`Sovol_Zero_Mount_CNC_Nested.step`](Sovol_Zero_Mount_CNC_Nested.step) | — | Both CNC plates (solid front plate + top bridge) flat on `Z = 0`, Op 1 face up, 6 mm apart (`54.5 × 91.1 mm`). Swap in `Sovol_Zero_Mount_Front_Plate_Hex.step` to cut the hex variant. |
 | Fit test | [`Sovol_Zero_Mount_Fit_Test.step`](Sovol_Zero_Mount_Fit_Test.step) / [`.stl`](Sovol_Zero_Mount_Fit_Test.stl) | 3D print | Both CNC parts fused into one solid. Print to verify fit before cutting aluminum (not for printing: the load cell requires a stiff metal carriage). |
-| Bed spacer (2×) | [`Sovol_Zero_Bed_Spacer.step`](Sovol_Zero_Bed_Spacer.step) / [`.stl`](Sovol_Zero_Bed_Spacer.stl) | 3D print | Raises the bed 11 mm; replace the 8× stock M3x10 support-plate screws with M3x22. |
+| Bed spacer (2×) | [`Sovol_Zero_Bed_Spacer.step`](Sovol_Zero_Bed_Spacer.step) / [`.stl`](Sovol_Zero_Bed_Spacer.stl) | 3D print | Raises the bed 9.6 mm (`48 × 0.2 mm` layers); replace the 8× stock M3x10 support-plate screws with M3x20. |
 | Assemblies | [`Sovol_Zero_Mount_Assembly.step`](Sovol_Zero_Mount_Assembly.step), [`Sovol_Zero_Mount_Integration.step`](Sovol_Zero_Mount_Integration.step), [`Sovol_Zero_Bed_Raise.step`](Sovol_Zero_Bed_Raise.step) | — | Verification / inspection only. |
 
 | Front plate (solid) | Front plate (hex) | Top bridge |
@@ -26,6 +26,18 @@ Mounts the Prusa Core One Nextruder on the Sovol Zero's X carriage (MGN9H block)
 
 ![CNC nesting](renders/Sovol_Zero_Mount_CNC_Nested.png)
 
+## Build photos
+
+First 6061 aluminum mount machined on a **Makera Z1** and test-fitted on the Sovol Zero (click any thumbnail for full size):
+
+| Op 1 nested plates | Op 2 vise edge holes | Finished & deburred | Assembled 2-piece mount |
+| :---: | :---: | :---: | :---: |
+| [<img src="../../photos/cnc_01_op1_nested.jpg" alt="Op 1 nested 6061 CNC plates in Makera Z1" width="180">](../../photos/cnc_01_op1_nested.jpg) | [<img src="../../photos/cnc_02_vise_side_holes.jpg" alt="Front plate clamped in Makera low-profile vise" width="180">](../../photos/cnc_02_vise_side_holes.jpg) | [<img src="../../photos/cnc_03_finished_plates.jpg" alt="Finished 6061 aluminum front plate and top bridge" width="180">](../../photos/cnc_03_finished_plates.jpg) | [<img src="../../photos/cnc_04_mount_assembled.jpg" alt="Assembled 2-piece 6061 aluminum mount" width="180">](../../photos/cnc_04_mount_assembled.jpg) |
+
+| Top view on MGN9H rail | X endstop & hotend close-up | Nextruder installed |
+| :---: | :---: | :---: |
+| [<img src="../../photos/sovol_zero_01_top_mount.jpg" alt="Top view of aluminum mount on Sovol Zero MGN9H rail" width="220">](../../photos/sovol_zero_01_top_mount.jpg) | [<img src="../../photos/sovol_zero_02_endstop_closeup.jpg" alt="Stock X endstop switch on front plate ear" width="220">](../../photos/sovol_zero_02_endstop_closeup.jpg) | [<img src="../../photos/sovol_zero_03_nextruder_installed.jpg" alt="Prusa Core One Nextruder mounted on Sovol Zero" width="220">](../../photos/sovol_zero_03_nextruder_installed.jpg) |
+
 ## Hardware
 
 - **Nextruder standoffs:** `3×` M3 male-female hex standoffs (`10 mm` body, `6 mm` stud, `5.5 mm` AF).
@@ -35,7 +47,7 @@ Mounts the Prusa Core One Nextruder on the Sovol Zero's X carriage (MGN9H block)
 - **X limit switch:** `2×` M3x10 (stock switch) or `2×` M2x12 + M2 nuts (compact microswitch), plus `1×` small zip tie (`2.5 mm` wide) through the left-side `2× Ø3.4 mm` holes for cable strain relief.
 - **Belt clamps:** reuse the stock M3x12 screws.
 - **PCB holder foot into top bridge:** `1×` M3x6 countersunk (ISO 10642).
-- **Bed spacers:** `8×` M3x22 ISO 4762 (replacing the stock M3x10 support-plate screws).
+- **Bed spacers:** `8×` M3x20 ISO 4762 (replacing the stock M3x10 support-plate screws).
 
 ## Machining on a Makera (Carvera, Carvera Air, Z1)
 

@@ -4,9 +4,26 @@ A custom toolhead PCB, CNC mount, printed carrier/cooling parts, and Klipper/Kal
 
 Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesigned around a dedicated board outline and custom mechanical interface rather than the stock LoveBoard footprint.
 
-> **Status:** CAD (CNC mount, PCB holder, part cooling, bed spacers) is complete, passes full solid interference, clearance, and travel checks, and connector cable lengths have been physically verified on a Prusa Core One Nextruder with a 3D-printed PCB + holder mockup. PCB v1 is fully routed with Freerouting 2.6.0, passes ERC (`0` violations) and KiCad 10 DRC (`0` errors, `0` warnings, `0` unconnected, `0` parity issues), and has a verified JLCPCB fab/PCBA export. Not yet fabricated or tested on a printer.
+> **Status:** CAD (CNC mount, PCB holder, part cooling, bed spacers) is complete and passes full solid interference, clearance, and travel checks. The 6061 aluminum Sovol Zero CNC mount has been machined on a Makera Z1 and physically test-fitted on the printer with a Prusa Core One Nextruder (see [Build progress](#build-progress)). PCB v1 is fully routed with Freerouting 2.6.0, passes ERC (`0` violations) and KiCad 10 DRC (`0` errors, `0` warnings, `0` unconnected, `0` parity issues), and has been ordered from JLCPCB (awaiting delivery & bring-up).
 
 ![Sovol Zero full toolhead integration](cad/sovol_zero/renders/Sovol_Zero_Mount_Integration.png)
+
+## Build progress
+
+*Click any thumbnail for full resolution (all 7 photos live in [`photos/`](photos/)).*
+
+| Op 1 CNC (Makera Z1) | Assembled 6061 mount | Mounted on MGN9H rail | Nextruder on Sovol Zero |
+| :---: | :---: | :---: | :---: |
+| [<img src="photos/cnc_01_op1_nested.jpg" alt="Op 1 nested 6061 CNC plates in Makera Z1" width="190">](photos/cnc_01_op1_nested.jpg) | [<img src="photos/cnc_04_mount_assembled.jpg" alt="Assembled 2-piece 6061 aluminum mount" width="190">](photos/cnc_04_mount_assembled.jpg) | [<img src="photos/sovol_zero_01_top_mount.jpg" alt="Top view of aluminum mount on Sovol Zero MGN9H rail" width="190">](photos/sovol_zero_01_top_mount.jpg) | [<img src="photos/sovol_zero_03_nextruder_installed.jpg" alt="Prusa Core One Nextruder mounted on Sovol Zero" width="190">](photos/sovol_zero_03_nextruder_installed.jpg) |
+
+<details>
+<summary>More build photos (vise side-holes, finished plates, endstop close-up)</summary>
+
+| Vise side-hole setup (Op 2) | Finished CNC plates | X endstop & hotend close-up |
+| :---: | :---: | :---: |
+| [<img src="photos/cnc_02_vise_side_holes.jpg" alt="Front plate clamped in Makera low-profile vise for edge holes" width="240">](photos/cnc_02_vise_side_holes.jpg) | [<img src="photos/cnc_03_finished_plates.jpg" alt="Finished and deburred 6061 aluminum front plate and top bridge" width="240">](photos/cnc_03_finished_plates.jpg) | [<img src="photos/sovol_zero_02_endstop_closeup.jpg" alt="Close-up of stock X endstop switch on front plate ear" width="240">](photos/sovol_zero_02_endstop_closeup.jpg) |
+
+</details>
 
 ## What's in this repository
 
@@ -14,8 +31,9 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 |---|---|
 | [`hardware/v1/`](hardware/v1/) | KiCad 10 project (`STM32G0B1`, `TMC2209`, `CS1237` load-cell ADC, `LIS2DW12` IMU, `TJA1051` CAN), custom footprints/3D models, schematic PDF, BOM, board STEP/renders (`bom/`), [`component_review.md`](hardware/v1/component_review.md), and JLCPCB export script (`export_fab.py` -> `fab/`). |
 | [`cad/`](cad/) | Generic Nextruder mounting interface ([`interface.py`](cad/interface.py), [`cad/README.md`](cad/README.md)), support-free printed [PCB holder](cad/pcb_holder/), and 1-piece [part-cooling shrouds](cad/part_cooling/) for `5020` and `5015` blowers. |
-| [`cad/sovol_zero/`](cad/sovol_zero/) | Complete **Sovol Zero** mount: 2× 5 mm 6061 CNC plates, nested CAM STEP, printed fit-test piece, 11 mm bed-raise spacers, and a step-by-step Makera machining guide ([`cad/sovol_zero/README.md`](cad/sovol_zero/README.md)). |
+| [`cad/sovol_zero/`](cad/sovol_zero/) | Complete **Sovol Zero** mount: 2× 5 mm 6061 CNC plates, nested CAM STEP, printed fit-test piece, 9.6 mm bed-raise spacers, and a step-by-step Makera machining guide ([`cad/sovol_zero/README.md`](cad/sovol_zero/README.md)). |
 | [`config/`](config/) | Katapult and Klipper/Kalico build/flash instructions ([`config/README.md`](config/README.md)) and verified toolhead config ([`config/toolhead.cfg`](config/toolhead.cfg)). |
+| [`photos/`](photos/) | Build progress photos (CNC machining on Makera Z1, assembled aluminum mount, Sovol Zero fitment). |
 
 ## Visual overview
 
@@ -37,12 +55,12 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 - **Stock Nextruder wiring unchanged:** All Nextruder connectors match the stock Prusa LoveBoard pinout ([`FDM-MK4-LoveBoard-38.pdf`](https://www.prusa3d.com/downloads/Electronics_drawings/FDM-MK4-LoveBoard-38.pdf)). Every CLIK-Mate is a right-angle `502585` edge header: heater (`P1`), hotend/heatbreak NTCs (`J1`, `J12`), and 5 V fans (`J5`, `J6`) along the printer-left edge; load cell (`J14`) and filament Hall sensor (`J2`) along the printer-right edge; extruder motor (`J4`), USB-C (`J8`), and XT30 CAN+24 V (`J7`) on the top edge. Vertical rear-access headers cover the X endstop (`J10`), 24 V aux fan (`J11`), SWD (`J9`), and spare GPIO/I²C (`J13`: `+5V`, `+3V3`, `GND`, `PB10`, `PB11`, `PB8`).
 - **Single-sided JLCPCB Economic PCBA:** 4-layer 1.6 mm board (`58 × 63 mm`, stepped) mounted vertically behind the extruder motor with `F.Cu` facing the rear. All SMD parts are reflowed on `F.Cu` (favoring JLCPCB Basic/Preferred parts; see [`hardware/v1/component_review.md`](hardware/v1/component_review.md)), and all five THT headers (`J7`, `J9`, `J10`, `J11`, `J13`) are hand-soldered by JLCPCB with uncut tails (`≤ 1.8 mm`) recessed into 2 mm pockets in the printed holder plate. Two M3 screws (`H1`, `H2`) secure the board into captured square nuts.
 - **Thermistor pull-ups:** `1 kΩ` for the hotend (`R15`, 4× finer resolution at 200–300 °C) and `10 kΩ` for the heatbreak and board NTCs (`R16`, `R17`). Already set in [`config/toolhead.cfg`](config/toolhead.cfg).
-- **Desktop-CNC friendly:** All metal parts are cut from a single **5 mm** 6061 aluminum plate using standard 1/8"-shank tools (2.5D ops + simple vise edge ops). On the Sovol Zero, the motor overhangs the top X rail so the nozzle sits 11 mm higher than stock; two printed bed spacers raise the bed 11 mm while keeping the stock belt clamps unchanged.
+- **Desktop-CNC friendly:** All metal parts are cut from a single **5 mm** 6061 aluminum plate using standard 1/8"-shank tools (2.5D ops + simple vise edge ops). On the Sovol Zero, the motor overhangs the top X rail so the nozzle sits 9.41 mm higher than stock; two printed 9.6 mm bed spacers raise the bed to match while keeping the stock belt clamps unchanged.
 - **Support-free part cooling:** 1-piece printed shroud for either the Prusa XL+ `5015` (0 mm lost X/Y travel, 2.65 mm door clearance) or Core One `5020` blower (4.4 mm shorter front Y travel for door clearance), using standard ISO 4762 M3 hardware. See [`cad/README.md#part-cooling`](cad/README.md#part-cooling).
 
 ## Remaining to-do
 
-1. **Prototype fabrication & bring-up:** order v1 prototype boards from JLCPCB (`hardware/v1/fab/`), verify Component Placement Preview, flash Katapult/Klipper, and bench-test all sensors, TMC2209, heater, fans, and load cell.
+1. **PCB v1 bring-up:** once the ordered JLCPCB prototype boards arrive, flash Katapult/Klipper and bench-test all sensors, TMC2209, heater, fans, and load cell, then complete full printer assembly with the printed PCB holder, part-cooling shroud, and bed spacers.
 2. **Printed rear PCB cover:** protective cover over `F.Cu` keeping the side-edge CLIK-Mates, top-edge plugs (`J4`/`J7`/`J8`), rear headers (`J10`/`J11`/`J13`), and bottom `BOOT`/`RESET` buttons accessible.
 
 ## Engineering rules
