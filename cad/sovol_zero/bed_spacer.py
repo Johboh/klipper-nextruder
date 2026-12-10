@@ -87,7 +87,7 @@ def main() -> None:
     spacer = build()
     export_part(spacer, NAME, HERE, color=PART_COLORS["orange"],
                 label=f"Sovol Zero: bed spacer block {HEIGHT:g} mm (printed, 2x)")
-    print(f"{NAME}: {spacer.volume:.0f} mm3, {SIZE[0]:.0f} x {SIZE[1]:.0f} x {HEIGHT:.0f} mm")
+    print(f"{NAME}: {spacer.volume:.0f} mm3, {SIZE[0]:.0f} x {SIZE[1]:.0f} x {HEIGHT:g} mm")
 
 
 if __name__ == "__main__":

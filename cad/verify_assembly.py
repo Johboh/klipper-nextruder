@@ -587,7 +587,7 @@ def check_bed(items, bed_result, pool: ProcessPoolExecutor) -> list[str]:
     for la, lb, _, max_vol, vol, _ in pool.map(_worker_static_pair, bed_tasks):
         if vol > max_vol:
             failures.append(f"BED OVERLAP {la} <-> {lb}: {vol:.2f} mm3")
-    tip_y = sz.NEXTRUDER_TIP[1]
+    tip_y = sz.REAL_NOZZLE_TIP[1]
     mount = [(label, shape) for label, shape, _ in items if label not in (mi.NEXTRUDER, mi.PCB)]
     # Fast AABB finds the lowest candidates; exact bounding_box() only on those near the minimum
     fast_mins = [(label, _solids_boxes(shape)[0][1], shape) for label, shape in mount]

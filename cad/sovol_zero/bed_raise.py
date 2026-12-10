@@ -38,7 +38,7 @@ OUT_PNG = HERE / "renders" / "Sovol_Zero_Bed_Raise.png"
 CARRIER_X: tuple[tuple[float, float], ...] = ((-95.0, -53.0), (127.9, 170.0))  # the two connectors
 PLATE_SCREW_Y: tuple[float, float] = (104.75, 117.75)  # stock M3x10, head on the plate (top 114.75)
 SEAT_Y: float = 112.7490        # measured connector boss top & support plate underside (112.75 rounded sank spacers 1 µm in)
-SCREW_LENGTH: float = 22.0   # stock M3x10 + BED_RAISE, rounded up to a stock length
+SCREW_LENGTH: float = 20.0   # stock M3x10 + BED_RAISE (9.6 mm), rounded up to a stock length
 SCREW_HEAD: tuple[float, float] = (5.5, 3.0)
 SCREW_MINOR: float = 2.4
 

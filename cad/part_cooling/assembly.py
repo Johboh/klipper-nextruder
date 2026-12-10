@@ -88,13 +88,14 @@ def render_airflow(b: Blower, out: Path) -> None:
         (zt_f, t_spread, ":", "+8° shear fringe"),
     ):
         ax.plot(ys, z0 - (ys + cooling.R_LIP_IN) * t_ang, color="#009bb4", ls=ls, lw=1.3, label=lbl)
-    ax.axhline(0.0, color="k", ls=":", lw=0.8, label="Print plane (Z = 0)")
-    ax.axhline(2.1, color="#c83232", ls=":", lw=0.8, label="Bed full lift (Z = 2.1)")
+    ax.axhline(nx.NOZZLE_TIP_Z, color="k", ls=":", lw=0.8, label=f"Print plane (Z = {nx.NOZZLE_TIP_Z:.2f})")
+    ax.axhline(nx.NOZZLE_TIP_Z + 2.29, color="#c83232", ls=":", lw=0.8,
+               label=f"Bed full lift (Z = {nx.NOZZLE_TIP_Z + 2.29:+.2f})")
     ax.set_title("YZ cutaway at X = 0 (chute -> crescent -> nozzle)")
     ax.set_xlabel("Y (+rear, -front) [mm]")
     ax.set_ylabel("Z (+up) [mm]")
     ax.set_xlim(-46, 16)
-    ax.set_ylim(-4, 30)
+    ax.set_ylim(-6, 30)
     ax.set_aspect("equal")
     ax.grid(True, alpha=0.3)
     ax.legend(fontsize=8, loc="upper right")
@@ -108,22 +109,24 @@ def render_airflow(b: Blower, out: Path) -> None:
         xs = np.array([sign * cooling.R_LIP_IN, 0.0])
         for z0, t_ang, ls in ((zb, tf, "--"), (0.5 * (zb + zt_s), tm, "--"), (zt_s, tt, "--"), (zt_s, t_spread, ":")):
             ax.plot(xs, z0 - cooling.R_LIP_IN * t_ang * np.array([0.0, 1.0]), color="#009bb4", ls=ls, lw=1.3)
-    ax.axhline(0.0, color="k", ls=":", lw=0.8)
+    ax.axhline(nx.NOZZLE_TIP_Z, color="k", ls=":", lw=0.8)
     ax.set_title("XZ cutaway at Y = 0 (opposing converging horns)")
     ax.set_xlabel("X [mm]")
     ax.set_ylabel("Z [mm]")
     ax.set_xlim(-25, 25)
-    ax.set_ylim(-4, 24)
+    ax.set_ylim(-6, 24)
     ax.set_aspect("equal")
     ax.grid(True, alpha=0.3)
 
-    # Panel 3: XY slice at Z = 4.8 mm (converging slot, guide vanes & offset splitter)
+    # Panel 3: XY slice through converging slot, guide vanes & offset splitter
+    z_slot = cooling.FLOOR_Z + 2.0
+    z_hot = z_slot + 1.2
     ax = axes[1, 0]
-    _plot_section(ax, part, Plane.XY.offset(4.8), 0, 1, "#e8781a", 1.4, f"Shroud ({b.name})")
+    _plot_section(ax, part, Plane.XY.offset(z_slot), 0, 1, "#e8781a", 1.4, f"Shroud ({b.name})")
     for h in hotend:
-        _plot_section(ax, h, Plane.XY.offset(6.0), 0, 1, "#4a4e54", 1.2, f"Hotend ({nx.HOTEND_ANGLE:g}°)")
+        _plot_section(ax, h, Plane.XY.offset(z_hot), 0, 1, "#4a4e54", 1.2, f"Hotend ({nx.HOTEND_ANGLE:g}°)")
     ax.plot(0, 0, "r+", ms=8, mew=1.5, label="Nozzle axis")
-    ax.set_title("XY slice at Z = 4.8 mm (converging slot, vanes & splitter)")
+    ax.set_title(f"XY slice at Z = {z_slot:.1f} mm (converging slot, vanes & splitter)")
     ax.set_xlabel("X [mm]")
     ax.set_ylabel("Y [mm]")
     ax.set_xlim(-26, 28)
@@ -132,13 +135,14 @@ def render_airflow(b: Blower, out: Path) -> None:
     ax.grid(True, alpha=0.3)
     ax.legend(fontsize=8)
 
-    # Panel 4: XY slice at Z = 9.0 mm (tapered volute arms & offset splitter)
+    # Panel 4: XY slice through tapered volute arms & offset splitter
+    z_vol = cooling.FLOOR_Z + 6.2
     ax = axes[1, 1]
-    _plot_section(ax, part, Plane.XY.offset(9.0), 0, 1, "#e8781a", 1.4)
+    _plot_section(ax, part, Plane.XY.offset(z_vol), 0, 1, "#e8781a", 1.4)
     for h in hotend:
-        _plot_section(ax, h, Plane.XY.offset(9.0), 0, 1, "#4a4e54", 1.2)
+        _plot_section(ax, h, Plane.XY.offset(z_vol), 0, 1, "#4a4e54", 1.2)
     ax.plot(0, 0, "r+", ms=8, mew=1.5)
-    ax.set_title("XY slice at Z = 9.0 mm (tapered volute arms & offset splitter)")
+    ax.set_title(f"XY slice at Z = {z_vol:.1f} mm (tapered volute arms & offset splitter)")
     ax.set_xlabel("X [mm]")
     ax.set_ylabel("Y [mm]")
     ax.set_xlim(-26, 28)

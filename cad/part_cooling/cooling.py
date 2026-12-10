@@ -58,7 +58,7 @@ BLOWER_BACK_Y: float = nx.HEATSINK_FAN_FRONT_Y - nx.BLOWER_GAP     # -22.5
 
 # --- crescent volute & converging slot (compact XL+-style tight & long wrap) -------------------------
 WALL: float = 1.05
-FLOOR_Z: float = 2.8                            # 0.7 mm above full-lift sheet (+2.1), 1.8 mm above bed wiper (+1.0)
+FLOOR_Z: float = 1.30                           # 2.89 mm above real tip (-1.59), 0.60 mm above full-lift sheet (+0.70)
 RING_ARC: tuple[float, float] = (142.0, 364.0)  # 222° wrap: rear-left -> front -> rear-right; clears switches & hotend
 ARC_SAMPLES: int = 25
 
@@ -74,8 +74,8 @@ JET_ANGLE: float = 43.0                         # mean aiming angle
 # Slim volute tapering from front entry (270°) to pointed XL+-style horn tips (~35 mm side-to-side width).
 R_OUT_FRONT: float = 20.6
 R_OUT_TIP: float = 14.8
-WALL_TOP_Z_FRONT: float = 15.0
-WALL_TOP_Z_TIP: float = 10.0
+WALL_TOP_Z_FRONT: float = 13.5
+WALL_TOP_Z_TIP: float = 8.5
 
 # Variable normal slot gap (front, side, tip) per blower: scaled for the longer 222° arc so net exit
 # area stays matched to ~2.7–3.4× contraction from each blower's internal mouth for crisp exit velocity.
@@ -90,6 +90,8 @@ VANE_PITCH_DEG: float = 34.0                    # 6 vanes -> inner-lip bridges <
 COLLAR_CLEAR: float = 0.3
 SKIRT: float = 5.0                              # over the blower's flat faces and straight outlet wall
 SKIRT_SCROLL: float = 1.2                       # on the scroll side the housing curves away at once
+LATCH_NOTCH_W: float = 3.3                      # 2.5 mm left-side housing snap-clip + 0.4 mm clearance/side
+LATCH_NOTCH_Z: float = 1.0                      # starts 1.0 mm above outlet mouth (clip at 1.39..10.71 mm) -> sealed lip
 SPLITTER_X: float = -1.5                        # offset toward -X (blower fast outer straight wall) for 50/50 split
 
 # --- frame & hardware --------------------------------------------------------------------------------
@@ -332,8 +334,8 @@ def _chute(b: Blower, inner: bool):
     if not inner:
         stations = [
             (FLOOR_Z,        yc_bot, w_bot, d_bot, 2.5),
-            (FLOOR_Z + 5.5,  yc_1,   w_1,   d_1,   2.5),
-            (FLOOR_Z + 12.2, yc_2,   w_2,   d_2,   2.2),
+            (FLOOR_Z + 6.0,  yc_1,   w_1,   d_1,   2.5),
+            (FLOOR_Z + 13.0, yc_2,   w_2,   d_2,   2.2),
             (mouth,          yc_top, w_top, d_top, 1.5),
         ]
         sks = []
@@ -355,8 +357,8 @@ def _chute(b: Blower, inner: bool):
     # Inner chute cavity inset strictly by WALL (>= 1.15 mm) inside outer stations
     stations_in = [
         (FLOOR_Z + 1.5,  yc_bot + 0.4, w_bot - 2.6, d_bot - 2.6, 1.6),
-        (FLOOR_Z + 5.5,  yc_1,         w_1 - 2.6,   d_1 - 2.4,   1.6),
-        (FLOOR_Z + 12.2, yc_2,         w_2 - 2.6,   d_2 - 2.4,   1.5),
+        (FLOOR_Z + 6.0,  yc_1,         w_1 - 2.6,   d_1 - 2.4,   1.6),
+        (FLOOR_Z + 13.0, yc_2,         w_2 - 2.6,   d_2 - 2.4,   1.5),
         (mouth - 0.2,    yc_top,       w_mouth_in,  d_mouth_in,  1.0),
         (mouth + 0.5,    yc_top,       w_mouth_in,  d_mouth_in,  1.0),
     ]
@@ -374,7 +376,14 @@ def _chute(b: Blower, inner: bool):
 def _collar_cut(b: Blower):
     x0, x1, y0, y1, mouth = outlet(b)
     c = COLLAR_CLEAR
-    return _box(x0 - c, x1 + c, y0 - c, y1 + c, mouth - 0.3, mouth + SKIRT + 1.0)
+    yc = 0.5 * (y0 + y1)
+    socket = _box(x0 - c, x1 + c, y0 - c, y1 + c, mouth - 0.3, mouth + SKIRT + 1.0)
+    # Open-top through-wall notch on the left (-X) wall for the blower housing's snap-clip latch
+    # (2.5 mm wide, 1.39..10.71 mm above outlet mouth), leaving a 1.0 mm sealed lip at the mouth.
+    latch_notch = _box(x0 - c - WALL - 1.5, x0 + 0.2,
+                       yc - LATCH_NOTCH_W / 2, yc + LATCH_NOTCH_W / 2,
+                       mouth + LATCH_NOTCH_Z, mouth + SKIRT + 1.0)
+    return socket + latch_notch
 
 
 def _flow_splitter():

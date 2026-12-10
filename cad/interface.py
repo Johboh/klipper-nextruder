@@ -19,6 +19,11 @@ from __future__ import annotations
 HEATSINK_REAR_Y: float = 5.004748  # measured rear face of the heatsink (standoff seat; 5.0 rounded sank standoffs 4.7 µm in)
 HEATSINK_X: tuple[float, float] = (-9.0, 33.0)
 HEATSINK_Z: tuple[float, float] = (23.24, 118.19)
+# Measured in real life (and baked into core_one_nextruder_with_nozzle.step): nozzle tip
+# sits 24.83 mm below the aluminum heatsink bottom (Z 23.24 -> real tip at Z -1.59).
+# Keeping the Nextruder frame anchored to the heatsink datum leaves CNC mounts & PCB unchanged.
+NOZZLE_DROP: float = 1.59
+NOZZLE_TIP_Z: float = -NOZZLE_DROP
 MOTOR_REAR_Y: float = 25.5  # back of the extruder motor, the rearmost Nextruder point
 MOTOR_X: tuple[float, float] = (-9.0, 33.0)
 MOTOR_Z: tuple[float, float] = (66.24, 109.24)
