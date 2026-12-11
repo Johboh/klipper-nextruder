@@ -10,18 +10,18 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 
 ## Build progress
 
-*Click any thumbnail for full resolution (all 8 photos live in [`photos/`](photos/)).*
+*Click any thumbnail for full resolution (all 9 photos live in [`photos/`](photos/)).*
 
 | Op 1 CNC (Makera Z1) | Assembled 6061 mount | Mounted on MGN9H rail | Nextruder + `5015` cooling |
 | :---: | :---: | :---: | :---: |
 | [<img src="photos/cnc_01_op1_nested.jpg" alt="Op 1 nested 6061 CNC plates in Makera Z1" width="190">](photos/cnc_01_op1_nested.jpg) | [<img src="photos/cnc_04_mount_assembled.jpg" alt="Assembled 2-piece 6061 aluminum mount" width="190">](photos/cnc_04_mount_assembled.jpg) | [<img src="photos/sovol_zero_01_top_mount.jpg" alt="Top view of aluminum mount on Sovol Zero MGN9H rail" width="190">](photos/sovol_zero_01_top_mount.jpg) | [<img src="photos/sovol_zero_04_part_cooling_installed.jpg" alt="Prusa Core One Nextruder with printed 5015 part-cooling shroud and PCB holder on Sovol Zero" width="190">](photos/sovol_zero_04_part_cooling_installed.jpg) |
 
 <details>
-<summary>More build photos (vise side-holes, finished plates, endstop close-up, bare mount)</summary>
+<summary>More build photos (vise side-holes, finished plates, mount front view, endstop close-up, bare mount)</summary>
 
-| Vise side-hole setup (Op 2) | Finished CNC plates | X endstop & hotend close-up | Nextruder on bare mount |
-| :---: | :---: | :---: | :---: |
-| [<img src="photos/cnc_02_vise_side_holes.jpg" alt="Front plate clamped in Makera low-profile vise for edge holes" width="190">](photos/cnc_02_vise_side_holes.jpg) | [<img src="photos/cnc_03_finished_plates.jpg" alt="Finished and deburred 6061 aluminum front plate and top bridge" width="190">](photos/cnc_03_finished_plates.jpg) | [<img src="photos/sovol_zero_02_endstop_closeup.jpg" alt="Close-up of stock X endstop switch on front plate ear" width="190">](photos/sovol_zero_02_endstop_closeup.jpg) | [<img src="photos/sovol_zero_03_nextruder_installed.jpg" alt="Prusa Core One Nextruder mounted on Sovol Zero without cooling shroud" width="190">](photos/sovol_zero_03_nextruder_installed.jpg) |
+| Vise side-hole setup (Op 2) | Finished CNC plates | Assembled mount (front) | X endstop & hotend close-up | Nextruder on bare mount |
+| :---: | :---: | :---: | :---: | :---: |
+| [<img src="photos/cnc_02_vise_side_holes.jpg" alt="Front plate clamped in Makera low-profile vise for edge holes" width="155">](photos/cnc_02_vise_side_holes.jpg) | [<img src="photos/cnc_03_finished_plates.jpg" alt="Finished and deburred 6061 aluminum front plate and top bridge" width="155">](photos/cnc_03_finished_plates.jpg) | [<img src="photos/cnc_05_mount_assembled_front.jpg" alt="Front view of assembled 2-piece 6061 aluminum mount" width="155">](photos/cnc_05_mount_assembled_front.jpg) | [<img src="photos/sovol_zero_02_endstop_closeup.jpg" alt="Close-up of stock X endstop switch on front plate ear" width="155">](photos/sovol_zero_02_endstop_closeup.jpg) | [<img src="photos/sovol_zero_03_nextruder_installed.jpg" alt="Prusa Core One Nextruder mounted on Sovol Zero without cooling shroud" width="155">](photos/sovol_zero_03_nextruder_installed.jpg) |
 
 </details>
 
@@ -30,7 +30,7 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 | Directory | Contents |
 |---|---|
 | [`hardware/v1/`](hardware/v1/) | KiCad 10 project (`STM32G0B1`, `TMC2209`, `CS1237` load-cell ADC, `LIS2DW12` IMU, `TJA1051` CAN), custom footprints/3D models, schematic PDF, BOM, board STEP/renders (`bom/`), [`component_review.md`](hardware/v1/component_review.md), and JLCPCB export script (`export_fab.py` -> `fab/`). |
-| [`cad/`](cad/) | Generic Nextruder mounting interface ([`interface.py`](cad/interface.py), [`cad/README.md`](cad/README.md)), support-free printed [PCB holder](cad/pcb_holder/), and 1-piece [part-cooling shrouds](cad/part_cooling/) for `5020` and `5015` blowers. |
+| [`cad/`](cad/) | Generic Nextruder mounting interface ([`interface.py`](cad/interface.py), [`cad/README.md`](cad/README.md)), support-free printed [PCB holder](cad/pcb_holder/README.md), and 1-piece [part-cooling shrouds](cad/part_cooling/README.md) for `5015` and `5020` blowers. |
 | [`cad/sovol_zero/`](cad/sovol_zero/) | Complete **Sovol Zero** mount: 2× 5 mm 6061 CNC plates, nested CAM STEP, printed fit-test piece, 9.6 mm bed-raise spacers, and a step-by-step Makera machining guide ([`cad/sovol_zero/README.md`](cad/sovol_zero/README.md)). |
 | [`config/`](config/) | Katapult and Klipper/Kalico build/flash instructions ([`config/README.md`](config/README.md)) and verified toolhead config ([`config/toolhead.cfg`](config/toolhead.cfg)). |
 | [`photos/`](photos/) | Build progress photos (CNC machining on Makera Z1, assembled aluminum mount, Sovol Zero fitment). |
@@ -56,7 +56,7 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 - **Single-sided JLCPCB Economic PCBA:** 4-layer 1.6 mm board (`58 × 63 mm`, stepped) mounted vertically behind the extruder motor with `F.Cu` facing the rear. All SMD parts are reflowed on `F.Cu` (favoring JLCPCB Basic/Preferred parts; see [`hardware/v1/component_review.md`](hardware/v1/component_review.md)), and all five THT headers (`J7`, `J9`, `J10`, `J11`, `J13`) are hand-soldered by JLCPCB with uncut tails (`≤ 1.8 mm`) recessed into 2 mm pockets in the printed holder plate. Two M3 screws (`H1`, `H2`) secure the board into captured square nuts.
 - **Thermistor pull-ups:** `1 kΩ` for the hotend (`R15`, 4× finer resolution at 200–300 °C) and `10 kΩ` for the heatbreak and board NTCs (`R16`, `R17`). Already set in [`config/toolhead.cfg`](config/toolhead.cfg).
 - **Desktop-CNC friendly:** All metal parts are cut from a single **5 mm** 6061 aluminum plate using standard 1/8"-shank tools (2.5D ops + simple vise edge ops). On the Sovol Zero, the motor overhangs the top X rail so the nozzle sits 9.41 mm higher than stock; two printed 9.6 mm bed spacers raise the bed to match while keeping the stock belt clamps unchanged.
-- **Support-free part cooling:** 1-piece printed shroud for either the Prusa XL+ `5015` (0 mm lost X/Y travel, 2.65 mm door clearance) or Core One `5020` blower (4.4 mm shorter front Y travel for door clearance), using standard ISO 4762 M3 hardware. See [`cad/README.md#part-cooling`](cad/README.md#part-cooling).
+- **Support-free part cooling:** 1-piece printed shroud for either the Prusa XL+ `5015` (0 mm lost X/Y travel, 2.65 mm door clearance) or Core One `5020` blower (4.4 mm shorter front Y travel for door clearance), using standard ISO 4762 M3 hardware. See [`cad/part_cooling/README.md`](cad/part_cooling/README.md).
 
 ## Remaining to-do
 

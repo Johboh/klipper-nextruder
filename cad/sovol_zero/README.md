@@ -30,9 +30,9 @@ Mounts the Prusa Core One Nextruder on the Sovol Zero's X carriage (MGN9H block)
 
 First 6061 aluminum mount machined on a **Makera Z1** and test-fitted on the Sovol Zero (click any thumbnail for full size):
 
-| Op 1 nested plates | Op 2 vise edge holes | Finished & deburred | Assembled 2-piece mount |
-| :---: | :---: | :---: | :---: |
-| [<img src="../../photos/cnc_01_op1_nested.jpg" alt="Op 1 nested 6061 CNC plates in Makera Z1" width="180">](../../photos/cnc_01_op1_nested.jpg) | [<img src="../../photos/cnc_02_vise_side_holes.jpg" alt="Front plate clamped in Makera low-profile vise" width="180">](../../photos/cnc_02_vise_side_holes.jpg) | [<img src="../../photos/cnc_03_finished_plates.jpg" alt="Finished 6061 aluminum front plate and top bridge" width="180">](../../photos/cnc_03_finished_plates.jpg) | [<img src="../../photos/cnc_04_mount_assembled.jpg" alt="Assembled 2-piece 6061 aluminum mount" width="180">](../../photos/cnc_04_mount_assembled.jpg) |
+| Op 1 nested plates | Op 2 vise edge holes | Finished & deburred | Assembled mount (top) | Assembled mount (front) |
+| :---: | :---: | :---: | :---: | :---: |
+| [<img src="../../photos/cnc_01_op1_nested.jpg" alt="Op 1 nested 6061 CNC plates in Makera Z1" width="150">](../../photos/cnc_01_op1_nested.jpg) | [<img src="../../photos/cnc_02_vise_side_holes.jpg" alt="Front plate clamped in Makera low-profile vise" width="150">](../../photos/cnc_02_vise_side_holes.jpg) | [<img src="../../photos/cnc_03_finished_plates.jpg" alt="Finished 6061 aluminum front plate and top bridge" width="150">](../../photos/cnc_03_finished_plates.jpg) | [<img src="../../photos/cnc_04_mount_assembled.jpg" alt="Assembled 2-piece 6061 aluminum mount top view" width="150">](../../photos/cnc_04_mount_assembled.jpg) | [<img src="../../photos/cnc_05_mount_assembled_front.jpg" alt="Assembled 2-piece 6061 aluminum mount front view" width="150">](../../photos/cnc_05_mount_assembled_front.jpg) |
 
 | Top view on MGN9H rail | X endstop & hotend close-up | Nextruder on bare mount | With `5015` part cooling |
 | :---: | :---: | :---: | :---: |
