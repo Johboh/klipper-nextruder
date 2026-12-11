@@ -427,10 +427,83 @@ def _along_y(x: float, z: float, d: float, y0: float, y1: float):
     return Pos(x, (y0 + y1) / 2, z) * Rot(90, 0, 0) * Cylinder(d / 2, abs(y1 - y0))
 
 
+def _swept_right_web_pts(b: Blower) -> list[tuple[float, float]]:
+    """XZ outline of the right column + curved support-free lower-right arm into the LR ear.
+
+    Sweeps smoothly from the lower-right chute wall up to the lower-right blower ear along a <= 48°
+    ramp filleted (R = 10 mm) into the vertical ear outer edge, keeping >= 0.92 mm wall around the
+    captive DIN 562 square nut pocket while eliminating the boxy 90° bottom-right foot.
+    """
+
+    _, (bx, bz) = ears(b)
+    _, _, (rx, rz, *_) = POSTS
+    h = POST / 2
+    r = EAR_BOSS_D / 2
+    x0_out, x1_out, *_ = outlet(b)
+    w_top = (x1_out - x0_out) + 2 * COLLAR_CLEAR + 2 * WALL
+    x_chute = max(23.6, w_top - 3.2) / 2.0
+    x_embed = x_chute - 2.5
+
+    x_end = bx + r
+    z_tan = bz - 2.3                                # full 0.95 mm side wall past the nut bottom corner
+    arc_r = 10.0
+    phi_max = math.radians(48.0)
+
+    def x_at_floor(phi: float) -> float:
+        xa = x_end - arc_r * (1.0 - math.cos(phi))
+        za = z_tan - arc_r * math.sin(phi)
+        return xa - (za - FLOOR_Z) * math.tan(phi)
+
+    lo, hi = 0.05, phi_max
+    if x_at_floor(hi) > x_chute:
+        phi = hi
+    else:
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            if x_at_floor(mid) > x_chute:
+                lo = mid
+            else:
+                hi = mid
+        phi = 0.5 * (lo + hi)
+
+    x0 = x_at_floor(phi)
+    outer: list[tuple[float, float]] = [(x_embed, FLOOR_Z)]
+    if x0 > x_embed + 0.1:
+        outer.append((x0, FLOOR_Z))
+    n_arc = 18
+    for i in range(n_arc + 1):
+        a = phi * (1.0 - i / n_arc)
+        outer.append((x_end - arc_r * (1.0 - math.cos(a)), z_tan - arc_r * math.sin(a)))
+    outer.append((x_end, bz + r))
+
+    # Optional small inside gusset at the ear-top -> right_col corner when clear of the nut drop-in slot
+    top_corner: list[tuple[float, float]] = []
+    slot_left = bx - SQ_NUT_W / 2.0
+    if slot_left - (rx + h) >= 2.2:
+        g = min(2.0, slot_left - (rx + h) - 0.5)
+        top_corner = [(rx + h + g, bz + r), (rx + h, bz + r + g)]
+    else:
+        top_corner = [(rx + h, bz + r)]
+
+    # Inner (upper) edge of the swept arm: 5.5 mm normal width, smoothly filleted into right_col
+    arm_w = 5.5
+    dz_in = arm_w / math.sin(phi)
+    z_in_col = FLOOR_Z + ((rx - h) - x0) / math.tan(phi) + dz_in
+    r_fil = 4.0
+    z_fc = z_in_col + r_fil * math.tan(phi / 2.0)
+    inner_fil = [
+        ((rx - h) - r_fil * (1.0 - math.cos(phi * i / 9.0)), z_fc - r_fil * math.sin(phi * i / 9.0))
+        for i in range(10)
+    ]
+    z_in_embed = max(FLOOR_Z + 5.0, FLOOR_Z + (x_embed - x0) / math.tan(phi) + dz_in)
+
+    return outer + top_corner + [(rx + h, rz + h), (rx - h, rz + h)] + inner_fil + [(x_embed, z_in_embed)]
+
+
 def frame_web(b: Blower):
     """Stiff, open-airflow, support-free truss frame behind the blower."""
 
-    (ax, az), (bx, bz) = ears(b)
+    (ax, az), _ = ears(b)
     (lx, lz, *_), (_, uz, *_), (rx, rz, *_) = POSTS
     h = POST / 2
     r = EAR_BOSS_D / 2
@@ -446,22 +519,10 @@ def frame_web(b: Blower):
         (ax - r, az - r - EAR_BOSS_DEPTH),
         (col_left, az - r - EAR_BOSS_DEPTH - max(0.0, col_left - (ax - r))),
     ])
-    right_col = _web([(rx - h, FLOOR_Z), (rx + h, FLOOR_Z), (rx + h, rz + h), (rx - h, rz + h)])
     diag = _web([(lx + d, lz - d), (rx + d, rz - d), (rx - d, rz + d), (lx - d, lz + d)])
-    lr_leg = _web([(bx - r, FLOOR_Z), (bx + r, FLOOR_Z), (bx + r, bz + r), (bx - r, bz + r)])
-    floor_tie = _web([(8.0, FLOOR_Z), (bx + r, FLOOR_Z), (bx + r, FLOOR_Z + 5.0), (8.0, FLOOR_Z + 5.0)])
+    right_arm = _web(_swept_right_web_pts(b))
 
-    webs = [left_col, ul_ear, right_col, diag, lr_leg, floor_tie]
-    # Add 45° brace between right column and lower-right leg when they are separated (5015)
-    if bx - r > rx + h + 0.5:
-        dx = (bx - r) - (rx + h)
-        webs.append(_web([
-            (rx + h - 0.5, bz - r - dx),
-            (bx - r + 0.5, bz - r),
-            (bx - r + 0.5, bz + r),
-            (rx + h - 0.5, bz + r - dx),
-        ]))
-    return webs
+    return [left_col, ul_ear, diag, right_arm]
 
 
 def build(b: Blower):
@@ -472,8 +533,13 @@ def build(b: Blower):
         part += w
     for x, z, face_y, *_ in POSTS:
         part += _wedge(x, z, POST / 2, face_y)
-    for x, z in ears(b):
-        part += _wedge(x, z, EAR_BOSS_D / 2, BLOWER_BACK_Y + EAR_BOSS_DEPTH)
+    (ax, az), (bx, bz) = ears(b)
+    part += _wedge(ax, az, EAR_BOSS_D / 2, BLOWER_BACK_Y + EAR_BOSS_DEPTH)
+    # Trim the LR ear's rear nut-pocket boss to the swept web profile so no square corner protrudes
+    lr_boss_raw = _wedge(bx, bz, EAR_BOSS_D / 2, BLOWER_BACK_Y + EAR_BOSS_DEPTH)
+    lr_mask = extrude(Plane.XZ.offset(-(BLOWER_BACK_Y + EAR_BOSS_DEPTH + 1.0)) * Polygon(*_swept_right_web_pts(b), align=None),
+                      amount=EAR_BOSS_DEPTH + 2.0, dir=(0, -1, 0))
+    part += lr_boss_raw & lr_mask
 
     part -= _crescent(b, inner=True) + _chute(b, inner=True) + _collar_cut(b)
 
