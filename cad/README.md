@@ -93,7 +93,11 @@ Generic, one support-free printed part per blower ([`part_cooling/`](part_coolin
 - **Hotend rotation:** heater block turns `70°` rear-right (`interface.HOTEND_ANGLE`) into the crescent's open side, keeping heater/thermistor leads routed cleanly through the 10 mm standoff gap behind the heatsink and well clear of the X limit switch and mount plate (`1.88 mm` sock-to-plate-ear, `5.66 mm` sock-to-stock-switch). Shroud keeps `3.02 mm` to the heater block (`1.52 mm` to a 1.5 mm sock) and `1.09 mm` to the stock X switch (`0.56 mm` to its `M3x10` screw, `4.34 mm` to the microswitch).
 - **Airway & converging slot:** smooth multi-station lofted chute (`<= 43°` overhang, zero 90° bends) over an offset teardrop flow splitter (`X -1.5`) into a compact XL+-style tapered volute crescent wrapping `222°` around the nozzle (`142°..364°`, `~33 mm` side-to-side horn width, `R_out 20.6 -> 14.8 mm`) with a continuous inner-rim slot (`R_lip 10.4 mm`, `40°/46°` -> `43°` mean aiming; six `0.80 mm` guide vanes keeping bridge spans `<= 4.9 mm`). The shorter throw converges directly below the nozzle tip without grazing the nozzle hex or cone.
 - **Bed & door clearance:** crescent floor sits at `Z 2.8 mm` (`+1.8 mm` above the bed's highest feature at `Z 0`, `0.70 mm` over the sheet at full lift). With standard ISO 4762 screws, `5015` reaches `Y -40.5` (**2.65 mm** to the closed Sovol Zero door seal, **0 mm** lost X/Y travel); `5020` reaches `Y -45.5` (`4.4 mm` shorter front Y limit for 2.0 mm door margin).
-- **Print & hardware:** prints 1-piece floor-down (`Z 2.8` flat on the bed, `600 mm²` contact) with no supports (`99.1%` surfaces `<= 46°`), in ASA/ABS/PC/PCCF (`7.9 g` `5015` / `8.5 g` `5020`). Hardware per option: `2x` M3x20 ISO 4762, `1x` M3x30 ISO 4762, `2x` DIN 562 thin M3 square nuts, and `2x` ISO 4762 ear screws (`M3x22` for `5020`, `M3x18` for `5015`).
+- **Print & hardware:** prints 1-piece floor-down (`Z 2.89` flat on the bed, `600 mm²` contact) with no supports (`99.1%` surfaces `<= 48°`), in ASA/ABS/PC/PCCF (`7.7 g` `5015` / `8.3 g` `5020`). Hardware per option: `2x` M3x20 ISO 4762, `1x` M3x30 ISO 4762, `2x` DIN 562 thin M3 square nuts, and `2x` ISO 4762 ear screws (`M3x22` for `5020`, `M3x18` for `5015`).
+
+| Printed `5015` shroud installed (click for full size) |
+| :---: |
+| [<img src="../photos/sovol_zero_04_part_cooling_installed.jpg" alt="Printed 5015 part-cooling shroud installed on Prusa Core One Nextruder" width="260">](../photos/sovol_zero_04_part_cooling_installed.jpg) |
 
 ## Sovol Zero mount
 

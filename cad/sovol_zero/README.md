@@ -34,9 +34,9 @@ First 6061 aluminum mount machined on a **Makera Z1** and test-fitted on the Sov
 | :---: | :---: | :---: | :---: |
 | [<img src="../../photos/cnc_01_op1_nested.jpg" alt="Op 1 nested 6061 CNC plates in Makera Z1" width="180">](../../photos/cnc_01_op1_nested.jpg) | [<img src="../../photos/cnc_02_vise_side_holes.jpg" alt="Front plate clamped in Makera low-profile vise" width="180">](../../photos/cnc_02_vise_side_holes.jpg) | [<img src="../../photos/cnc_03_finished_plates.jpg" alt="Finished 6061 aluminum front plate and top bridge" width="180">](../../photos/cnc_03_finished_plates.jpg) | [<img src="../../photos/cnc_04_mount_assembled.jpg" alt="Assembled 2-piece 6061 aluminum mount" width="180">](../../photos/cnc_04_mount_assembled.jpg) |
 
-| Top view on MGN9H rail | X endstop & hotend close-up | Nextruder installed |
-| :---: | :---: | :---: |
-| [<img src="../../photos/sovol_zero_01_top_mount.jpg" alt="Top view of aluminum mount on Sovol Zero MGN9H rail" width="220">](../../photos/sovol_zero_01_top_mount.jpg) | [<img src="../../photos/sovol_zero_02_endstop_closeup.jpg" alt="Stock X endstop switch on front plate ear" width="220">](../../photos/sovol_zero_02_endstop_closeup.jpg) | [<img src="../../photos/sovol_zero_03_nextruder_installed.jpg" alt="Prusa Core One Nextruder mounted on Sovol Zero" width="220">](../../photos/sovol_zero_03_nextruder_installed.jpg) |
+| Top view on MGN9H rail | X endstop & hotend close-up | Nextruder on bare mount | With `5015` part cooling |
+| :---: | :---: | :---: | :---: |
+| [<img src="../../photos/sovol_zero_01_top_mount.jpg" alt="Top view of aluminum mount on Sovol Zero MGN9H rail" width="180">](../../photos/sovol_zero_01_top_mount.jpg) | [<img src="../../photos/sovol_zero_02_endstop_closeup.jpg" alt="Stock X endstop switch on front plate ear" width="180">](../../photos/sovol_zero_02_endstop_closeup.jpg) | [<img src="../../photos/sovol_zero_03_nextruder_installed.jpg" alt="Prusa Core One Nextruder mounted on Sovol Zero" width="180">](../../photos/sovol_zero_03_nextruder_installed.jpg) | [<img src="../../photos/sovol_zero_04_part_cooling_installed.jpg" alt="Prusa Core One Nextruder with printed 5015 part-cooling shroud on Sovol Zero" width="180">](../../photos/sovol_zero_04_part_cooling_installed.jpg) |
 
 ## Hardware
 

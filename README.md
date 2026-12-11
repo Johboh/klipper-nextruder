@@ -4,24 +4,24 @@ A custom toolhead PCB, CNC mount, printed carrier/cooling parts, and Klipper/Kal
 
 Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesigned around a dedicated board outline and custom mechanical interface rather than the stock LoveBoard footprint.
 
-> **Status:** CAD (CNC mount, PCB holder, part cooling, bed spacers) is complete and passes full solid interference, clearance, and travel checks. The 6061 aluminum Sovol Zero CNC mount has been machined on a Makera Z1 and physically test-fitted on the printer with a Prusa Core One Nextruder (see [Build progress](#build-progress)). PCB v1 is fully routed with Freerouting 2.6.0, passes ERC (`0` violations) and KiCad 10 DRC (`0` errors, `0` warnings, `0` unconnected, `0` parity issues), and has been ordered from JLCPCB (awaiting delivery & bring-up).
+> **Status:** CAD (CNC mount, PCB holder, part cooling, bed spacers) is complete and passes full solid interference, clearance, and travel checks. The 6061 aluminum Sovol Zero CNC mount has been machined on a Makera Z1 and physically test-fitted on the printer with the Prusa Core One Nextruder, printed PCB holder, and `5015` part-cooling shroud (see [Build progress](#build-progress)). PCB v1 is fully routed with Freerouting 2.6.0, passes ERC (`0` violations) and KiCad 10 DRC (`0` errors, `0` warnings, `0` unconnected, `0` parity issues), and has been ordered from JLCPCB (awaiting delivery & bring-up).
 
 ![Sovol Zero full toolhead integration](cad/sovol_zero/renders/Sovol_Zero_Mount_Integration.png)
 
 ## Build progress
 
-*Click any thumbnail for full resolution (all 7 photos live in [`photos/`](photos/)).*
+*Click any thumbnail for full resolution (all 8 photos live in [`photos/`](photos/)).*
 
-| Op 1 CNC (Makera Z1) | Assembled 6061 mount | Mounted on MGN9H rail | Nextruder on Sovol Zero |
+| Op 1 CNC (Makera Z1) | Assembled 6061 mount | Mounted on MGN9H rail | Nextruder + `5015` cooling |
 | :---: | :---: | :---: | :---: |
-| [<img src="photos/cnc_01_op1_nested.jpg" alt="Op 1 nested 6061 CNC plates in Makera Z1" width="190">](photos/cnc_01_op1_nested.jpg) | [<img src="photos/cnc_04_mount_assembled.jpg" alt="Assembled 2-piece 6061 aluminum mount" width="190">](photos/cnc_04_mount_assembled.jpg) | [<img src="photos/sovol_zero_01_top_mount.jpg" alt="Top view of aluminum mount on Sovol Zero MGN9H rail" width="190">](photos/sovol_zero_01_top_mount.jpg) | [<img src="photos/sovol_zero_03_nextruder_installed.jpg" alt="Prusa Core One Nextruder mounted on Sovol Zero" width="190">](photos/sovol_zero_03_nextruder_installed.jpg) |
+| [<img src="photos/cnc_01_op1_nested.jpg" alt="Op 1 nested 6061 CNC plates in Makera Z1" width="190">](photos/cnc_01_op1_nested.jpg) | [<img src="photos/cnc_04_mount_assembled.jpg" alt="Assembled 2-piece 6061 aluminum mount" width="190">](photos/cnc_04_mount_assembled.jpg) | [<img src="photos/sovol_zero_01_top_mount.jpg" alt="Top view of aluminum mount on Sovol Zero MGN9H rail" width="190">](photos/sovol_zero_01_top_mount.jpg) | [<img src="photos/sovol_zero_04_part_cooling_installed.jpg" alt="Prusa Core One Nextruder with printed 5015 part-cooling shroud and PCB holder on Sovol Zero" width="190">](photos/sovol_zero_04_part_cooling_installed.jpg) |
 
 <details>
-<summary>More build photos (vise side-holes, finished plates, endstop close-up)</summary>
+<summary>More build photos (vise side-holes, finished plates, endstop close-up, bare mount)</summary>
 
-| Vise side-hole setup (Op 2) | Finished CNC plates | X endstop & hotend close-up |
-| :---: | :---: | :---: |
-| [<img src="photos/cnc_02_vise_side_holes.jpg" alt="Front plate clamped in Makera low-profile vise for edge holes" width="240">](photos/cnc_02_vise_side_holes.jpg) | [<img src="photos/cnc_03_finished_plates.jpg" alt="Finished and deburred 6061 aluminum front plate and top bridge" width="240">](photos/cnc_03_finished_plates.jpg) | [<img src="photos/sovol_zero_02_endstop_closeup.jpg" alt="Close-up of stock X endstop switch on front plate ear" width="240">](photos/sovol_zero_02_endstop_closeup.jpg) |
+| Vise side-hole setup (Op 2) | Finished CNC plates | X endstop & hotend close-up | Nextruder on bare mount |
+| :---: | :---: | :---: | :---: |
+| [<img src="photos/cnc_02_vise_side_holes.jpg" alt="Front plate clamped in Makera low-profile vise for edge holes" width="190">](photos/cnc_02_vise_side_holes.jpg) | [<img src="photos/cnc_03_finished_plates.jpg" alt="Finished and deburred 6061 aluminum front plate and top bridge" width="190">](photos/cnc_03_finished_plates.jpg) | [<img src="photos/sovol_zero_02_endstop_closeup.jpg" alt="Close-up of stock X endstop switch on front plate ear" width="190">](photos/sovol_zero_02_endstop_closeup.jpg) | [<img src="photos/sovol_zero_03_nextruder_installed.jpg" alt="Prusa Core One Nextruder mounted on Sovol Zero without cooling shroud" width="190">](photos/sovol_zero_03_nextruder_installed.jpg) |
 
 </details>
 
