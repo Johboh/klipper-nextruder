@@ -14,6 +14,7 @@ Build settings for **Katapult** and **Klipper / Kalico**, how to flash them, and
 | `RESET` button | `NRST` | |
 | Status LED (`D6`) | `PC13` | Active high (dim white, top edge; `D9` red LED shows heater active) |
 | SWD (`J9`) | `PA13`, `PA14`, `NRST` | 1.27 mm 1×5 header (`1:3V3 2:DIO 3:CLK 4:RST 5:GND`) |
+| X endstop (`J10`) | `PB2` | JST-XH 3-pin (`1:+3V3 2:GND 3:SIGNAL`); on-board `10 kΩ` pull-up (`R12`) + `100 nF` debounce (`C31`). 2-pin switch: use **Pin 2 + Pin 3** (leave Pin 1 empty) |
 | Spare GPIO (`J13`) | `PB10`, `PB11`, `PB8` | 1.27 mm 1×6 header (`1:+5V 2:+3V3 3:GND 4:PB10 5:PB11 6:PB8`; I2C2 on `PB10`/`PB11`) |
 
 ## 1. Katapult
@@ -100,5 +101,6 @@ Later updates use the same `flashtool.py` command: it asks the running Klipper t
    - `DUMP_TMC STEPPER=extruder` answers (UART on `PA15`).
    - Both fans spin and report RPM.
    - `QUERY_FILAMENT_SENSOR SENSOR=nextruder_filament` changes with filament in and out.
+   - `QUERY_ENDSTOPS` reads `open` when the X switch is idle and `TRIGGERED` when pressed (add or remove `!` on `endstop_pin: nextruder:PB2` if inverted; no `^` pull-up needed).
    - `PID_CALIBRATE HEATER=extruder TARGET=<print temp>`, then calibrate `rotation_distance`.
    - Load cell: `LOAD_CELL_CALIBRATE` before using it as a probe.
