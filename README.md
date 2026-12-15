@@ -29,7 +29,7 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 
 | Directory | Contents |
 |---|---|
-| [`hardware/v1/`](hardware/v1/) | KiCad 10 project (`STM32G0B1`, `TMC2209`, `CS1237` load-cell ADC, `LIS2DW12` IMU, `TJA1051` CAN), custom footprints/3D models, schematic PDF, BOM, board STEP/renders (`bom/`), [`component_review.md`](hardware/v1/component_review.md), and JLCPCB export script (`export_fab.py` -> `fab/`). |
+| [`hardware/`](hardware/README.md) | KiCad 10 project ([`v1/`](hardware/v1/): `STM32G0B1`, `TMC2209`, `CS1237` load-cell ADC, `LIS2DW12` IMU, `TJA1051` CAN), custom footprints/3D models, schematic PDF, BOM, renders, [`component_review.md`](hardware/v1/component_review.md), JLCPCB export (`export_fab.py` -> `fab/`), and [`For v2`](hardware/README.md#for-v2) notes. |
 | [`cad/`](cad/) | Generic Nextruder mounting interface ([`interface.py`](cad/interface.py), [`cad/README.md`](cad/README.md)), support-free printed [PCB holder](cad/pcb_holder/README.md), and 1-piece [part-cooling shrouds](cad/part_cooling/README.md) for `5015` and `5020` blowers. |
 | [`cad/sovol_zero/`](cad/sovol_zero/) | Complete **Sovol Zero** mount: 2× 5 mm 6061 CNC plates, nested CAM STEP, printed fit-test piece, 9.6 mm bed-raise spacers, and a step-by-step Makera machining guide ([`cad/sovol_zero/README.md`](cad/sovol_zero/README.md)). |
 | [`config/`](config/) | Katapult and Klipper/Kalico build/flash instructions ([`config/README.md`](config/README.md)) and verified toolhead config ([`config/toolhead.cfg`](config/toolhead.cfg)). |
