@@ -113,7 +113,7 @@ Assert on `.kicad_pcb`:
 7. **Filter Placement:** Connector-to-filter passives `≤ 9 mm` (`FB8`/`FB9` `≤ 15 mm`); ADC filter caps `≤ 5.5 mm` (`C33` `≤ 7 mm`); `AINP`/`AINN` on `F.Cu` only with `0` vias.
 
 ### Gate 4 — Fab & Visual Sanity
-- **CPL in LCSC footprint frame:** Verify every non-stock connector/button/THT part against its LCSC footprint (`easyeda2kicad --footprint --3d --lcsc_id C...`) and maintain `JLC_FRAME` in `hardware/v1/export_fab.py` (includes `P1`, `J7`, `J8`, `J13`, etc.).
+- **Missing 3D models & CPL in LCSC footprint frame (`easyeda2kicad.exe`):** Use `easyeda2kicad.exe` (`pip install easyeda2kicad`) to download missing `.step` 3D models and verify every non-stock connector/button/THT part's LCSC ID, pinout, and pad frame (`easyeda2kicad.exe --symbol --footprint --3d --lcsc_id=C... --output=...`). Store `.step` models in `hardware/v1/3dmodels/` referenced via `${KIPRJMOD}/3dmodels/<Model>.step` inside `hardware/v1/klipper-nextruder.pretty/`, check native STEP origin offsets/rotations visually on top+bottom+angled renders, and maintain `JLC_FRAME` in `hardware/v1/export_fab.py` (includes `P1`, `J7`, `J8`, `J13`, etc.).
 - **Fab package:** `"C:/Program Files/KiCad/10.0/bin/python.exe" hardware/v1/export_fab.py` rebuilds `hardware/v1/fab/` (gitignored Gerbers/ZIP/JLCPCB BOM & CPL/`README_JLCPCB_ORDER.txt`) plus tracked `bom/klipper-nextruder_v1_bom.csv` and `bom/klipper-nextruder_v1_schematic.pdf`.
 - **Board STEP & 3D renders:**
   - `kicad-cli pcb export step --subst-models --no-dnp -f -o hardware/v1/bom/klipper-nextruder_v1.step hardware/v1/klipper-nextruder.kicad_pcb`
