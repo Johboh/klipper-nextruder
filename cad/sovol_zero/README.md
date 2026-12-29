@@ -38,7 +38,15 @@ First 6061 aluminum mount machined on a **Makera Z1** and test-fitted on the Sov
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | [<img src="../../photos/sovol_zero_01_top_mount.jpg" alt="Top view of aluminum mount on Sovol Zero MGN9H rail" width="130">](../../photos/sovol_zero_01_top_mount.jpg) | [<img src="../../photos/sovol_zero_02_endstop_closeup.jpg" alt="Stock X endstop switch on front plate ear" width="130">](../../photos/sovol_zero_02_endstop_closeup.jpg) | [<img src="../../photos/sovol_zero_03_nextruder_installed.jpg" alt="Prusa Core One Nextruder mounted on Sovol Zero" width="130">](../../photos/sovol_zero_03_nextruder_installed.jpg) | [<img src="../../photos/sovol_zero_04_part_cooling_installed.jpg" alt="Prusa Core One Nextruder with printed 5015 part-cooling shroud on Sovol Zero" width="130">](../../photos/sovol_zero_04_part_cooling_installed.jpg) | [<img src="../../photos/sovol_zero_05_complete_front.jpg" alt="Complete Prusa Core One Nextruder toolhead installed on Sovol Zero" width="130">](../../photos/sovol_zero_05_complete_front.jpg) | [<img src="../../photos/pcb_03_installed_rear_powered.jpg" alt="Powered Klipper Nextruder v1 PCB wired on Sovol Zero rear" width="130">](../../photos/pcb_03_installed_rear_powered.jpg) |
 
-*Measured load-cell Z probing on this 5 mm 6061 mount (`PROBE_ACCURACY`, 10 samples at bed center, `speed: 2.0`, `trigger_force: 75 g`): `0.0028 mm` range (`0.00084 mm` std dev) — confirming the 2-piece aluminum carriage provides the rigidity needed for direct nozzle-tap probing.*
+### Measured performance on this mount
+
+Even with the heavier Prusa Nextruder carriage, the rigid 5 mm 6061 aluminum mount holds tight probing repeatability and clean CoreXY resonance:
+
+- **Load-cell Z probing (`PROBE_ACCURACY`):** 10 samples at bed center (`speed: 2.0`, `trigger_force: 75 g`) measured **`0.0028 mm` total range** (`0.00084 mm` std dev), confirming the 2-piece aluminum carriage is stiff enough for direct nozzle-tap probing.
+- **Input shaper (`SHAPER_CALIBRATE`, `ADXL345` over SPI):**
+  - **Y axis:** single sharp peak at `~62–63 Hz` (`< 2%` cross-axis coupling) → **`MZV @ 63.8 Hz`** (`~11,500–12,000 mm/s²` recommended max accel; cleaner than the stock Sovol Zero's `2hump_ei @ 60.6 Hz`).
+  - **X axis:** broad `48–105 Hz` gantry band matching the stock single-MGN9H X-beam signature (`3hump_ei` at `86.4 Hz` vs stock `86.2 Hz`) → **`2hump_ei @ 76.0 Hz`** (`~6,600 mm/s²` low-smoothing accel, `< 5%` residual across `48–105 Hz`) or **`3hump_ei @ 86.4 Hz`** (`~5,800 mm/s²`).
+  - **Practical printing baseline:** `max_accel: 10000` ceiling in `[printer]` for fast travels/infill, paired with `4,500–5,500 mm/s²` on outer walls and `6,000–6,500 mm/s²` on inner walls in the slicer.
 
 ## Hardware
 
