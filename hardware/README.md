@@ -27,10 +27,20 @@ Custom 4-layer (`1.6 mm`, `58 × 63 mm`, double-stepped) toolhead PCB for the **
 
 ---
 
+## v1 known issues & errata
+
+Faults found on the first `v1` JLCPCB PCBA prototype boards:
+
+1. **`U5` (`C50385411`, `MSKSEMI LIS2DW12TR-MS`) wrong pinout — shorts `+3V3` to `GND`:**
+   - Despite its `LIS2DW12TR-MS` part number, MSKSEMI `C50385411` is neither pin- nor register-compatible with STMicroelectronics `LIS2DW12TR` (`WHO_AM_I = 0x11` instead of `0x44`; pins 8 and 9 are internally tied `GNDIO`/`GND`, which directly shorts `+3V3` on pad 9 to `GND` on pad 8 on the `v1` PCB, and SPI pins are scrambled).
+   - **Fix on `v1` boards:** desolder `U5` with hot air to clear the `+3V3` ↔ `GND` short (verified: `+3V3` ↔ `GND` rises cleanly into the kΩ range). The `v1` footprint and wiring are already correct for a genuine **STMicroelectronics `LIS2DW12TR`** (LCSC **`C189624`**), which drops straight onto the `U5` pads; otherwise comment out `[lis2dw]` in [`config/toolhead.cfg`](../config/toolhead.cfg).
+2. **`TH1` (`100 kΩ` 0402 PCB NTC) reflow skew on 1 of 2 assembled boards:**
+   - Seen in JLCPCB's PCBA X-ray report (`1.jpg`): `TH1` (beside `J9` Pin 1) skewed ~45° off its bottom pad due to `0402` thermal imbalance (one pad tied next to a `GND` plane via vs. a thin signal trace on the other).
+   - **Fix on `v1` boards:** visually check `TH1` beside `J9` and reflow back onto its pads if skewed (otherwise `[temperature_sensor nextruder_pcb]` reads open-circuit).
+
 ## For v2
 
-Running list of design, layout, and DFM improvements to address if a `v2` board revision is ever needed:
+Running list of design, BOM, layout, and DFM fixes to apply before any future order or `v2` revision:
 
-- **Symmetric thermal relief on `0402` passives (prevent tombstoning / skewing):**
-  - *Observed on v1:* in JLCPCB's PCBA X-ray report (`1.jpg`), `TH1` (`100 kΩ` 0402 onboard PCB NTC) skewed ~45° off its bottom pad on 1 of 2 boards due to thermal imbalance during reflow (one pad tied right beside a `GND` plane via while the other connected to a thin signal trace).
-  - *Fix for v2:* route symmetric narrow traces (`0.15–0.20 mm`, at least `0.5 mm` long) out of **both** pads of every `0402` passive before dropping a via to any copper plane/pour, and upgrade isolated passives like `TH1` to `0603` where space allows.
+- **Replace `U5` BOM LCSC part `C50385411` → genuine ST `C189624` (`LIS2DW12TR`):** swap out the incompatible MSKSEMI clone in the schematic/BOM and re-verify `U5` Pin-1 rotation in JLCPCB's 3D placement preview (`export_fab.py` `JLC_FRAME`).
+- **Symmetric thermal relief on `0402` passives (prevent tombstoning / skewing):** route symmetric narrow traces (`0.15–0.20 mm`, at least `0.5 mm` long) out of **both** pads of every `0402` passive before dropping a via to any copper plane/pour, and upgrade isolated passives like `TH1` to `0603` where space allows.
