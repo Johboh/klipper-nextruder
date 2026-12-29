@@ -14,6 +14,14 @@ Custom 4-layer (`1.6 mm`, `58 × 63 mm`, double-stepped) toolhead PCB for the **
 | :---: | :---: |
 | ![Klipper Nextruder v1 Top](v1/bom/klipper-nextruder_v1_pcb_top.png) | ![Klipper Nextruder v1 Bottom](v1/bom/klipper-nextruder_v1_pcb_bottom.png) |
 
+### Assembled `v1` photos
+
+| Mounted in printed holder (rear) | Top edge & inlet bracket | Wired & powered on Sovol Zero |
+| :---: | :---: | :---: |
+| [<img src="../photos/pcb_02_holder_mounted.jpg" alt="Klipper Nextruder v1 PCB mounted in printed holder plate" width="220">](../photos/pcb_02_holder_mounted.jpg) | [<img src="../photos/pcb_01_holder_top_view.jpg" alt="Top edge view of v1 PCB in printed holder and inlet bracket" width="220">](../photos/pcb_01_holder_top_view.jpg) | [<img src="../photos/pcb_03_installed_rear_powered.jpg" alt="Powered Klipper Nextruder v1 PCB wired on Sovol Zero rear" width="220">](../photos/pcb_03_installed_rear_powered.jpg) |
+
+*Bring-up notes (`v1`, after removing `U5` per errata below): CAN at `1 Mbps` (`64 MHz` MCU), all power rails, `TMC2209` UART, fans, thermistors, filament sensor, X endstop, and `CS1237` load-cell front-end (`~627 SPS`, `0.009%` full-scale p-p noise, `0.0028 mm` range / `0.00084 mm` std dev on 10-sample `PROBE_ACCURACY`) verified on hardware.*
+
 ## Key specs (`v1`)
 
 | Subsystem | Part(s) | Notes |

@@ -16,6 +16,12 @@ Two-piece, support-free printed carrier that holds the custom toolhead PCB verti
 | :---: | :---: |
 | ![PCB holder plate](renders/PCB_Holder_Plate.png) | ![PCB holder bracket](renders/PCB_Holder_Bracket.png) |
 
+### Installed photos (`v1` PCB)
+
+| Seated in plate (rear) | Top edge, square nuts & bracket |
+| :---: | :---: |
+| [<img src="../../photos/pcb_02_holder_mounted.jpg" alt="Klipper Nextruder v1 PCB seated in printed holder plate" width="260">](../../photos/pcb_02_holder_mounted.jpg) | [<img src="../../photos/pcb_01_holder_top_view.jpg" alt="Top edge view of v1 PCB in printed holder and inlet bracket" width="260">](../../photos/pcb_01_holder_top_view.jpg) |
+
 ## Design details
 
 - **Stack (`motor | 1 mm air | 4 mm plate | 1.6 mm PCB`):** `PLATE_FRONT_Y = 26.5` (`1.0 mm` behind the motor back at `Y = 25.5`), `B.Cu` seat at `Y = 30.5`, `F.Cu` at `Y = 32.1`.

@@ -104,3 +104,13 @@ Later updates use the same `flashtool.py` command: it asks the running Klipper t
    - `QUERY_ENDSTOPS` reads `open` when the X switch is idle and `TRIGGERED` when pressed (add or remove `!` on `endstop_pin: nextruder:PB2` if inverted; no `^` pull-up needed).
    - `PID_CALIBRATE HEATER=extruder TARGET=<print temp>`, then calibrate `rotation_distance`.
    - Load cell: `LOAD_CELL_CALIBRATE` before using it as a probe.
+
+## 4. Load cell (`CS1237`) calibration & expected baseline
+
+The Prusa Nextruder's machined aluminum heatsink is significantly stiffer than a typical bending-beam load cell, which affects calibration and sets expectations for probing performance:
+
+- **Calibration load:** at `gain: 128` (`CS1237` maximum), typical sensitivity is **`~80–81 counts/gram`** (effective full-scale capacity `~100 kg`). Klipper/Kalico's `LOAD_CELL_CALIBRATE` requires at least a `1%` full-scale span between `TARE` and `CALIBRATE GRAMS=...`, so apply roughly **`1,200–1,500 g`** (e.g., press the cold nozzle gently onto a digital kitchen scale sitting on the bed). The `WARNING: Load cell capacity is more than 25Kg!` message is expected for this heatsink and can be ignored.
+- **Expected signal quality (`LOAD_CELL_DIAGNOSTIC` at `640 Hz`, `gain: 128`, `reference_output: False`):**
+  - Measured rate `~627 SPS`, `0` saturated samples.
+  - Peak-to-peak noise around **`0.009%`** of full scale (`~9 g` p-p / `~1.5 g` RMS).
+- **Achievable Z-probe repeatability (`PROBE_ACCURACY`):** on the rigid 5 mm 6061 aluminum Sovol Zero mount (`speed: 2.0`, `lift_speed: 5.0`, `trigger_force: 75 g`, `10` samples), measured repeatability was **`0.0028 mm` total range** (`0.00084 mm` standard deviation, `0.00064 mm` average delta). This makes direct nozzle-tap homing and meshing viable without a separate probe, provided the mount is rigid and the nozzle is clean (`~150–160 °C` when probing hot).
