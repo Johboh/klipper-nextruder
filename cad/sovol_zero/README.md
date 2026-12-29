@@ -44,8 +44,8 @@ Even with the heavier Prusa Nextruder carriage, the rigid 5 mm 6061 aluminum mou
 
 - **Load-cell Z probing (`PROBE_ACCURACY`):** 10 samples at bed center (`speed: 2.0`, `trigger_force: 75 g`) measured **`0.0028 mm` total range** (`0.00084 mm` std dev), confirming the 2-piece aluminum carriage is stiff enough for direct nozzle-tap probing.
 - **Input shaper (`SHAPER_CALIBRATE`, `ADXL345` over SPI):**
-  - **Y axis:** single sharp peak at `~62–63 Hz` (`< 2%` cross-axis coupling) → **`MZV @ 63.8 Hz`** (`~11,500–12,000 mm/s²` recommended max accel; cleaner than the stock Sovol Zero's `2hump_ei @ 60.6 Hz`).
-  - **X axis:** broad `48–105 Hz` gantry band matching the stock single-MGN9H X-beam signature (`3hump_ei` at `86.4 Hz` vs stock `86.2 Hz`) → **`2hump_ei @ 76.0 Hz`** (`~6,600 mm/s²` low-smoothing accel, `< 5%` residual across `48–105 Hz`) or **`3hump_ei @ 86.4 Hz`** (`~5,800 mm/s²`).
+  - **X axis:** single sharp peak at `~62–63 Hz` (`< 2%` cross-axis coupling) → **`MZV @ 63.8 Hz`** (`~11,500–12,000 mm/s²` recommended max accel; cleaner than the stock Sovol Zero's `3hump_ei @ 86.2 Hz`).
+  - **Y axis:** broad `48–105 Hz` gantry band (moving the full X-beam + Nextruder carriage) → **`2hump_ei @ 76.0 Hz`** (`~6,600 mm/s²` low-smoothing accel, `< 5%` residual across `48–105 Hz`; higher frequency than the stock Sovol Zero's `2hump_ei @ 60.6 Hz`).
   - **Practical printing baseline:** `max_accel: 10000` ceiling in `[printer]` for fast travels/infill, paired with `4,500–5,500 mm/s²` on outer walls and `6,000–6,500 mm/s²` on inner walls in the slicer.
 
 ## Hardware

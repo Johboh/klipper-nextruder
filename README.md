@@ -4,7 +4,7 @@ A custom toolhead PCB, CNC mount, printed carrier/cooling parts, and Klipper/Kal
 
 Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesigned around a dedicated board outline and custom mechanical interface rather than the stock LoveBoard footprint.
 
-> **Status:** Complete toolhead (`v1` PCB, 6061 aluminum Sovol Zero CNC mount, printed PCB holder, `5015` part-cooling shroud, and `9.6 mm` bed spacers) is assembled and running live on **Kalico** over `1 Mbps` CAN (`STM32G0B1` at `64 MHz`). Load-cell Z probing (`CS1237` at `640 Hz`) is calibrated (`0.0028 mm` range / `0.00084 mm` std dev over 10 taps), and input shaper (`ADXL345` SPI) measured **`MZV @ 63.8 Hz` on Y (`~11.9k mm/s²`)** and **`2hump_ei @ 76.0 Hz` on X (`~6.6k mm/s²`)**. See [`hardware/README.md#v1-known-issues--errata`](hardware/README.md#v1-known-issues--errata) for the `v1` `U5` accelerometer errata.
+> **Status:** Complete toolhead (`v1` PCB, 6061 aluminum Sovol Zero CNC mount, printed PCB holder, `5015` part-cooling shroud, and `9.6 mm` bed spacers) is assembled and running live on **Kalico** over `1 Mbps` CAN (`STM32G0B1` at `64 MHz`). Load-cell Z probing (`CS1237` at `640 Hz`) is calibrated (`0.0028 mm` range / `0.00084 mm` std dev over 10 taps), and input shaper (`ADXL345` SPI) measured **`MZV @ 63.8 Hz` on X (`~11.9k mm/s²`)** and **`2hump_ei @ 76.0 Hz` on Y (`~6.6k mm/s²`)**. See [`hardware/README.md#v1-known-issues--errata`](hardware/README.md#v1-known-issues--errata) for the `v1` `U5` accelerometer errata.
 
 ![Sovol Zero full toolhead integration](cad/sovol_zero/renders/Sovol_Zero_Mount_Integration.png)
 
