@@ -105,7 +105,13 @@ Later updates use the same `flashtool.py` command: it asks the running Klipper t
    - `PID_CALIBRATE HEATER=extruder TARGET=<print temp>`, then calibrate `rotation_distance`.
    - Load cell: `LOAD_CELL_CALIBRATE` before using it as a probe.
 
-## 4. Load cell (`CS1237`) calibration & expected baseline
+## 4. Adaptive hotend fan (heatbreak thermistor)
+
+By default, [toolhead.cfg](toolhead.cfg) runs the heatsink fan as a standard `[heater_fan hotend_fan]` (100% whenever the nozzle is warm) and exposes the heatbreak NTC separately as `[temperature_sensor heatbreak]` with `max_temp: 80` as a heat-creep / stalled-fan cutoff.
+
+For quieter operation — matching how Prusa controls the Nextruder heatsink fan on the MK4 and Core One — comment out `[temperature_sensor heatbreak]` and `[heater_fan hotend_fan]` and uncomment the `[temperature_fan hotend_fan]` block instead. Driven directly by the heatbreak thermistor (`nextruder:PA1`, targeting `~36–40 °C`), the fan stays quiet during cool PLA prints, automatically ramps up to 100% inside a hot ABS/ASA chamber, and still shuts down the printer via `max_temp: 80` if airflow is lost.
+
+## 5. Load cell (`CS1237`) calibration & expected baseline
 
 The Prusa Nextruder's machined aluminum heatsink is significantly stiffer than a typical bending-beam load cell, which affects calibration and sets expectations for probing performance:
 
