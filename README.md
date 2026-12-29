@@ -4,17 +4,21 @@ A custom toolhead PCB, CNC mount, printed carrier/cooling parts, and Klipper/Kal
 
 Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesigned around a dedicated board outline and custom mechanical interface rather than the stock LoveBoard footprint.
 
-> **Status:** Complete toolhead (`v1` PCB, 6061 aluminum Sovol Zero CNC mount, printed PCB holder, `5015` part-cooling shroud, and `9.6 mm` bed spacers) is assembled and running live on **Kalico** over `1 Mbps` CAN (`STM32G0B1` at `64 MHz`). Load-cell Z probing (`CS1237` at `640 Hz`) is calibrated (`0.0028 mm` range / `0.00084 mm` std dev over 10 taps), and input shaper (`ADXL345` SPI) measured **`MZV @ 63.8 Hz` on X (`~11.9k mm/s²`)** and **`2hump_ei @ 76.0 Hz` on Y (`~6.6k mm/s²`)**. See [`hardware/README.md#v1-known-issues--errata`](hardware/README.md#v1-known-issues--errata) for the `v1` `U5` accelerometer errata.
+> **Status:** Complete toolhead (`v1` PCB, 6061 aluminum Sovol Zero CNC mount, printed PCB holder, `5015` part-cooling shroud, and `9.6 mm` bed spacers) is assembled and printing live on **Kalico** over `1 Mbps` CAN (`STM32G0B1` at `64 MHz`). Load-cell Z probing (`CS1237` at `640 Hz`) is calibrated (`0.0028 mm` range / `0.00084 mm` std dev over 10 taps), input shaper (`ADXL345` SPI) measured **`MZV @ 63.8 Hz` on X (`~11.9k mm/s²`)** and **`2hump_ei @ 76.0 Hz` on Y (`~6.6k mm/s²`)**, and automatic load-cell pressure advance (`autopa`) is live. See [`hardware/README.md#v1-known-issues--errata`](hardware/README.md#v1-known-issues--errata) for the `v1` `U5` accelerometer errata.
 
-![Sovol Zero full toolhead integration](cad/sovol_zero/renders/Sovol_Zero_Mount_Integration.png)
+<p align="center">
+  <a href="photos/sovol_zero_06_first_print.jpg">
+    <img src="photos/sovol_zero_06_first_print.jpg" alt="Prusa Core One Nextruder printing PETG on Sovol Zero with custom Klipper-Nextruder PCB and CNC aluminum mount" width="460">
+  </a>
+</p>
 
 ## Build progress
 
-*Click any thumbnail for full resolution (all 13 photos live in [`photos/`](photos/)).*
+*Click any thumbnail for full resolution (all 14 photos and the first-print video live in [`photos/`](photos/)).*
 
-| Op 1 CNC (Makera Z1) | `v1` PCB in printed holder | Complete toolhead (front) | Wired & powered (rear) |
-| :---: | :---: | :---: | :---: |
-| [<img src="photos/cnc_01_op1_nested.jpg" alt="Op 1 nested 6061 CNC plates in Makera Z1" width="190">](photos/cnc_01_op1_nested.jpg) | [<img src="photos/pcb_02_holder_mounted.jpg" alt="Klipper Nextruder v1 PCB mounted in printed holder plate" width="190">](photos/pcb_02_holder_mounted.jpg) | [<img src="photos/sovol_zero_05_complete_front.jpg" alt="Complete Prusa Core One Nextruder toolhead with 5015 cooling on Sovol Zero" width="190">](photos/sovol_zero_05_complete_front.jpg) | [<img src="photos/pcb_03_installed_rear_powered.jpg" alt="Powered Klipper Nextruder v1 PCB wired on Sovol Zero rear" width="190">](photos/pcb_03_installed_rear_powered.jpg) |
+| First print video (MP4) | Op 1 CNC (Makera Z1) | `v1` PCB in printed holder | Complete toolhead (front) | Wired & powered (rear) |
+| :---: | :---: | :---: | :---: | :---: |
+| [<img src="photos/sovol_zero_first_print_thumb.jpg" alt="First print video of Prusa Core One Nextruder running on Sovol Zero" width="155">](photos/sovol_zero_first_print.mp4)<br>[Watch MP4](photos/sovol_zero_first_print.mp4) | [<img src="photos/cnc_01_op1_nested.jpg" alt="Op 1 nested 6061 CNC plates in Makera Z1" width="155">](photos/cnc_01_op1_nested.jpg) | [<img src="photos/pcb_02_holder_mounted.jpg" alt="Klipper Nextruder v1 PCB mounted in printed holder plate" width="155">](photos/pcb_02_holder_mounted.jpg) | [<img src="photos/sovol_zero_05_complete_front.jpg" alt="Complete Prusa Core One Nextruder toolhead with 5015 cooling on Sovol Zero" width="155">](photos/sovol_zero_05_complete_front.jpg) | [<img src="photos/pcb_03_installed_rear_powered.jpg" alt="Powered Klipper Nextruder v1 PCB wired on Sovol Zero rear" width="155">](photos/pcb_03_installed_rear_powered.jpg) |
 
 <details>
 <summary>More build photos (CNC vise setup, finished mount, PCB holder top view, fitment stages)</summary>
