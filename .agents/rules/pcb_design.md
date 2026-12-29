@@ -13,7 +13,7 @@
   - Printer-left edge (mouths left): `P1` (Micro-Fit heater), `J1` (hotend NTC), `J12` (heatbreak NTC), `J5` (print fan), `J6` (heatsink fan).
   - Printer-right edge (mouths right): `J14` (load cell), `J2` (filament sensor).
   - Top edge (mouths up): `J4` (extruder motor), `J8` (USB-C), `J7` (XT30 CAN + 24 V); dim status LED `D6` and heater LED `D9` sit between `P1` and `J4`.
-  - Rear-access vertical THT headers: `J10` (X endstop, JST-XH), `J11` (24 V aux fan, JST-XH), `J9` (SWD 1×5 1.27 mm), `J13` (AUX GPIO/I²C 1×6 1.27 mm).
+  - Rear-access vertical THT headers: `J10` (X endstop, 3-pin JST-XH), `J11` (24 V aux fan, 3-pin JST-XH), `J13` (AUX GPIO/I²C, 6-pin JST-XH `B6B-XH-A` in `v2`), `J9` (SWD 1×5 1.27 mm).
   - All CLIK-Mates are right-angle `502585`. Never move, rotate, or swap sides of locked mechanical footprints without explicit instruction.
 - **Snapshot Before Editing:** Record exact `(x, y, rotation, layer)` of all connectors and mounting holes plus the `Edge.Cuts` bounding box before editing `.kicad_pcb`; assert zero delta after routing.
 - **Single-Sided Assembly:** All SMD and THT parts sit on `F.Cu` only (`B.Cu` is completely bare). JLCPCB hand-solders all 5 THT headers (`J7`, `J9`, `J10`, `J11`, `J13`) in the same Economic PCBA order; tails are uncut (`<= interface.THT_TAIL_MAX = 1.8 mm` behind `B.Cu`, verified against component drawings) and sit in 2 mm pockets in `cad/pcb_holder/plate.py`. Any new THT part requires a matching pocket in `plate.py`.
@@ -67,7 +67,7 @@ Never let Freerouting route blindly:
    - Pre-route and **lock**: buck `SW` node, crystal + load caps, differential pairs (`USB`, `CAN`, side-by-side vias if changing layers), differential load-cell `AINP`/`AINN` (`F.Cu` only, `0` vias, over solid `In1.Cu` GND), motor phases (straight from `U8` to `J4`), and short `VBUS`/OR-diode/power stubs into `In2.Cu` partitions.
    - Keep `~2 mm` clear below MCU pin rows and `≥ 1 mm` straight `F.Cu` escape on every unrouted fine-pitch IC pin. Join `GND` pins adjacent to an exposed pad with a short stub to the pad instead of a blocking via.
    - Keep ferrites/ESD `≤ 9 mm` from connector pins (`FB8`/`FB9` `≤ 15 mm` from `J1`) and ADC filter caps `≤ 5.5 mm` from ADC pins (`C33` `≤ 7 mm`).
-   - Add `In1.Cu` (`GND`) and `In2.Cu` (`+24V`, `+5V`, `+3V3`) zones with `0.3 mm` edge keepout rule areas and `Ø 6.1 mm` `H1`/`H2` rule areas. Use `ZONE_CONNECTION_THT_THERMAL` on outer `GND` pours (solid on SMD and QFN thermal vias; pad-level solid override on hemmed-in THT `GND` pads).
+   - Add `In1.Cu` (`GND`) and `In2.Cu` (`+24V`, `+5V`, `+3V3`) zones with `0.3 mm` edge keepout rule areas and `Ø 6.1 mm` `H1`/`H2` rule areas. Use `ZONE_CONNECTION_THERMAL` (`0.20 / 0.20 mm`) on outer `GND@F.Cu` pours to prevent `0402` reflow skew/tombstoning, with pad-level `ZONE_CONNECTION_FULL` overrides on QFN exposed pads (`U4`/`U8`), high-current power pads, and hemmed-in THT `GND` pads.
    - Confirm `0` pre-routing DRC violations (aside from expected airwires) before exporting `.dsn`.
 3. **Run Freerouting 2.x (Headless CLI):**
    - Binary: `tools/freerouting/cli/freerouting-cli.exe` (gitignored).
@@ -92,13 +92,13 @@ Never report a finished routed PCB "done" until all 4 gates pass with `0` errors
 
 ### Gate 1 — Schematic ERC & Netlist Parity
 ```bash
-kicad-cli sch erc --severity-all --exit-code-violations hardware/v1/klipper-nextruder.kicad_sch
+kicad-cli sch erc --severity-all --exit-code-violations hardware/v2/klipper-nextruder.kicad_sch
 ```
 - **Pass:** `0` errors/warnings; netlist synced to PCB with `0` pad-to-net mismatches.
 
 ### Gate 2 — KiCad 10.0.8 DRC
 ```bash
-kicad-cli pcb drc --schematic-parity --severity-error --severity-warning --exit-code-violations hardware/v1/klipper-nextruder.kicad_pcb
+kicad-cli pcb drc --schematic-parity --severity-error --severity-warning --exit-code-violations hardware/v2/klipper-nextruder.kicad_pcb
 ```
 - **Pass:** `0` errors, `0` warnings (silkscreen included), `0` unconnected airwires, `0` schematic parity errors. Current waivers: **none (`0`)**.
 
@@ -113,8 +113,8 @@ Assert on `.kicad_pcb`:
 7. **Filter Placement:** Connector-to-filter passives `≤ 9 mm` (`FB8`/`FB9` `≤ 15 mm`); ADC filter caps `≤ 5.5 mm` (`C33` `≤ 7 mm`); `AINP`/`AINN` on `F.Cu` only with `0` vias.
 
 ### Gate 4 — Fab & Visual Sanity
-- **Missing 3D models & CPL in LCSC footprint frame (`easyeda2kicad.exe`):** Use `easyeda2kicad.exe` (`pip install easyeda2kicad`) to download missing `.step` 3D models and verify every non-stock connector/button/THT part's LCSC ID, pinout, and pad frame (`easyeda2kicad.exe --symbol --footprint --3d --lcsc_id=C... --output=...`). Store `.step` models in `hardware/v1/3dmodels/` referenced via `${KIPRJMOD}/3dmodels/<Model>.step` inside `hardware/v1/klipper-nextruder.pretty/`, check native STEP origin offsets/rotations visually on top+bottom+angled renders, and maintain `JLC_FRAME` in `hardware/v1/export_fab.py` (includes `P1`, `J7`, `J8`, `J13`, etc.).
-- **Fab package:** `"C:/Program Files/KiCad/10.0/bin/python.exe" hardware/v1/export_fab.py` rebuilds `hardware/v1/fab/` (gitignored Gerbers/ZIP/JLCPCB BOM & CPL/`README_JLCPCB_ORDER.txt`) plus tracked `bom/klipper-nextruder_v1_bom.csv` and `bom/klipper-nextruder_v1_schematic.pdf`.
+- **Missing 3D models & CPL in LCSC footprint frame (`easyeda2kicad.exe`):** Use `easyeda2kicad.exe` (`pip install easyeda2kicad`) to download missing `.step` 3D models and verify every non-stock connector/button/THT part's LCSC ID, pinout, and pad frame (`easyeda2kicad.exe --symbol --footprint --3d --lcsc_id=C... --output=...`). Store `.step` models in `hardware/v2/3dmodels/` referenced via `${KIPRJMOD}/3dmodels/<Model>.step` inside `hardware/v2/klipper-nextruder.pretty/`, check native STEP origin offsets/rotations visually on top+bottom+angled renders, and maintain `JLC_FRAME` in `hardware/v2/export_fab.py` (includes `P1`, `J7`, `J8`, `J13`, etc.).
+- **Fab package:** `"C:/Program Files/KiCad/10.0/bin/python.exe" hardware/v2/export_fab.py` rebuilds `hardware/v2/fab/` (gitignored Gerbers/ZIP/JLCPCB BOM & CPL/`README_JLCPCB_ORDER.txt`) plus tracked `bom/klipper-nextruder_v2_bom.csv` and `bom/klipper-nextruder_v2_schematic.pdf`.
 - **Board STEP & 3D renders:**
-  - `kicad-cli pcb export step --subst-models --no-dnp -f -o hardware/v1/bom/klipper-nextruder_v1.step hardware/v1/klipper-nextruder.kicad_pcb`
-  - `kicad-cli pcb render` for `bom/klipper-nextruder_v1_pcb_top.png` and `_bottom.png` after final routing; visually inspect both sides.
+  - `kicad-cli pcb export step --subst-models --no-dnp -f -o hardware/v2/bom/klipper-nextruder_v2.step hardware/v2/klipper-nextruder.kicad_pcb`
+  - `kicad-cli pcb render` for `bom/klipper-nextruder_v2_pcb_top.png` and `_bottom.png` after final routing; visually inspect both sides.

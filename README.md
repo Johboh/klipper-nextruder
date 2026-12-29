@@ -4,7 +4,7 @@ A custom toolhead PCB, CNC mount, printed carrier/cooling parts, and Klipper/Kal
 
 Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesigned around a dedicated board outline and custom mechanical interface rather than the stock LoveBoard footprint.
 
-> **Status:** Complete toolhead (`v1` PCB, 6061 aluminum Sovol Zero CNC mount, printed PCB holder, `5015` part-cooling shroud, and `9.6 mm` bed spacers) is assembled and printing live on **Kalico** over `1 Mbps` CAN (`STM32G0B1` at `64 MHz`). Load-cell Z probing (`CS1237` at `640 Hz`) is calibrated (`0.0028 mm` range / `0.00084 mm` std dev over 10 taps), input shaper (`ADXL345` SPI) measured **`MZV @ 63.8 Hz` on X (`~11.9k mm/s²`)** and **`2hump_ei @ 76.0 Hz` on Y (`~6.6k mm/s²`)**, and automatic load-cell pressure advance (`autopa`) is live. See [`hardware/README.md#v1-known-issues--errata`](hardware/README.md#v1-known-issues--errata) for the `v1` `U5` accelerometer errata.
+> **Status:** Complete toolhead (`v1` prototype PCB, 6061 aluminum Sovol Zero CNC mount, printed PCB holder, `5015` part-cooling shroud, and `9.6 mm` bed spacers) is assembled and printing live on **Kalico** over `1 Mbps` CAN (`STM32G0B1` at `64 MHz`). Load-cell Z probing (`CS1237` at `640 Hz`) is calibrated (`0.0028 mm` range / `0.00084 mm` std dev over 10 taps), input shaper (`ADXL345` SPI) measured **`MZV @ 63.8 Hz` on X (`~11.9k mm/s²`)** and **`2hump_ei @ 76.0 Hz` on Y (`~6.6k mm/s²`)**, and automatic load-cell pressure advance (`autopa`) is live. **[`hardware/v2/`](hardware/v2/)** is ready for fabrication with all `v1` bring-up fixes applied (genuine ST `LIS2DW12TR` on `U5`, `0603` `TH1` + `F.Cu` thermal relief, and 6-pin JST-XH `J13`). See [`hardware/README.md`](hardware/README.md) for `v2` details and `v1` errata.
 
 <p align="center">
   <a href="photos/sovol_zero_06_first_print.jpg">
@@ -37,7 +37,7 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 
 | Directory | Contents |
 |---|---|
-| [`hardware/`](hardware/README.md) | KiCad 10 project ([`v1/`](hardware/v1/): `STM32G0B1`, `TMC2209`, `CS1237` load-cell ADC, `LIS2DW12` IMU, `TJA1051` CAN), custom footprints/3D models, schematic PDF, BOM, renders, [`component_review.md`](hardware/v1/component_review.md), JLCPCB export (`export_fab.py` -> `fab/`), and [`For v2`](hardware/README.md#for-v2) notes. |
+| [`hardware/`](hardware/README.md) | KiCad 10 project ([`v2/`](hardware/v2/) recommended, [`v1/`](hardware/v1/) initial prototype: `STM32G0B1`, `TMC2209`, `CS1237` load-cell ADC, `LIS2DW12TR` IMU, `TJA1051` CAN), custom footprints/3D models, schematic PDF, BOM, STEP, renders, [`component_review.md`](hardware/v2/component_review.md), and JLCPCB export (`export_fab.py`). |
 | [`cad/`](cad/) | Generic Nextruder mounting interface ([`interface.py`](cad/interface.py), [`cad/README.md`](cad/README.md)), support-free printed [PCB holder](cad/pcb_holder/README.md), and 1-piece [part-cooling shrouds](cad/part_cooling/README.md) for `5015` and `5020` blowers. |
 | [`cad/sovol_zero/`](cad/sovol_zero/) | Complete **Sovol Zero** mount: 2× 5 mm 6061 CNC plates, nested CAM STEP, printed fit-test piece, 9.6 mm bed-raise spacers, and a step-by-step Makera machining guide ([`cad/sovol_zero/README.md`](cad/sovol_zero/README.md)). |
 | [`config/`](config/) | Katapult and Klipper/Kalico build/flash instructions ([`config/README.md`](config/README.md)) and verified toolhead config ([`config/toolhead.cfg`](config/toolhead.cfg)). |
@@ -45,11 +45,11 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 
 ## Visual overview
 
-### PCB (`hardware/v1`)
+### PCB (`hardware/v2`)
 
 | Top (`F.Cu`, all parts, faces the rear) | Bottom (`B.Cu`, bare, faces the extruder motor) |
 | :---: | :---: |
-| ![Klipper Nextruder v1 Top](hardware/v1/bom/klipper-nextruder_v1_pcb_top.png) | ![Klipper Nextruder v1 Bottom](hardware/v1/bom/klipper-nextruder_v1_pcb_bottom.png) |
+| ![Klipper Nextruder v2 Top](hardware/v2/bom/klipper-nextruder_v2_pcb_top.png) | ![Klipper Nextruder v2 Bottom](hardware/v2/bom/klipper-nextruder_v2_pcb_bottom.png) |
 
 ### Mechanical (`cad/`)
 
@@ -60,15 +60,15 @@ Derived from [`can-loveboard`](https://github.com/Johboh/can-loveboard), redesig
 ## Architecture & key design choices
 
 - **Printer-agnostic core, Sovol Zero mount included:** Every generic part (PCB, PCB holder, part cooling) lives in the Nextruder frame (origin at the nozzle tip; [`cad/interface.py`](cad/interface.py)) and has zero printer dependencies. Supporting another printer (e.g., Voron 2.4 / Trident) requires only a printer-specific mount folder.
-- **Stock Nextruder wiring unchanged:** All Nextruder connectors match the stock Prusa LoveBoard pinout ([`FDM-MK4-LoveBoard-38.pdf`](https://www.prusa3d.com/downloads/Electronics_drawings/FDM-MK4-LoveBoard-38.pdf)). Every CLIK-Mate is a right-angle `502585` edge header: heater (`P1`), hotend/heatbreak NTCs (`J1`, `J12`), and 5 V fans (`J5`, `J6`) along the printer-left edge; load cell (`J14`) and filament Hall sensor (`J2`) along the printer-right edge; extruder motor (`J4`), USB-C (`J8`), and XT30 CAN+24 V (`J7`) on the top edge. Vertical rear-access headers cover the X endstop (`J10`), 24 V aux fan (`J11`), SWD (`J9`), and spare GPIO/I²C (`J13`: `+5V`, `+3V3`, `GND`, `PB10`, `PB11`, `PB8`).
-- **Single-sided JLCPCB Economic PCBA:** 4-layer 1.6 mm board (`58 × 63 mm`, stepped) mounted vertically behind the extruder motor with `F.Cu` facing the rear. All SMD parts are reflowed on `F.Cu` (favoring JLCPCB Basic/Preferred parts; see [`hardware/v1/component_review.md`](hardware/v1/component_review.md)), and all five THT headers (`J7`, `J9`, `J10`, `J11`, `J13`) are hand-soldered by JLCPCB with uncut tails (`≤ 1.8 mm`) recessed into 2 mm pockets in the printed holder plate. Two M3 screws (`H1`, `H2`) secure the board into captured square nuts.
+- **Stock Nextruder wiring unchanged:** All Nextruder connectors match the stock Prusa LoveBoard pinout ([`FDM-MK4-LoveBoard-38.pdf`](https://www.prusa3d.com/downloads/Electronics_drawings/FDM-MK4-LoveBoard-38.pdf)). Every CLIK-Mate is a right-angle `502585` edge header: heater (`P1`), hotend/heatbreak NTCs (`J1`, `J12`), and 5 V fans (`J5`, `J6`) along the printer-left edge; load cell (`J14`) and filament Hall sensor (`J2`) along the printer-right edge; extruder motor (`J4`), USB-C (`J8`), and XT30 CAN+24 V (`J7`) on the top edge. Vertical rear-access headers cover the X endstop (`J10`), 24 V aux fan (`J11`), 6-pin JST-XH spare GPIO/I²C (`J13`: `+5V`, `+3V3`, `GND`, `PB10`, `PB11`, `PB8`), and `1.27 mm` SWD (`J9`).
+- **Single-sided JLCPCB Economic PCBA:** 4-layer 1.6 mm board (`58 × 63 mm`, stepped) mounted vertically behind the extruder motor with `F.Cu` facing the rear. All SMD parts are reflowed on `F.Cu` (favoring JLCPCB Basic/Preferred parts; see [`hardware/v2/component_review.md`](hardware/v2/component_review.md)), and all five THT headers (`J7`, `J9`, `J10`, `J11`, `J13`) are hand-soldered by JLCPCB with uncut tails (`≤ 1.8 mm`) recessed into 2 mm pockets in the printed holder plate. Two M3 screws (`H1`, `H2`) secure the board into captured square nuts.
 - **Thermistor pull-ups:** `1 kΩ` for the hotend (`R15`, 4× finer resolution at 200–300 °C) and `10 kΩ` for the heatbreak and board NTCs (`R16`, `R17`). Already set in [`config/toolhead.cfg`](config/toolhead.cfg).
 - **Desktop-CNC friendly:** All metal parts are cut from a single **5 mm** 6061 aluminum plate using standard 1/8"-shank tools (2.5D ops + simple vise edge ops). On the Sovol Zero, the motor overhangs the top X rail so the nozzle sits 9.41 mm higher than stock; two printed 9.6 mm bed spacers raise the bed to match while keeping the stock belt clamps unchanged.
 - **Support-free part cooling:** 1-piece printed shroud for either the Prusa XL+ `5015` (0 mm lost X/Y travel, 2.65 mm door clearance) or Core One `5020` blower (4.4 mm shorter front Y travel for door clearance), using standard ISO 4762 M3 hardware. See [`cad/part_cooling/README.md`](cad/part_cooling/README.md).
 
 ## Remaining to-do
 
-1. **Final tuning & permanent IMU:** dial in pressure advance / test prints, and fit a genuine ST `LIS2DW12TR` (`C189624`) on `U5` so future input-shaper runs work directly off the toolhead board.
+1. **Order & verify `v2` PCB (or retrofit `U5` on `v1`):** fabricate `hardware/v2/` with the genuine ST `LIS2DW12TR` (`C189624`), `0603` `TH1`, and 6-pin JST-XH `J13` (or hot-air a genuine `C189624` onto the running `v1` board) so input shaper runs directly off the toolhead board.
 2. **Printed rear PCB cover:** protective cover over `F.Cu` keeping the side-edge CLIK-Mates, top-edge plugs (`J4`/`J7`/`J8`), rear headers (`J10`/`J11`/`J13`), and bottom `BOOT`/`RESET` buttons accessible.
 
 ## Engineering rules

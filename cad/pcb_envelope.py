@@ -1,6 +1,6 @@
 """PCB outline review plot in the Nextruder frame.
 
-Reads ``hardware/v1/klipper-nextruder.kicad_pcb`` (Edge.Cuts, the mounting hole
+Reads ``hardware/v2/klipper-nextruder.kicad_pcb`` (Edge.Cuts, the mounting hole
 and the connector positions) and draws it seen from the front (X right, Z up),
 over the heatsink, the motor, the stock Loveboard and the stock connector
 positions.  The board's parts face the rear, so this is KiCad's view mirrored.  Writes ``renders/PCB_Envelope.png``.  Run from the
@@ -22,7 +22,7 @@ from matplotlib.patches import Circle, Rectangle  # noqa: E402
 from cad import interface as nx  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-PCB = ROOT / "hardware" / "v1" / "klipper-nextruder.kicad_pcb"
+PCB = ROOT / "hardware" / "v2" / "klipper-nextruder.kicad_pcb"
 OUT = Path(__file__).resolve().parent / "renders" / "PCB_Envelope.png"
 
 # Stock Loveboard Nextruder connectors, (X, Z) in the Nextruder frame.

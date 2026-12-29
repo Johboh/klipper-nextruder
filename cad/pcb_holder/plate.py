@@ -4,9 +4,10 @@ The 4 mm plate (Y 26.5..30.5) sits 1 mm behind the motor back; its outline is
 the board's (+0.3 mm), clipped at Z 64 (below that belongs to the printer mount).
 
 * Pockets 2 mm deep on the board side take the THT pin tails (JST-XH
-  ``J10``/``J11``, SWD ``J9``, XT30 ``J7``, USB-C shell ``J8``), soldered by JLCPCB
-  and not cut (<= ``interface.THT_TAIL_MAX``).  Windows through the plate keep ``U4``'s (stepper driver) and
-  ``U8``'s thermal vias in free air.
+  ``J10``/``J11``/``J13``, SWD ``J9``, XT30 ``J7``, USB-C shell ``J8``), soldered by JLCPCB
+  and not cut (<= ``interface.THT_TAIL_MAX``); pocket footprints are unioned so
+  the plate fits both ``v2`` and ``v1`` boards.  Windows through the plate keep
+  ``U4``'s (stepper driver) and ``U8``'s thermal vias in free air.
 * ``H1``: M3x6 button head from the rear through the board into a DIN 562 square
   nut in a pocket on the motor side (dropped in before the holder goes on; the
   1 mm air gap keeps it in).  The screw tip ends 0.6 mm in front of the motor.
@@ -65,14 +66,14 @@ LIP_WINDOWS: tuple[tuple[float, float, float, float], ...] = (
     (-16.4, -4.0, 127.59, 131.59),   # top edge from the corner to J4 (X -3.3)
 )
 # THT pin-tail pockets on the board side, (X0, X1, Z0, Z1): pad extents
-# (hardware/v1/klipper-nextruder.kicad_pcb) + 1 mm.
+# (hardware/v2/klipper-nextruder.kicad_pcb, unioned with v1) + 1 mm.
 TAIL_POCKET_DEPTH: float = 2.0
 TAIL_POCKETS: dict[str, tuple[float, float, float, float]] = {
-    "J10": (-2.35, 6.35, 68.04, 71.94),
-    "J11": (-2.35, 6.35, 76.44, 80.34),
-    "J9": (7.92, 16.0, 75.59, 78.59),
-    "J13": (4.3, 7.3, 92.74, 102.09),
-    "J7": (25.75, 38.9, 104.30, 111.82),
+    "J10": (-2.35, 6.35, 68.02, 71.97),
+    "J11": (-3.85, 4.85, 88.41, 92.37),
+    "J9": (4.30, 7.30, 92.74, 102.49),
+    "J13": (-3.45, 16.00, 75.59, 80.34),
+    "J7": (25.75, 38.90, 104.30, 111.82),
     "J8": (12.18, 23.82, 109.71, 117.74),
 }
 # Windows through the plate under the thermal-via fields (+1.5 mm).

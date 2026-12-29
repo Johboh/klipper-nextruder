@@ -52,8 +52,8 @@ BED_SPACER = f"{_SZ}/Sovol_Zero_Bed_Spacer.step"
 _COOL = "cad/part_cooling"
 COOLING = {v: f"{_COOL}/Part_Cooling_{v}.step" for v in ("5020", "5015")}
 BLOWER_STEPS = ("cad/references/core_one_5020_blower_fan.step", "cad/references/xl_plus_5015_blower_fan.step")
-PCB_STEP = "hardware/v1/bom/klipper-nextruder_v1.step"
-KICAD_PCB = "hardware/v1/klipper-nextruder.kicad_pcb"
+PCB_STEP = "hardware/v2/bom/klipper-nextruder_v2.step"
+KICAD_PCB = "hardware/v2/klipper-nextruder.kicad_pcb"
 
 # Upstream first.  Add every new script that writes an output here, with the outputs of
 # other targets it reads.

@@ -53,7 +53,7 @@ The PCB stands vertical right behind the extruder motor with **`F.Cu` (every par
 
 KiCad's top view looks at `F.Cu` **from the rear**, so X is mirrored: `x = 141 - X`, `y = 228.59 - Z` (envelope `x 100..158`, `y 100..163`). Helpers: `interface.kicad_to_nextruder()` / `nextruder_to_kicad()`; [`references/pcb.py`](references/pcb.py) loads the board STEP with the same transform.
 
-[`pcb_envelope.py`](pcb_envelope.py) reads [`hardware/v1/klipper-nextruder.kicad_pcb`](../hardware/v1/klipper-nextruder.kicad_pcb) and plots the board and connectors in the Nextruder frame (front view):
+[`pcb_envelope.py`](pcb_envelope.py) reads [`hardware/v2/klipper-nextruder.kicad_pcb`](../hardware/v2/klipper-nextruder.kicad_pcb) and plots the board and connectors in the Nextruder frame (front view):
 
 ![PCB outline review](renders/PCB_Envelope.png)
 
@@ -64,7 +64,7 @@ Sides are as seen from the front of the printer. Every CLIK-Mate is a right-angl
 - **Printer-left edge (mouths left):** heater Micro-Fit `P1` at the top, then `J1` (hotend NTC), `J12` (heatbreak NTC), `J5` (print fan), `J6` (heatsink fan). The whole column is packed low toward the bottom edge for comfortable heater-cable slack.
 - **Printer-right side (mouths right):** `J14` (load cell) on the outer edge (`X 41`) above `J2` (filament sensor), which sits flush on the `6 mm` inset bottom-right step (`X 35`, `Z 65.59..83.59`) so the short filament-sensor cable takes a direct diagonal from the motor side without bending around a board overhang.
 - **Top edge (mouths up):** `J4` (extruder motor), USB-C `J8`, and CAN + 24 V `XT30PW(2+2)` `J7` (on the lower printer-right step). Dim status LED `D6` and heater LED `D9` sit along the top edge above `P1`.
-- **Rear-access vertical headers:** `J10` (X endstop) and `J11` (24 V aux fan) JST-XH at bottom-left, `J9` (SWD 1×5) and `J13` (AUX GPIO/I²C 1×6) 1.27 mm headers, plus `BOOT`/`RESET` (`SW1`/`SW2`) at the bottom edge. `JP1` is a bridged CAN-termination solder jumper.
+- **Rear-access vertical headers:** `J10` (X endstop, 3-pin JST-XH), `J11` (24 V aux fan, 3-pin JST-XH), `J13` (AUX GPIO/I²C, 6-pin JST-XH on `v2`; `1×6 1.27 mm` on `v1`), `J9` (SWD `1×5 1.27 mm`), plus `BOOT`/`RESET` (`SW1`/`SW2`) at the bottom edge. `JP1` is a bridged CAN-termination solder jumper.
 
 | Connector | Stock LoveBoard `(X, Z)` | New board (footprint origin) |
 |---|---|---|
@@ -76,7 +76,7 @@ Sides are as seen from the front of the printer. Every CLIK-Mate is a right-angl
 
 ## Generic sub-assemblies
 
-- **PCB holder — [`pcb_holder/README.md`](pcb_holder/README.md):** 2-piece support-free printed plate (`17.7 g` PETG) and QMS inlet bracket (`4.0 g` PETG) with THT pin pockets, thermal via windows, XT30 cable-tie fin, and bottom mount anchor.
+- **PCB holder — [`pcb_holder/README.md`](pcb_holder/README.md):** 2-piece support-free printed plate (`17.5 g` PETG) and QMS inlet bracket (`4.0 g` PETG) with THT pin pockets (fitting both `v2` and `v1` boards), thermal via windows, XT30 cable-tie fin, and bottom mount anchor.
 - **Part cooling — [`part_cooling/README.md`](part_cooling/README.md):** 1-piece support-free ASA/ABS shrouds for `5015` (`7.7 g`, 0 mm lost Sovol Zero travel) and `5020` (`8.3 g`) blowers, including assembly renders, airflow section plots, and hardware specs.
 
 ## Printer mounts

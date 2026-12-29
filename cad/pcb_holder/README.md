@@ -6,7 +6,7 @@ Two-piece, support-free printed carrier that holds the custom toolhead PCB verti
 
 | Part | Files | Printed mass (PETG) | Extent (`X / Y / Z`, mm) | Role |
 |---|---|---|---|---|
-| **Plate** | [`PCB_Holder_Plate.step`](PCB_Holder_Plate.step) / [`.stl`](PCB_Holder_Plate.stl) | `17.7 g` (`13,901 mm³`) | `-18.6..42.7 / 26.5..44.4 / 63.8..134.1` | `4 mm` vertical carrier behind the motor (`1 mm` air gap); THT pin-tail pockets, thermal via windows, retention lips, bottom anchor foot, and top XT30 cable-tie fin. |
+| **Plate** | [`PCB_Holder_Plate.step`](PCB_Holder_Plate.step) / [`.stl`](PCB_Holder_Plate.stl) | `17.5 g` (`13,760 mm³`) | `-18.6..42.7 / 26.5..44.4 / 63.8..134.1` | `4 mm` vertical carrier behind the motor (`1 mm` air gap); THT pin-tail pockets (`v2` & `v1`), thermal via windows, retention lips, bottom anchor foot, and top XT30 cable-tie fin. |
 | **Bracket** | [`PCB_Holder_Bracket.step`](PCB_Holder_Bracket.step) / [`.stl`](PCB_Holder_Bracket.stl) | `4.0 g` (`3,177 mm³`) | `-15.2..7.5 / -7.5..26.5 / 113.8..127.6` | Clamps under the Nextruder's QMS filament inlet post (`+1.29 mm` lift) and spans over the printer-left side of the motor to tie the top of the plate. |
 | Builder modules | [`holder.py`](holder.py), [`plate.py`](plate.py), [`bracket.py`](bracket.py) | — | — | Shared stack/hardware dimensions (`holder.py`) and Build123d builders. |
 
@@ -25,7 +25,7 @@ Two-piece, support-free printed carrier that holds the custom toolhead PCB verti
 ## Design details
 
 - **Stack (`motor | 1 mm air | 4 mm plate | 1.6 mm PCB`):** `PLATE_FRONT_Y = 26.5` (`1.0 mm` behind the motor back at `Y = 25.5`), `B.Cu` seat at `Y = 30.5`, `F.Cu` at `Y = 32.1`.
-- **THT pin pockets & thermal cutouts:** `2.0 mm` board-side pockets accommodate uncut JLCPCB-soldered THT tails (`<= 1.8 mm`) for `J7` (XT30), `J8` (USB-C shell), `J9` (SWD), `J10`/`J11` (JST-XH), and `J13` (AUX GPIO). Through-windows behind `U4` (MCU) and `U8` (TMC2209) keep their thermal via arrays open to free air.
+- **THT pin pockets & thermal cutouts:** `2.0 mm` board-side pockets accommodate uncut JLCPCB-soldered THT tails (`<= 1.8 mm`) for `J7` (XT30), `J8` (USB-C shell), `J9` (SWD), `J10`/`J11` (3-pin JST-XH), and `J13` (6-pin JST-XH AUX on `v2`; `1×6 1.27 mm` on `v1`). Pockets are unioned so the same printed plate fits both `v2` and `v1` PCBs. Through-windows behind `U4` (MCU) and `U8` (TMC2209) keep their thermal via arrays open to free air.
 - **Retention & PCB mounting:** `1.5 mm` corner/edge lips (`0.2 mm` clear of the board outline, stopping `0.2 mm` below `F.Cu`) locate the board wherever no edge plug sits. Two `M3x6` button-head screws through `H1` (`0.5, 98.09`) and `H2` (`27.8, 69.39`) thread into captive `DIN 562` square nuts dropped into motor-side pockets (`0.6 mm` clear of the motor).
 - **Bottom anchor foot:** rests on the printer mount seat (`Z = 63.79`, `1.8 mm` below the board bottom) and extends rearward into a `2.4 mm` pad secured by a single flush `M3x6` countersunk screw at `(X = 11.5, Y = 39.0)`, leaving unobstructed finger access to `BOOT`/`RESET` (`SW1`/`SW2`) and straight hex-key access behind the board.
 - **Top cable fin:** rises from the printer-right step (`X = 25.3..41.3`) up to `Z = 134.09` (strictly below the lifted filament inlet top at `Z = 134.27`), with two zip-tie slot pairs (`Z = 123.09` and `129.59`) to strain-relieve the `XT30` plug body and cable boot while staying `>= 1.0 mm` clear of mated `XT30` and `USB-C` plugs.

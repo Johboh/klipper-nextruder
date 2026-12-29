@@ -1,11 +1,11 @@
-"""Loader for the klipper-nextruder v1 board STEP in the Nextruder frame.
+"""Loader for the klipper-nextruder v2 board STEP in the Nextruder frame.
 
-``hardware/v1/bom/klipper-nextruder_v1.step`` is written by
+``hardware/v2/bom/klipper-nextruder_v2.step`` is written by
 ``kicad-cli pcb export step --subst-models --no-dnp`` (no tracks, to keep the
 file small).  KiCad places the board at its page coordinates with y flipped
 (STEP y = -kicad y) and B.Cu at z = 0, F.Cu at z = 1.6.  In the Nextruder frame
 the board stands vertical with F.Cu facing the rear (B.Cu toward the motor), so
-X is mirrored: ``X = 141 - x``, ``Y = PCB_BCU_Y + z``, ``Z = 227 + y`` (see
+X is mirrored: ``X = 141 - x``, ``Y = PCB_BCU_Y + z``, ``Z = 228.59 + y`` (see
 ``cad/interface.py``).
 """
 
@@ -18,7 +18,7 @@ from build123d import Compound, import_step
 from cad import interface as nx
 from cad.common import matrix_location
 
-PCB_STEP = Path(__file__).resolve().parents[2] / "hardware" / "v1" / "bom" / "klipper-nextruder_v1.step"
+PCB_STEP = Path(__file__).resolve().parents[2] / "hardware" / "v2" / "bom" / "klipper-nextruder_v2.step"
 
 
 def pcb_location():
