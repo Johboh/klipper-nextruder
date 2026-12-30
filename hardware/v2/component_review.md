@@ -9,7 +9,7 @@ The starting point was the schematic of [can-loveboard](https://github.com/Johbo
 | Part | v1 | v2 | Why |
 |---|---|---|---|
 | `U5` | `LIS2DW12TR-MS` (`C50385411`, MSKSEMI) | STMicroelectronics **`LIS2DW12TR`** (`C189624`, Extended) | The MSKSEMI part has a different pinout and shorts `+3V3` to `GND`. Same footprint and wiring. |
-| `TH1` | `NCP15WF104F03RC` 0402 (`C108415`) | Murata **`NCP18WF104J03RB`** 0603 (`C22682`, Extended) | Same curve, so the same Klipper config. The larger package is less likely to shift during soldering, as it did on v1. |
+| `TH1` | `NCP15WF104F03RC` 0402 (`C77130`) | Murata **`NCP18WF104J03RB`** 0603 (`C22682`, Extended) | Same curve, so the same Klipper config. The larger package is less likely to shift during soldering, as it did on v1. |
 | `GND@F.Cu` pour | Solid connection to pads | Thermal relief (`0.20 mm` gap / `0.20 mm` spoke), with full connection kept on QFN exposed pads (`U4`, `U8`), high-current power pads, and THT GND pads | Both pads of small parts heat evenly, so they don't lift or shift. |
 | `J13` | `1×6 1.27 mm` pin header (`C22438103`) | JST-XH **`B6B-XH-A`** 6-pin vertical (`2.50 mm` pitch, `C144397`, THT) | Same connector family as `J10` and `J11`, and easier to wire. `J9` and `J11` moved slightly; everything on the edges is where it was. |
 

@@ -16,8 +16,8 @@ It isn't tied to one printer, but you need a mount that fits yours. A complete m
 
 | Part | State |
 |---|---|
-| Board v1 | Running on my printer, without its accelerometer. **Don't order this one**, the accelerometer in the parts list shorts the 3.3 V rail. |
-| Board v2 | v1 with the known problems fixed. Ready to order, but **not built or tested yet**. |
+| Board v1 | Running on my printer, with the accelerometer removed. Fine to order **if you change the accelerometer**, because the one in the parts list shorts the 3.3 V rail. See [which version to order](hardware/README.md#which-version). |
+| Board v2 | v1 with its problems fixed. Ready to order, but **not built or tested yet**. |
 | PCB holder, 5015 part cooling, Sovol Zero mount and bed spacers | Printing with them. |
 | Toolhead config and load cell probing | In use on Kalico. |
 | Filament macros | My printer runs a modified version. The version here is tested in simulation only. |
