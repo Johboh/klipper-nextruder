@@ -6,7 +6,7 @@ Build settings for **Katapult** and **Klipper / Kalico**, how to flash them, and
 |---|---|
 | [toolhead.cfg](toolhead.cfg) | All pins, sensors, heater, fans and the load cell. Needed on every printer. |
 | [nextruder_filament.cfg](nextruder_filament.cfg) | Optional: guided filament load, unload and change, as on a Prusa. Any printer. See [section 6](#6-filament-macros). |
-| [sovol_zero.cfg](sovol_zero.cfg) | Optional: print start/end, nozzle cleaning and automatic pressure advance for the Sovol Zero. A starting point for other printers. See [section 7](#7-sovol-zero-print-macros). |
+| [sovol_zero.cfg](sovol_zero.cfg) | Optional: print start/end and nozzle cleaning for the Sovol Zero. A starting point for other printers. See [section 7](#7-sovol-zero-print-macros). |
 
 ## Firmware-relevant hardware
 
@@ -168,7 +168,7 @@ Good to know:
 
 3. Make sure you have `[virtual_sdcard]` and the `PAUSE`, `RESUME` and `CANCEL_PRINT` macros. Including `mainsail.cfg` or `fluidd.cfg` covers this.
 4. Remove or rename any `LOAD_FILAMENT`, `UNLOAD_FILAMENT` and `M600` macros of your own. The one included last wins.
-5. In your own print start macro, add `_FILAMENT_DERETRACT` after the `M109` that heats the nozzle to print temperature. After a load the filament is pulled back 8 mm so that it doesn't ooze, and this pushes it forward again. `START_PRINT` in [sovol_zero.cfg](sovol_zero.cfg) already does this.
+5. In your own print start macro, add `_FILAMENT_DERETRACT` after the `M109` that heats the nozzle to print temperature. It undoes the pull-back after a load, if you turn that on with `variable_pull_back_distance`. `START_PRINT` in [sovol_zero.cfg](sovol_zero.cfg) already does this.
 6. `RESTART`, then test with a clear bed: unload, insert filament and press **Cancel**, and then a full load.
 
 The first time, `UNLOAD_FILAMENT` asks for the material because nothing is remembered yet.
@@ -183,7 +183,7 @@ Every `variable_` in the *Settings* part of the file can be overridden in `print
 | `variable_slow_materials` | `['FLEX']` | Loaded at half speed, and unloaded without ramming. |
 | `variable_purge_distance` | `40` | Millimeters per purge. Use `80` for a high-flow nozzle, like Prusa. |
 | `variable_retract_distance` | `1` | Retract after purging. Match what your `RESUME` primes. |
-| `variable_pull_back_distance` | `8` | Pull-back after you answer **Yes** to "Is color correct?", except for flexible filament. `0` turns it off. |
+| `variable_pull_back_distance` | `0` | Pull-back in millimeters after you answer **Yes** to "Is color correct?", except for flexible filament. Off by default: with `8`, the extruder skipped at the start of the next print. |
 | `variable_timeout` | `300` | Seconds before an unanswered dialog turns the nozzle off. |
 
 ### Recommended with `mainsail.cfg` or `fluidd.cfg`
@@ -241,10 +241,9 @@ With `variable_inlet_sensor` set, autoload only starts when both sensors see fil
 
 | Macro | |
 |---|---|
-| `START_PRINT` | Checks that filament is loaded, heats the bed, scrubs the nozzle and cools it to 150 °C, homes Z and measures an adaptive bed mesh. Then heats up beside the bed, sets pressure advance and wipes once more. |
+| `START_PRINT` | Checks that filament is loaded, heats the bed, scrubs the nozzle and cools it to 150 °C, homes Z and measures an adaptive bed mesh. Then heats up beside the bed and wipes once more. |
 | `END_PRINT` | Heaters off, short retract, wipe, lift, and park at the back. |
 | `CLEAN_NOZZLE` | Scrubs the nozzle on the wiper to the left of the bed. `QUICK=1` does a single swipe at the current temperature. |
-| `AUTOPA_CALIBRATE` | Measures pressure advance with the load cell and stores it per material and temperature. |
 
 Before the first print:
 
@@ -261,12 +260,12 @@ Before the first print:
    variable_wipe_z: -0.9
    ```
 
-2. **Check the X travel.** Parking uses X-14, so `[stepper_x]` needs a `position_min` below that. With the stock X switch on this mount, `position_endstop` and `position_min` are about `-17.2`.
+2. **Check the X travel.** The wiper is left of the bed and the filament macros park at X-14, so `[stepper_x]` needs a `position_min` below that. With the stock X switch on this mount, `position_endstop` and `position_min` are about `-17.2`.
 3. **Add `[bed_mesh]` and `[exclude_object]`** if you don't have them. The adaptive mesh needs both.
 4. **Set the start G-code** in OrcaSlicer (end G-code: `END_PRINT`):
 
    ```gcode
-   START_PRINT EXTRUDER_TEMP=[nozzle_temperature_initial_layer] BED_TEMP=[bed_temperature_initial_layer_single] MATERIAL="[filament_type]" BRAND="[filament_vendor]"
+   START_PRINT EXTRUDER_TEMP=[nozzle_temperature_initial_layer] BED_TEMP=[bed_temperature_initial_layer_single]
    ```
 
-**Pressure advance:** with [autopa](https://github.com/Johboh/autopa) (a fork of [G0BL1N/autopa](https://github.com/G0BL1N/autopa)) installed and `[autopa]` in `printer.cfg`, `START_PRINT` uses the stored value for the material and temperature, or measures it the first time. To set it from the slicer instead, add `PA=<value>`. Without autopa and without `PA=`, your configured `pressure_advance` is used.
+**Pressure advance** is not part of these macros: set it in the filament profile in your slicer. The load cell can also measure it for you, with [autopa](https://github.com/Johboh/autopa) (a fork of [G0BL1N/autopa](https://github.com/G0BL1N/autopa)). Setting that up is up to you.
