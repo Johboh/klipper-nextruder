@@ -8,7 +8,7 @@ Nextruder frame (used by every generic part):
 * +Z: up.
 
 Measured on ``cad/references/core_one_nextruder_with_nozzle.step``; see
-``cad/README.md`` for how each value was found.  Printer-specific mounts place
+``cad/README.md`` for a summary.  Printer-specific mounts place
 this frame in printer coordinates with their own transform and must keep out of
 the generic volumes below.
 """

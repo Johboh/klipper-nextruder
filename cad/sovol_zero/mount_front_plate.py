@@ -22,7 +22,7 @@ See ``mount_front_plate_hex.py`` for the optional hexagon-lightened variant.
 Geometry is defined in Sovol world coordinates (``sovol_zero.py``) and exported
 in the Nextruder frame at its assembly position.
 
-CAM (5 mm 6061 plate; step by step for a Makera in ``README.md``):
+CAM (5 mm 6061 plate; step by step for a Makera in ``MACHINING.md``):
 * Op 1, front face up: all through holes (4x Ø3.4 joint holes with Ø6.0 x 2.2
   counterbores, 2x Ø3.4 left-side cable zip-tie holes, 5x Ø2.5 tap holes:
   3 standoffs + 2 stock switch, 2x Ø2.4 M2), outer contour;

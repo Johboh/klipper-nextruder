@@ -1,6 +1,6 @@
-"""Sovol Zero bed raise: printed 11 mm spacer block, one per side (2 needed, identical).
+"""Sovol Zero bed raise: printed 9.6 mm spacer block, one per side (2 needed, identical).
 
-The Nextruder nozzle sits 11 mm higher than the stock nozzle
+The Nextruder nozzle sits 9.41 mm higher than the stock nozzle
 (``sovol_zero.NEXTRUDER_TIP``), more than the 2.45 mm the bed can rise before
 its Z blocks reach the rail ends.  The bed support plate (a 2 mm sheet) is held
 on each of the two Z slider connectors by 4x M3x10 in a 12 x 46 mm rectangle,
@@ -10,15 +10,15 @@ top is flat (Y 112.75) under the whole rectangle, except for a raised pad
 the outer side.
 
 One block per side under all four screws lifts the whole bed (support plate,
-load-cell plate, heater, sheet, wiper) by ``BED_RAISE`` = 11 mm and spreads the
+load-cell plate, heater, sheet, wiper) by ``BED_RAISE`` = 9.6 mm and spreads the
 clamp load over 20 x 54 mm instead of four small rings.  A 3.5 mm relief on its
 underside clears the pad and its screw heads (0.5 mm).  The Z lead screw (Ø8,
 fixed to the frame, top at Y 127.40 with the bed at the top of its travel) runs
 up through the block on the outer screw line, midway between the screws: a slot
 (1.5 mm radial clearance) open to the outer edge lets it pass at every bed height,
 and lets the block slide in sideways once the support plate is unscrewed and
-lifted.  M3x22 screws replace the M3x10.  The bed can still rise 2.10 mm above
-the new nozzle tip, as stock.
+lifted.  M3x20 screws replace the M3x10.  The bed can still rise 2.29 mm above
+the new nozzle tip (2.10 mm stock).
 
 Frame (as installed on the left connector): X = Sovol X, Y = Sovol -Z, Z = Sovol Y
 (up), origin at the centre of the screw rectangle on the connector top; the

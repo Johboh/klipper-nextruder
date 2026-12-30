@@ -1,4 +1,4 @@
-"""Sovol Zero bed raised ``BED_RAISE`` (11 mm) on two printed spacer blocks (``bed_spacer.py``).
+"""Sovol Zero bed raised ``BED_RAISE`` (9.6 mm) on two printed spacer blocks (``bed_spacer.py``).
 
 Loads the bed reference (``cad/references/sovol_zero_bed.step``, see
 ``extract_bed_reference.py``) and splits it into
@@ -9,7 +9,7 @@ Loads the bed reference (``cad/references/sovol_zero_bed.step``, see
 * the two Z lead screws (Ø8, fixed to the frame: they do not move with the bed),
   which run up through the connectors and the spacers;
 * the stock support-plate screws (4x M3x10 per side, Y 104.75..117.75), replaced
-  by M3x22;
+  by M3x20;
 * the bed that is raised by ``BED_RAISE``: support plate, load-cell plate,
   heater, sheets, edge plate, wiper brush and their screws.
 

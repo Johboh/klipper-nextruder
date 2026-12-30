@@ -1,6 +1,7 @@
 """Extract the Sovol Zero bed from Sovol's full printer STEP into ``cad/references/``.
 
-Reads Sovol's ``SOVOL_ZERO_3D_full.step`` (not in the repository, ~110 MB) and
+Reads Sovol's ``SOVOL_ZERO_3D_full.step`` (not in the repository, ~110 MB; from
+https://github.com/Sovol3d/SOVOL-ZERO) and
 writes ``cad/references/sovol_zero_bed.step``: every part of the moving bed
 (sheet, magnetic sheet, heater, edge plate, load-cell plate, support plate,
 screws, wiper brush) and what carries it (the two Z slider connectors, their

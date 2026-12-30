@@ -1,31 +1,16 @@
-# Firmware and Klipper / Kalico configuration (`klipper-nextruder v1 / v2`)
+# Firmware and config
 
-Build settings for **Katapult** and **Klipper / Kalico**, how to flash them, and the config files below. Firmware and MCU pin assignments are 100% identical between `v1` and `v2`.
+How to flash the board and add it to your Klipper or Kalico config. It is the same for v1 and v2 of the board.
 
-| File | Use it for |
+| File | |
 |---|---|
-| [toolhead.cfg](toolhead.cfg) | All pins, sensors, heater, fans and the load cell. Needed on every printer. |
-| [nextruder_filament.cfg](nextruder_filament.cfg) | Optional: guided filament load, unload and change, as on a Prusa. Any printer. See [section 6](#6-filament-macros). |
-| [sovol_zero.cfg](sovol_zero.cfg) | Optional: print start/end and nozzle cleaning for the Sovol Zero. A starting point for other printers. See [section 7](#7-sovol-zero-print-macros). |
+| [toolhead.cfg](toolhead.cfg) | Pins, sensors, heater, fans and load cell. Everyone needs this one. |
+| [nextruder_filament.cfg](nextruder_filament.cfg) | Optional: load, unload and change filament like on a Prusa, on any printer. See [Filament macros](filament_macros.md). |
+| [sovol_zero.cfg](sovol_zero.cfg) | Example: print start and end for a Sovol Zero that uses the nozzle as the probe. See [Sovol Zero print macros](sovol_zero.md). |
 
-## Firmware-relevant hardware
+## 1. Flash Katapult
 
-| | Pin(s) | Notes |
-|---|---|---|
-| MCU | `STM32G0B1CCU7` | 256 KiB flash, 144 KiB RAM |
-| Crystal | `PF0` / `PF1` | **12 MHz** |
-| CAN (`FDCAN2`) | `PB0` RX, `PB1` TX | 120 Ω termination bridged by default (`JP1` solder jumper: cut it if the toolhead is not at the end of the bus) |
-| USB (DFU / bench) | `PA11` D−, `PA12` D+ | USB-C on the top edge. USB alone powers the MCU, so 24 V is not needed to flash |
-| `BOOT` button | `PA14-BOOT0` (shared with `SWCLK`) | Pulls `BOOT0` high while held |
-| `RESET` button | `NRST` | |
-| Status LED (`D6`) | `PC13` | Active high (dim white, top edge; `D9` red LED shows heater active) |
-| SWD (`J9`) | `PA13`, `PA14`, `NRST` | 1.27 mm 1×5 header (`1:3V3 2:DIO 3:CLK 4:RST 5:GND`) |
-| X endstop (`J10`) | `PB2` | JST-XH 3-pin (`1:+3V3 2:GND 3:SIGNAL`); on-board `10 kΩ` pull-up (`R12`) + `100 nF` debounce (`C31`). 2-pin switch: use **Pin 2 + Pin 3** (leave Pin 1 empty) |
-| Spare GPIO (`J13`) | `PB10`, `PB11`, `PB8` | 6-pin JST-XH `2.50 mm` header on `v2` (`1.27 mm` 1×6 on `v1`; pinout identical: `1:+5V 2:+3V3 3:GND 4:PB10 5:PB11 6:PB8`; I2C2 on `PB10`/`PB11`) |
-
-## 1. Katapult
-
-On the printer host:
+Katapult is the bootloader. With it on the board, you can update Klipper over CAN later. On the printer host:
 
 ```bash
 cd ~
@@ -34,60 +19,57 @@ cd ~/katapult
 make menuconfig
 ```
 
-- **Micro-controller Architecture:** `STMicroelectronics STM32`
-- **Processor model:** `STM32G0B1`
-- **Build Katapult deployment application:** `Do not build`
-- **Clock Reference:** `12 MHz crystal`
-- **Communication interface:** `CAN bus (on PB0/PB1)`
-- **Application start offset:** `8KiB offset`
-- **CAN bus speed:** `1000000` *(must match the host `can0` bitrate)*
-- **Support bootloader entry on rapid double click of reset button:** `[*]` *(double-tap `RESET` to enter Katapult)*
-- **Enable bootloader entry on button (or gpio) state:** `[ ]`
-- **Enable Status LED:** `[*]`, **Status LED GPIO Pin:** `PC13`
+| Setting | Value |
+|---|---|
+| Micro-controller Architecture | STMicroelectronics STM32 |
+| Processor model | STM32G0B1 |
+| Build Katapult deployment application | Do not build |
+| Clock Reference | 12 MHz crystal |
+| Communication interface | CAN bus (on PB0/PB1) |
+| Application start offset | 8KiB offset |
+| CAN bus speed | 1000000, or whatever your `can0` uses |
+| Support bootloader entry on rapid double click of reset button | on |
+| Enable bootloader entry on button (or gpio) state | off |
+| Enable Status LED | on, pin `PC13` |
 
 ```bash
 make clean
 make -j4
 ```
 
-### Flash Katapult over USB DFU
+Then flash it over USB:
 
-1. Connect the board to the host with a USB-C cable (no 24 V needed).
-2. Enter the STM32 ROM bootloader: hold `BOOT`, tap `RESET`, release `BOOT`. A blank chip from the factory starts in the ROM bootloader on its own.
-3. Check that it shows up:
-   ```bash
-   lsusb
-   # 0483:df11 STMicroelectronics STM Device in DFU Mode
-   ```
+1. Connect the board to the host with a USB-C cable. It doesn't need 24 V.
+2. Hold `BOOT`, tap `RESET`, release `BOOT`. A new board does this by itself, because its flash is empty.
+3. Run `lsusb` and look for `0483:df11 STMicroelectronics STM Device in DFU Mode`.
 4. Flash:
    ```bash
    sudo dfu-util -a 0 -D ~/katapult/out/katapult.bin --dfuse-address 0x08000000:force:mass-erase -d 0483:df11
    ```
-5. Unplug USB, connect 24 V + CAN. The status LED blinks while Katapult waits for firmware.
-6. Read the CAN UUID:
+5. Unplug USB and connect 24 V and CAN. The status LED blinks while Katapult waits for Klipper.
+6. Read the CAN UUID and write it down:
    ```bash
    python3 ~/katapult/scripts/flashtool.py -i can0 -q
    ```
 
-**`BOOT` after the first flash:** the STM32G0 ignores the `BOOT0` pin unless the option bit `nBOOT_SEL` is `0` (factory default `1`); the blank-chip check only applies while the flash is empty. Katapult (double-tap `RESET`, or CAN) and SWD cover normal use. For `BOOT` + `RESET` to keep working, clear `nBOOT_SEL` once while the board is in DFU mode, for example with STM32CubeProgrammer: `STM32_Programmer_CLI -c port=usb1 -ob nBOOT_SEL=0`.
+From now on, double-tap `RESET` to get back into Katapult. The `BOOT` button stops working after the first flash, because the STM32G0 ignores it by default. You normally don't need it, but you can turn it back on while the board is in DFU mode: `STM32_Programmer_CLI -c port=usb1 -ob nBOOT_SEL=0`.
 
-## 2. Klipper / Kalico
+## 2. Flash Klipper or Kalico
 
 ```bash
 cd ~/klipper
 make menuconfig
 ```
 
-- **Enable extra low-level configuration options:** `[*]`
-- **Micro-controller Architecture:** `STMicroelectronics STM32`
-- **Processor model:** `STM32G0B1`
-- **Bootloader offset:** `8KiB bootloader`
-- **Clock Reference:** `12 MHz crystal`
-- **Communication interface:** `CAN bus (on PB0/PB1)`
-- **CAN bus speed:** `1000000`
-- **GPIO pins to set at micro-controller startup:** leave empty (the heater and fan outputs have hardware pull-downs)
-
-For USB instead of CAN, choose `USB (on PA11/PA12)` as the communication interface.
+| Setting | Value |
+|---|---|
+| Enable extra low-level configuration options | on |
+| Micro-controller Architecture | STMicroelectronics STM32 |
+| Processor model | STM32G0B1 |
+| Bootloader offset | 8KiB bootloader |
+| Clock Reference | 12 MHz crystal |
+| Communication interface | CAN bus (on PB0/PB1), or USB (on PA11/PA12) |
+| CAN bus speed | Same as for Katapult |
 
 ```bash
 make clean
@@ -95,177 +77,50 @@ make -j4
 python3 ~/katapult/scripts/flashtool.py -i can0 -u <CANBUS_UUID> -f ~/klipper/out/klipper.bin
 ```
 
-Later updates use the same `flashtool.py` command: it asks the running Klipper to jump to Katapult over CAN.
+Use the same command for later updates.
 
-## 3. Printer configuration
+## 3. Add the toolhead to your config
 
-1. Copy [toolhead.cfg](toolhead.cfg) to `printer_data/config/`.
-2. Replace `REPLACE_WITH_CANBUS_UUID` with the UUID from step 1.
-3. Add `[include toolhead.cfg]` to `printer.cfg`. The optional macro files ([section 6](#6-filament-macros) and [7](#7-sovol-zero-print-macros)) are included below it.
-4. Before heating or homing:
-   - `extruder`, `heatbreak` and `nextruder_pcb` read room temperature. The pull-ups are 1 kΩ (hotend) and 10 kΩ (heatbreak, board), not Klipper's 4.7 kΩ default, and `toolhead.cfg` sets them.
-   - `DUMP_TMC STEPPER=extruder` answers (UART on `PA15`).
-   - Both fans spin and report RPM.
-   - `QUERY_FILAMENT_SENSOR SENSOR=nextruder_filament` changes with filament in and out.
-   - `QUERY_ENDSTOPS` reads `open` when the X switch is idle and `TRIGGERED` when pressed (add or remove `!` on `endstop_pin: nextruder:PB2` if inverted; no `^` pull-up needed).
-   - `PID_CALIBRATE HEATER=extruder TARGET=<print temp>`, then calibrate `rotation_distance`.
-   - Load cell: `LOAD_CELL_CALIBRATE` before using it as a probe.
+1. Copy [toolhead.cfg](toolhead.cfg) to `printer_data/config/` and add `[include toolhead.cfg]` to `printer.cfg`.
+2. Replace `REPLACE_WITH_CANBUS_UUID` with your UUID.
+3. Remove what it replaces from your own config: the old extruder, fans, probe and filament sensor.
+4. If you moved the X endstop to the toolhead, set `endstop_pin` in `[stepper_x]`. The wiring is explained at the end of `toolhead.cfg`.
+5. On a v1 board without an accelerometer, comment out `[lis2dw]`.
 
-## 4. Adaptive hotend fan (heatbreak thermistor)
+Check these before you heat or home anything:
 
-By default, [toolhead.cfg](toolhead.cfg) runs the heatsink fan as a standard `[heater_fan hotend_fan]` (100% whenever the nozzle is warm) and exposes the heatbreak NTC separately as `[temperature_sensor heatbreak]` with `max_temp: 80` as a heat-creep / stalled-fan cutoff.
+- `extruder`, `heatbreak` and `nextruder_pcb` show room temperature.
+- `DUMP_TMC STEPPER=extruder` gives an answer.
+- Both fans spin and report their speed.
+- `QUERY_FILAMENT_SENSOR SENSOR=nextruder_filament` changes when you insert filament.
+- `QUERY_ENDSTOPS` changes when you press the X switch.
 
-For quieter operation — matching how Prusa controls the Nextruder heatsink fan on the MK4 and Core One — comment out `[temperature_sensor heatbreak]` and `[heater_fan hotend_fan]` and uncomment the `[temperature_fan hotend_fan]` block instead. Driven directly by the heatbreak thermistor (`nextruder:PA1`, targeting `~36–40 °C`), the fan stays quiet during cool PLA prints, automatically ramps up to 100% inside a hot ABS/ASA chamber, and still shuts down the printer via `max_temp: 80` if airflow is lost.
+Then calibrate:
 
-## 5. Load cell (`CS1237`) calibration & expected baseline
+- `PID_CALIBRATE HEATER=extruder TARGET=<print temperature>`
+- `rotation_distance` of the extruder
+- the load cell, see below
 
-The Prusa Nextruder's machined aluminum heatsink is significantly stiffer than a typical bending-beam load cell, which affects calibration and sets expectations for probing performance:
+## Load cell
 
-- **Calibration load:** at `gain: 128` (`CS1237` maximum), typical sensitivity is **`~80–81 counts/gram`** (effective full-scale capacity `~100 kg`). Klipper/Kalico's `LOAD_CELL_CALIBRATE` requires at least a `1%` full-scale span between `TARE` and `CALIBRATE GRAMS=...`, so apply roughly **`1,200–1,500 g`** (e.g., press the cold nozzle gently onto a digital kitchen scale sitting on the bed). The `WARNING: Load cell capacity is more than 25Kg!` message is expected for this heatsink and can be ignored.
-- **Expected signal quality (`LOAD_CELL_DIAGNOSTIC` at `640 Hz`, `gain: 128`, `reference_output: False`):**
-  - Measured rate `~627 SPS`, `0` saturated samples.
-  - Peak-to-peak noise around **`0.009%`** of full scale (`~9 g` p-p / `~1.5 g` RMS).
-- **Achievable Z-probe repeatability (`PROBE_ACCURACY`):** on the rigid 5 mm 6061 aluminum Sovol Zero mount (`speed: 2.0`, `lift_speed: 5.0`, `trigger_force: 75 g`, `10` samples), measured repeatability was **`0.0028 mm` total range** (`0.00084 mm` standard deviation, `0.00064 mm` average delta). This makes direct nozzle-tap homing and meshing viable without a separate probe, provided the mount is rigid and the nozzle is clean (`~150–160 °C` when probing hot).
+Do this before you home Z with the nozzle.
 
-## 6. Filament macros
+The heatsink of the Nextruder is much stiffer than a normal load cell, so it needs more weight to calibrate. In `LOAD_CELL_CALIBRATE`, push up on the nozzle with about 1200–1500 g. An easy way is to put a kitchen scale on the bed and press the cold nozzle onto it. With less, you get the error that the readings are "less than 1% different". The warning that the capacity is more than 25 kg is normal here.
 
-[nextruder_filament.cfg](nextruder_filament.cfg) recreates the filament handling of Prusa's own firmware with on-screen dialogs in KlipperScreen, Mainsail and Fluidd. Distances, speeds and the tip-shaping (ramming) moves are taken from [Prusa-Firmware-Buddy](https://github.com/prusa3d/Prusa-Firmware-Buddy) for the Nextruder. It works on any printer, with Klipper or Kalico.
+This is what I get on a Sovol Zero with the aluminum mount, to compare with:
 
-> **Status:** tested in simulation together with the stock `mainsail.cfg` macros, and loads in both Klipper and Kalico. Not yet verified on a printer, so stay close the first few times.
-
-| Command | What happens |
+| | |
 |---|---|
-| Insert filament | When not printing, the extruder pulls the filament in, then asks for the material, heats, loads, purges and asks "Is color correct?" (**Yes** / **Purge more** / **Eject**). |
-| `LOAD_FILAMENT` | Asks for the material, preheats and asks you to push the filament in. Continues by itself when the sensor sees it. |
-| `UNLOAD_FILAMENT` | Heats, shapes the tip, ejects, and asks you to remove the filament. |
-| `CHANGE_FILAMENT` | Unloads, asks for the new material, then loads it. |
-| `M600` | During a print: pauses, unloads, loads, then offers **Yes, resume**. |
-| Filament runs out | Pauses and asks for new filament, which pushes the leftover piece out through the nozzle. |
+| `counts_per_gram` | about 80 |
+| `LOAD_CELL_DIAGNOSTIC` | 627 samples per second, noise about 9 g peak to peak |
+| `PROBE_ACCURACY`, 10 samples | range 0.0028 mm, standard deviation 0.0008 mm |
 
-Good to know:
+The nozzle has to be clean when it probes, since anything stuck to it ends up in your Z offset. When you probe hot, stay around 150 °C so that it doesn't ooze. [sovol_zero.cfg](sovol_zero.cfg) shows one way to do both.
 
-- When you change material, the nozzle first heats to the hotter of the two (PETG to PLA loads at 255 °C, then drops to 220 °C), so that the old material melts.
-- A paused print keeps its own nozzle temperature and doesn't ask for a material.
-- If a dialog is left unanswered for 5 minutes, the nozzle turns off. During a paused print, `[idle_timeout]` takes care of that.
-- If X/Y aren't homed they are homed first. Z is never homed, because a finished print may be on the bed.
+The load cell can also measure pressure advance, with [autopa](https://github.com/Johboh/autopa) (my fork of [G0BL1N/autopa](https://github.com/G0BL1N/autopa)). It isn't part of this config, so you have to set that up yourself.
 
-### Setup
+## Quieter hotend fan
 
-1. Copy `nextruder_filament.cfg` to `printer_data/config/`.
-2. Add this to `printer.cfg`, with a park position where purged filament can fall freely:
+By default the heatsink fan runs at full speed whenever the nozzle is warm. Prusa controls it by the temperature of the heatbreak instead, which is much quieter with PLA and still gives full speed in a hot chamber.
 
-   ```ini
-   [include toolhead.cfg]
-   [include nextruder_filament.cfg]
-
-   [gcode_macro _FILAMENT]
-   variable_park_x: 5.0        # The default, X-14 Y16.8, is off the bed on a Sovol Zero
-   variable_park_y: 5.0
-
-   [save_variables]            # Remembers the loaded material. Skip if you already have this section
-   filename: ~/printer_data/config/saved_variables.cfg
-   ```
-
-3. Make sure you have `[virtual_sdcard]` and the `PAUSE`, `RESUME` and `CANCEL_PRINT` macros. Including `mainsail.cfg` or `fluidd.cfg` covers this.
-4. Remove or rename any `LOAD_FILAMENT`, `UNLOAD_FILAMENT` and `M600` macros of your own. The one included last wins.
-5. In your own print start macro, add `_FILAMENT_DERETRACT` after the `M109` that heats the nozzle to print temperature. It undoes the pull-back after a load, if you turn that on with `variable_pull_back_distance`. `START_PRINT` in [sovol_zero.cfg](sovol_zero.cfg) already does this.
-6. `RESTART`, then test with a clear bed: unload, insert filament and press **Cancel**, and then a full load.
-
-The first time, `UNLOAD_FILAMENT` asks for the material because nothing is remembered yet.
-
-### Settings
-
-Every `variable_` in the *Settings* part of the file can be overridden in `printer.cfg`, in the same `[gcode_macro _FILAMENT]` section as the park position. Then you can update the file without losing your changes. The most useful ones:
-
-| Setting | Default | |
-|---|---|---|
-| `variable_materials` | `{'PLA': 220, 'PETG': 255, 'ASA': 260, 'FLEX': 230}` | The buttons, and their nozzle temperatures. Upper-case names. |
-| `variable_slow_materials` | `['FLEX']` | Loaded at half speed, and unloaded without ramming. |
-| `variable_purge_distance` | `40` | Millimeters per purge. Use `80` for a high-flow nozzle, like Prusa. |
-| `variable_retract_distance` | `1` | Retract after purging. Match what your `RESUME` primes. |
-| `variable_pull_back_distance` | `0` | Pull-back in millimeters after you answer **Yes** to "Is color correct?", except for flexible filament. Off by default: with `8`, the extruder skipped at the start of the next print. |
-| `variable_timeout` | `300` | Seconds before an unanswered dialog turns the nozzle off. |
-
-### Recommended with `mainsail.cfg` or `fluidd.cfg`
-
-Klipper's default `[idle_timeout]` also turns the motors off, after 10 minutes, and a paused print can't continue after that. This gives you time to change filament, and stops `RESUME` when there is none:
-
-```ini
-[gcode_macro _CLIENT_VARIABLE]
-variable_idle_timeout: 7200
-variable_runout_sensor: "filament_switch_sensor nextruder_filament"
-gcode:
-```
-
-If you already have this section, add the two variables to it.
-
-### KlipperScreen button
-
-**Load** and **Unload** on KlipperScreen's Extrude panel use these macros automatically. To also get a **Change filament** button in the main menu, and in the print menu while paused, add this at the top of `KlipperScreen.conf` and restart KlipperScreen:
-
-```ini
-[menu __main change_filament]
-name: Change filament
-icon: filament
-method: printer.gcode.script
-params: {"script": "CHANGE_FILAMENT"}
-
-[menu __print change_filament]
-name: Change filament
-icon: filament
-method: printer.gcode.script
-params: {"script": "CHANGE_FILAMENT"}
-enable: {{ printer.pause_resume.is_paused }}
-```
-
-### Second sensor at the tube inlet (optional)
-
-The Nextruder's own sensor only reacts when the last piece of filament is already inside the extruder. A second sensor where the filament enters the tube notices an empty spool earlier, and lets you choose between changing filament and using up what is left in the tube:
-
-```ini
-[filament_switch_sensor filament_inlet]
-switch_pin: REPLACE_WITH_PIN
-pause_on_runout: False
-runout_gcode:
-    _FILAMENT_SPOOL_EMPTY
-
-[gcode_macro _FILAMENT]
-variable_inlet_sensor: 'filament_switch_sensor filament_inlet'
-```
-
-With `variable_inlet_sensor` set, autoload only starts when both sensors see filament.
-
-## 7. Sovol Zero print macros
-
-[sovol_zero.cfg](sovol_zero.cfg) has the print macros for a Sovol Zero with the mount and bed spacers from this repository. For other printers, use it as an example of a print start for load-cell probing: the nozzle is the probe, so any plastic on it ends up in the Z offset.
-
-| Macro | |
-|---|---|
-| `START_PRINT` | Checks that filament is loaded, heats the bed, scrubs the nozzle and cools it to 150 °C, homes Z and measures an adaptive bed mesh. Then heats up beside the bed and wipes once more. |
-| `END_PRINT` | Heaters off, short retract, wipe, lift, and park at the back. |
-| `CLEAN_NOZZLE` | Scrubs the nozzle on the wiper to the left of the bed. `QUICK=1` does a single swipe at the current temperature. |
-
-Before the first print:
-
-1. **Check the wiper position.** The values in `CLEAN_NOZZLE` were measured on one printer, and `wipe_z` is *below* the bed surface. Move there by hand first, then put your own values in `printer.cfg`:
-
-   ```ini
-   [include sovol_zero.cfg]
-
-   [gcode_macro CLEAN_NOZZLE]
-   variable_x_min: -9.2
-   variable_x_max: -5.2
-   variable_y_min: 1.8
-   variable_y_max: 31.8
-   variable_wipe_z: -0.9
-   ```
-
-2. **Check the X travel.** The wiper is left of the bed and the filament macros park at X-14, so `[stepper_x]` needs a `position_min` below that. With the stock X switch on this mount, `position_endstop` and `position_min` are about `-17.2`.
-3. **Add `[bed_mesh]` and `[exclude_object]`** if you don't have them. The adaptive mesh needs both.
-4. **Set the start G-code** in OrcaSlicer (end G-code: `END_PRINT`):
-
-   ```gcode
-   START_PRINT EXTRUDER_TEMP=[nozzle_temperature_initial_layer] BED_TEMP=[bed_temperature_initial_layer_single]
-   ```
-
-**Pressure advance** is not part of these macros: set it in the filament profile in your slicer. The load cell can also measure it for you, with [autopa](https://github.com/Johboh/autopa) (a fork of [G0BL1N/autopa](https://github.com/G0BL1N/autopa)). Setting that up is up to you.
+To do the same, comment out `[temperature_sensor heatbreak]` and `[heater_fan hotend_fan]` in `toolhead.cfg`, and uncomment `[temperature_fan hotend_fan]`. Either way, the printer shuts down if the heatbreak goes above 80 °C.

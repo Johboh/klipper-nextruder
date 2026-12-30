@@ -69,7 +69,7 @@ X_SWITCH_THICKNESS: float = 6.4
 # flush M3 screw heads (Ø5.5 at Y 151.2 / 166.2, Z 365.0..370.5).  Solid at
 # Y 151.2: the lower screw head up to Z 370.5 and a 1.5 mm band at Z 371.25..372.75
 # (Y 147..154).  One rib (Y 152.5..153.5) stands 1.93 mm proud (X -78.59) for
-# Z <= 364.  Sectioned point by point; see cad/README.md.
+# Z <= 364.  Sectioned point by point.
 LEFT_SEAT_FACE_X: float = -80.52
 LEFT_SEAT_TARGET_Y: float = 151.2
 LEFT_SEAT_RIB_PROUD: float = 1.93
@@ -99,7 +99,7 @@ MOUNT_PLATE_FRONT_Z: float = BELT_CLAMP_SCREW_Z + 2.5
 #    right clamp's inner face                                -> 10.41 mm left of stock;
 #  * Y: the motor (bottom at Nextruder Z 66.24) clears the top bridge on the block
 #    and the upper right standoff hole (Z 61.24) stays 4.5 mm above the right clamp's
-#    upper tapped hole                                       -> 11.0 mm above stock.
+#    upper tapped hole                                       -> 9.41 mm above stock.
 # Nozzle tip of the mounted Nextruder (9.41 mm above stock; raising the bed by
 # BED_RAISE = 9.6 mm = 48 x 0.2 mm layers keeps 2.29 mm of lift above the tip, vs 2.10 stock).
 NEXTRUDER_TIP: tuple[float, float, float] = (35.90, 139.41,
