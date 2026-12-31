@@ -46,7 +46,11 @@ The Nextruder weighs about 270 g, with its center of mass at about (10.7, 7.0, 8
 
 ## Changing the parts
 
-You need Python with `build123d`, `numpy`, `matplotlib` and `pillow`. Run from the top folder of the repository:
+You need Python and these packages. Use `build123d` 0.14.0, since the scripts don't work with 0.15.0. Run everything from the top folder of the repository:
+
+```bash
+pip install build123d==0.14.0 numpy matplotlib pillow
+```
 
 ```bash
 python -X utf8 -m cad.build                  # rebuild what has changed (--all for everything)

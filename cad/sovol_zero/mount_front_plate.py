@@ -37,7 +37,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from build123d import (BuildPart, BuildSketch, Cylinder, Mode, Plane, Polygon,
+from build123d import (BuildSketch, Cylinder, GeomType, Plane, Polygon,
                        Pos, Rot, extrude, fillet)
 
 from cad import interface as nx
@@ -92,18 +92,25 @@ MICROSWITCH_HOLES = sz.MICROSWITCH_HOLES       # compact microswitch, M2 clearan
 TIE_HOLES: tuple[tuple[float, float], ...] = ((27.5, 186.24), (33.5, 186.24))
 
 
+def outline_sketch(z: float):
+    """The plate outline at height ``z`` (Sovol world), with all corners rounded."""
+
+    with BuildSketch(Plane.XY.offset(z)) as sk:
+        Polygon(*OUTLINE, align=None)
+        # Select the corners again for each fillet: the first one rebuilds the outline, and fillet
+        # silently skips vertices selected before that.
+        for corners, radius in ((INNER_CORNERS, R_INNER), ([p for p in OUTLINE if p not in INNER_CORNERS], R_OUTER)):
+            picked = [v for v in sk.vertices() if any(abs(v.X - x) < 1e-6 and abs(v.Y - y) < 1e-6 for x, y in corners)]
+            fillet(picked, radius)
+        arcs = len(sk.edges().filter_by(GeomType.CIRCLE))
+        assert arcs == len(OUTLINE), f"{arcs} of {len(OUTLINE)} outline corners rounded"
+    return sk.sketch
+
+
 def base_blank():
     """The uncut 5 mm front plate blank in Sovol world coordinates."""
 
-    with BuildPart() as part:
-        with BuildSketch(Plane.XY.offset(REAR_Z)) as sk:
-            Polygon(*OUTLINE, align=None)
-            inner = [v for v in sk.vertices() if any(abs(v.X - x) < 1e-6 and abs(v.Y - y) < 1e-6 for x, y in INNER_CORNERS)]
-            outer = [v for v in sk.vertices() if v not in inner]
-            fillet(outer, R_OUTER)
-            fillet(inner, R_INNER)
-        extrude(amount=THICKNESS)
-    return part.part
+    return extrude(outline_sketch(REAR_Z), amount=THICKNESS, dir=(0, 0, 1))
 
 
 def features() -> list[tuple[str, object]]:

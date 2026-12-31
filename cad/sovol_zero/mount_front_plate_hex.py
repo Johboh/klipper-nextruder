@@ -17,7 +17,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from build123d import (BuildPart, BuildSketch, Cylinder, Locations, Plane, Polygon, Pos,
+from build123d import (BuildPart, BuildSketch, Cylinder, Locations, Plane, Pos,
                        RegularPolygon, extrude, fillet, offset)
 
 from cad.common import check_hole_walls, export_part
@@ -54,14 +54,7 @@ def _hex_solid(cx: float, cy: float):
 def _inset_safe_zone():
     """2D safe interior of the front plate inset by MIN_EDGE_WALL from all outer edges."""
 
-    with BuildSketch(Plane.XY.offset(fp.REAR_Z)) as sk:
-        Polygon(*fp.OUTLINE, align=None)
-        inner = [v for v in sk.vertices()
-                 if any(abs(v.X - x) < 1e-6 and abs(v.Y - y) < 1e-6 for x, y in fp.INNER_CORNERS)]
-        outer = [v for v in sk.vertices() if v not in inner]
-        fillet(outer, fp.R_OUTER)
-        fillet(inner, fp.R_INNER)
-    safe_face = offset(sk.sketch, amount=-MIN_EDGE_WALL)
+    safe_face = offset(fp.outline_sketch(fp.REAR_Z), amount=-MIN_EDGE_WALL)
     return extrude(safe_face, amount=fp.THICKNESS)
 
 
