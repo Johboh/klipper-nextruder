@@ -16,7 +16,7 @@ It isn't tied to one printer, but you need a mount that fits yours. A complete m
 
 | Part | State |
 |---|---|
-| Board v1 | Running on my printer, with the accelerometer removed. Fine to order **if you change the accelerometer**, because the one in the parts list shorts the 3.3 V rail. See [which version to order](hardware/README.md#which-version). |
+| Board v1 | Running on my printer, with the accelerometer removed because my boards came with the wrong part. That is fixed in the files, so it is fine to order. See [which version to order](hardware/README.md#which-version). |
 | Board v2 | v1 with its problems fixed. Ready to order, but **not built or tested yet**. |
 | PCB holder, 5015 part cooling, Sovol Zero mount and bed spacers | Installed and in use. |
 | Toolhead config and load cell probing | In use with autopa. |

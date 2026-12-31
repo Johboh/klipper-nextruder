@@ -80,7 +80,7 @@
 			)
 		)
 	)
-	(text "STM32G0B1CCU7 (UFQFPN-48, 256KB, 105C) | 12MHz HSE\nNative FDCAN (PB0/PB1) & USB FS (PA11/12)\nLIS2DW12TR-MS Accelerometer (Dedicated SPI1)\nOptional X-Endstop (PB2, 3-pin JST-XH) + Spare GPIO (J13 1x6)\nBOOT (SW1) + RESET (SW2) buttons"
+	(text "STM32G0B1CCU7 (UFQFPN-48, 256KB, 105C) | 12MHz HSE\nNative FDCAN (PB0/PB1) & USB FS (PA11/12)\nLIS2DW12TR Accelerometer (Dedicated SPI1)\nOptional X-Endstop (PB2, 3-pin JST-XH) + Spare GPIO (J13 1x6)\nBOOT (SW1) + RESET (SW2) buttons"
 		(exclude_from_sim no)
 		(at 220.00 55.00 0)
 		(effects (font (size 1.6 1.6)) (justify left top))

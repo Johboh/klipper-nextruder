@@ -39062,7 +39062,7 @@
 				)
 			)
 		)
-		(property "Value" "LIS2DW12TR-MS"
+		(property "Value" "LIS2DW12TR"
 			(at 0 1.6 270)
 			(layer "F.Fab")
 			(uuid "c8033dc2-de5f-4cbd-b476-ad0600af1a8d")
@@ -39099,7 +39099,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C50385411"
+		(property "LCSC" "C189624"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")
@@ -39112,7 +39112,7 @@
 				)
 			)
 		)
-		(property "MPN" "LIS2DW12TR-MS"
+		(property "MPN" "LIS2DW12TR"
 			(at 0 0 270)
 			(unlocked yes)
 			(layer "F.Fab")

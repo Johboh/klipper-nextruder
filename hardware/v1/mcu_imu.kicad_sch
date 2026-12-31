@@ -11,7 +11,7 @@
 		(company "CORE One Nextruder -> Klipper/Kalico over CAN")
 		(comment 1 "JLCPCB Economic Single-Sided SMT | 4L 1.6mm 1oz/0.5oz LF-HASL | All Stock Molex SMT Populated")
 		(comment 2 "5V 3-Pin High-Side Nextruder Fans (J5/J6) + 24V 3-Pin High-Side Aux Fan (J11)")
-		(comment 3 "STM32G0B1CCU7 (105C) + CS1237 + TMC2209 + TJA1051TK/3 + LMR51430 + LIS2DW12TR-MS + LMV321")
+		(comment 3 "STM32G0B1CCU7 (105C) + CS1237 + TMC2209 + TJA1051TK/3 + LMR51430 + LIS2DW12TR + LMV321")
 	)
 	(lib_symbols
 		(symbol "MCU_ST_STM32G0:STM32G0B1CBUx"
@@ -5042,7 +5042,7 @@
 		(fill (type none))
 		(uuid "ef6b2b4e-df1c-5428-a0e2-7127da250c8b")
 	)
-	(text "5. LIS2DW12TR-MS Accelerometer (Dedicated SPI1, LGA-12)"
+	(text "5. LIS2DW12TR Accelerometer (Dedicated SPI1, LGA-12)"
 		(exclude_from_sim no)
 		(at 302.54 24.50 0)
 		(effects (font (size 2.2 2.2) (bold yes)) (justify left bottom))
@@ -5058,11 +5058,11 @@
 		(dnp no)
 		(uuid "ae6dd9bd-00ca-565e-92be-21892395756b")
 		(property "Reference" "U5" (at 343.6000 59.6600 0) (effects (font (size 1.27 1.27)) (justify left)))
-		(property "Value" "LIS2DW12TR-MS" (at 361.6000 59.6600 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "LIS2DW12TR" (at 361.6000 59.6600 0) (effects (font (size 1.27 1.27)) (justify left)))
 		(property "Footprint" "Package_LGA:LGA-12_2x2mm_P0.5mm" (at 355.6000 73.6600 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "Datasheet" "" (at 355.6000 73.6600 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "LCSC" "C50385411" (at 355.6000 73.6600 0) (effects (font (size 1.27 1.27)) (hide yes)))
-		(property "MPN" "LIS2DW12TR-MS" (at 355.6000 73.6600 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "LCSC" "C189624" (at 355.6000 73.6600 0) (effects (font (size 1.27 1.27)) (hide yes)))
+		(property "MPN" "LIS2DW12TR" (at 355.6000 73.6600 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(property "JLCPCB_Type" "Extended" (at 355.6000 73.6600 0) (effects (font (size 1.27 1.27)) (hide yes)))
 		(pin "1" (uuid "f6f835bb-cdc1-5ad7-b60e-64ec2cb678c8"))
 		(pin "2" (uuid "02d2f531-d753-5e50-b8ed-5142c957795a"))

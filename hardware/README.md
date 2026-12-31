@@ -13,7 +13,7 @@ Both can be ordered. v1 is proven but has a few flaws, and v2 fixes them but has
 | | v1 | v2 |
 |---|---|---|
 | Tested | Yes, it runs on my printer | No |
-| Accelerometer | **Change the part before you order**, see [below](#ordering-v1) | Right part from the start |
+| Accelerometer | Right part in the files now, but not tested on v1 | Right part, not tested |
 | Spare pins (`J13`) | Small 1.27 mm header | JST-XH |
 | Board thermistor (`TH1`) | Small, can come loose when the board is soldered | Larger |
 | Order files | You make them with a script | Ready to upload |
@@ -43,10 +43,10 @@ If you change the board, [export_fab.py](v2/export_fab.py) writes these files ag
 ## Ordering v1
 
 1. Run [export_fab.py](v1/export_fab.py) with the Python that comes with KiCad 10. It writes the Gerbers, BOM and CPL to `v1/fab/`, with the same kind of order guide as for v2. The path to KiCad at the top of the script is for Windows.
-2. **Change the accelerometer (`U5`) in the BOM from `C50385411` to `C189624`.** The first one, from MSKSEMI, is sold as an LIS2DW12TR but has a different pinout and shorts `+3V3` to `GND`. The second is the real one from ST and fits the same pads. I removed mine instead of replacing it, so I haven't tested the ST part on v1. Check its rotation in the placement preview.
-3. When you get the board, check that `TH1`, next to `J9`, is soldered at both ends. It had come loose from one pad on one of my two boards. If it has, `nextruder_pcb` reads as an open circuit.
+2. In the placement preview, check the rotation of the accelerometer (`U5`). When you get the board, measure that `+3V3` and `GND` (`J9` pins 1 and 5) aren't shorted before you power it up.
+3. Also check that `TH1`, next to `J9`, is soldered at both ends. It had come loose from one pad on one of my two boards. If it has, `nextruder_pcb` reads as an open circuit.
 
-If you already have a v1 with the MSKSEMI part, remove it with hot air and the board works. Without an accelerometer, comment out `[lis2dw]` in [toolhead.cfg](../config/toolhead.cfg).
+**Boards ordered before December 31, 2026** have the wrong accelerometer, `C50385411` from MSKSEMI. It has a different pinout and shorts `+3V3` to `GND`. Remove it with hot air and the board works. The right part, `C189624` from ST, fits the same pads. Without an accelerometer, comment out `[lis2dw]` in [toolhead.cfg](../config/toolhead.cfg).
 
 ## Connectors
 

@@ -11,7 +11,7 @@
 		(company "CORE One Nextruder -> Klipper/Kalico over CAN")
 		(comment 1 "JLCPCB Economic Single-Sided SMT | 4L 1.6mm 1oz/0.5oz LF-HASL | All Stock Molex SMT Populated")
 		(comment 2 "5V 3-Pin High-Side Nextruder Fans (J5/J6) + 24V 3-Pin High-Side Aux Fan (J11)")
-		(comment 3 "STM32G0B1CCU7 (105C) + CS1237 + TMC2209 + TJA1051TK/3 + LMR51430 + LIS2DW12TR-MS + LMV321")
+		(comment 3 "STM32G0B1CCU7 (105C) + CS1237 + TMC2209 + TJA1051TK/3 + LMR51430 + LIS2DW12TR + LMV321")
 	)
 	(lib_symbols
 		(symbol "Connector_Generic_MountingPin:Conn_01x04_MountingPin"
