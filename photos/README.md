@@ -8,6 +8,10 @@ Click any thumbnail for the full-resolution image (or video). All photos and vid
 | :---: | :---: | :---: |
 | [<img src="sovol_zero_first_print_thumb.jpg" alt="First print video" width="240">](sovol_zero_first_print.mp4)<br>[Watch MP4](sovol_zero_first_print.mp4) | [<img src="sovol_zero_06_first_print.jpg" alt="Core One Nextruder printing PETG on Sovol Zero" width="240">](sovol_zero_06_first_print.jpg) | [<img src="sovol_zero_05_complete_front.jpg" alt="Finished toolhead from the front" width="240">](sovol_zero_05_complete_front.jpg) |
 
+| Toolhead close-up (front-left) | Toolhead stack (side profile) | |
+| :---: | :---: | :---: |
+| [<img src="sovol_zero_07_toolhead_closeup_angle.jpg" alt="Close-up front-left view of Nextruder toolhead with 5015 shroud and wiring" width="240">](sovol_zero_07_toolhead_closeup_angle.jpg) | [<img src="sovol_zero_08_toolhead_closeup_side.jpg" alt="Side profile showing PCB, holder plate, motor, CNC mount, X endstop, and 5015 shroud" width="240">](sovol_zero_08_toolhead_closeup_side.jpg) | |
+
 ## Toolhead board (`v1`) & holder
 
 | Rear, wired and powered | Mounted in printed holder | Top edge & inlet bracket |
