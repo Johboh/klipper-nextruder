@@ -47,6 +47,9 @@ There are more in [photos/](photos/).
 - Build and test a v2 board.
 - Design a cover for the back of the board.
 
+## AI disclaimer
+AI has been used for some parts of this project, including but not limited to the [part cooling airflow analysis](cad/part_cooling/renders/Part_Cooling_5015_Airflow.png) as well as creating the travel and other analysis scripts, some documentation, creating the [Machining steps](cad/sovol_zero/MACHINING.md) steps based on actual Makera Studio project files (not attached, can provide if needed), re-implementing Prusas filament loading/unloading proceedure for klipper, and BOM files analysis before ordering assembled PCB (but still used a wrong part number, see [hardware](hardware/)...)
+
 ## Credits and license
 
 The board started as [can-loveboard](https://github.com/Johboh/can-loveboard). The filament macros follow [Prusa-Firmware-Buddy](https://github.com/prusa3d/Prusa-Firmware-Buddy).
