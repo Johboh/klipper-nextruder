@@ -6,19 +6,21 @@ A 4-layer, 58 × 63 mm board that sits behind the extruder motor of a Core One N
 | :---: | :---: |
 | ![v2 board, component side](v2/bom/klipper-nextruder_v2_pcb_top.png) | ![v2 board, bare side](v2/bom/klipper-nextruder_v2_pcb_bottom.png) |
 
+> [!WARNING]
+> **Check everything yourself before you order.** This is a hobby project, shared as it is and without any guarantee. I'm not responsible if you order a board that doesn't work, or if it damages something. Everything I have tested on my own v1 board works, but there can still be problems I haven't found, for example after long use.
+
 ## Which version
 
-Both can be ordered. v1 is proven but has a few flaws, and v2 fixes them but hasn't been built yet.
+Both can be ordered. v1 is what I use, assembled by JLCPCB with their PCBA service. It has a few flaws. v2 fixes them but hasn't been built yet.
 
 | | v1 | v2 |
 |---|---|---|
-| Tested | Yes, it runs on my printer | No |
-| Accelerometer | Right part in the files now, but not tested on v1 | Right part, not tested |
+| Tested | Yes, on my printer, except the accelerometer | No |
+| Accelerometer | Right part in the files now, not tested yet | Right part, not tested yet |
 | Spare pins (`J13`) | Small 1.27 mm header | JST-XH |
 | Board thermistor (`TH1`) | Small, can come loose when the board is soldered | Larger |
-| Order files | You make them with a script | Ready to upload |
 
-If you order v2, measure that `+3V3` and `GND` (`J9` pins 1 and 5) aren't shorted before you power it up.
+**About the accelerometer:** my v1 boards came with the wrong part, so I removed it. The files now have the right one, but nobody has tested it on this board yet. I have ordered it and will solder it by hand onto my v1, and then update this page.
 
 Both have the same outline, connectors on the edges, firmware and pins, so everything else in this repository fits either one.
 
@@ -28,25 +30,19 @@ Both have the same outline, connectors on the edges, firmware and pins, so every
 | Parts list | [CSV](v2/bom/klipper-nextruder_v2_bom.csv) | [CSV](v1/bom/klipper-nextruder_v1_bom.csv) |
 | 3D model | [STEP](v2/bom/klipper-nextruder_v2.step) | [STEP](v1/bom/klipper-nextruder_v1.step) |
 
-## Ordering v2
+## Ordering
 
-Upload these three files from [v2/fab/](v2/fab/) to JLCPCB:
+It works the same way for both versions:
 
-- [Gerbers](v2/fab/klipper-nextruder_v2_gerbers.zip)
-- [BOM](v2/fab/klipper-nextruder_v2_jlcpcb_bom.csv)
-- [Placement (CPL)](v2/fab/klipper-nextruder_v2_jlcpcb_cpl.csv)
+1. Run the export script for your version, [v1](v1/export_fab.py) or [v2](v2/export_fab.py), with the Python that comes with KiCad 10. The path to KiCad at the top of the script is for Windows. The script writes the Gerbers, BOM and CPL (placement) to a `fab/` folder next to it.
+2. Upload the Gerber zip, the BOM and the CPL to JLCPCB, and choose PCBA. The settings to choose are in `README_JLCPCB_ORDER.txt` in the same folder. JLCPCB also solders the through-hole connectors.
+3. Check the placement preview before you pay. The order guide lists what to look at. Also check the rotation of the accelerometer (`U5`).
+4. When you get the board, measure that `+3V3` and `GND` (`J9` pins 1 and 5) aren't shorted before you power it up.
+5. On v1, also check that `TH1`, next to `J9`, is soldered at both ends. It had come loose from one pad on one of my two boards. If it has, `nextruder_pcb` reads as an open circuit.
 
-The settings to choose, and what to check in the placement preview before you pay, are in [README_JLCPCB_ORDER.txt](v2/fab/README_JLCPCB_ORDER.txt). JLCPCB also solders the through-hole connectors.
+Why each part was chosen is in the [component review](v2/component_review.md).
 
-If you change the board, [export_fab.py](v2/export_fab.py) writes these files again. Why each part was chosen is in the [component review](v2/component_review.md).
-
-## Ordering v1
-
-1. Run [export_fab.py](v1/export_fab.py) with the Python that comes with KiCad 10. It writes the Gerbers, BOM and CPL to `v1/fab/`, with the same kind of order guide as for v2. The path to KiCad at the top of the script is for Windows.
-2. In the placement preview, check the rotation of the accelerometer (`U5`). When you get the board, measure that `+3V3` and `GND` (`J9` pins 1 and 5) aren't shorted before you power it up.
-3. Also check that `TH1`, next to `J9`, is soldered at both ends. It had come loose from one pad on one of my two boards. If it has, `nextruder_pcb` reads as an open circuit.
-
-**Boards ordered before December 31, 2026** have the wrong accelerometer, `C50385411` from MSKSEMI. It has a different pinout and shorts `+3V3` to `GND`. Remove it with hot air and the board works. The right part, `C189624` from ST, fits the same pads. Without an accelerometer, comment out `[lis2dw]` in [toolhead.cfg](../config/toolhead.cfg).
+**v1 boards ordered before December 31, 2026** have the wrong accelerometer, `C50385411` from MSKSEMI. It has a different pinout and shorts `+3V3` to `GND`. Remove it with hot air and the board works. The right part, `C189624` from ST, fits the same pads. Without an accelerometer, comment out `[lis2dw]` in [toolhead.cfg](../config/toolhead.cfg).
 
 ## Connectors
 
