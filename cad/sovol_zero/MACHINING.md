@@ -21,7 +21,6 @@ All with a 1/8" (3.175 mm) shank.
 | T5 | Thread mill M3, 0.5 pitch, 9 mm reach | All 14 M3 threads |
 | T6 | Flat end mill Ø3.175 × 12, single flute | Outer contours |
 
-No thread mill? Tap by hand with cutting oil, and use a spiral-flute or bottoming tap for the edge holes. Don't use a forming tap. It needs a bigger hole, and the wall next to the edge holes is only 1.25 mm.
 
 ## Holes
 

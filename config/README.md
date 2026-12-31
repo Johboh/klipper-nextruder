@@ -117,7 +117,7 @@ This is what I get on a Sovol Zero with the aluminum mount, to compare with:
 
 The nozzle has to be clean when it probes, since anything stuck to it ends up in your Z offset. When you probe hot, stay around 150 °C so that it doesn't ooze. [sovol_zero.cfg](sovol_zero.cfg) shows one way to do both.
 
-The load cell can also measure pressure advance, with [autopa](https://github.com/Johboh/autopa) (my fork of [G0BL1N/autopa](https://github.com/G0BL1N/autopa)). It isn't part of this config, so you have to set that up yourself.
+The load cell can also measure pressure advance, with [autopa](https://github.com/Johboh/autopa) (my fork of [G0BL1N/autopa](https://github.com/G0BL1N/autopa) with a fix for negative ADC values). It isn't part of this config, so you have to set that up yourself.
 
 ## Quieter hotend fan
 

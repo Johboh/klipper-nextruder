@@ -1,8 +1,8 @@
 # Klipper Nextruder
 
-Run a Prusa Core One Nextruder on a Klipper or Kalico printer.
+Run a Prusa (Core One/L, XL) Nextruder on a Klipper or Kalico printer.
 
-This repository has a toolhead board, printed parts, and the config to go with them. The stock Nextruder cables plug straight into the board, and the board connects to the printer over CAN or USB. You keep what makes the Nextruder nice: the nozzle is the Z probe (load cell), the filament sensor is built in, and filament can load itself like on a Prusa.
+This repository has a toolhead board, printed parts, and the config to go with them. The stock Nextruder cables plug straight into the board, and the board connects to the printer over CAN or USB. With this, you get a toolhead with a load cell, filament sensor and heatbreak temperature sensor. This gives you Z probe using the nozzle (in my case, probe accurancy gave a range of 0.0028 mm, with standard deviation 0.0008 mm), auto Pressure Advance and adaptive hotend fan cooling. Using the nextruder also gives you are very good starting point for filmament profiles as you can use the one provided by PrusaSlicer for Core One.
 
 It isn't tied to one printer, but you need a mount that fits yours. A complete mount for the **Sovol Zero** is included as an example, and that is the printer I run it on.
 
@@ -18,15 +18,15 @@ It isn't tied to one printer, but you need a mount that fits yours. A complete m
 |---|---|
 | Board v1 | Running on my printer, with the accelerometer removed. Fine to order **if you change the accelerometer**, because the one in the parts list shorts the 3.3 V rail. See [which version to order](hardware/README.md#which-version). |
 | Board v2 | v1 with its problems fixed. Ready to order, but **not built or tested yet**. |
-| PCB holder, 5015 part cooling, Sovol Zero mount and bed spacers | Printing with them. |
-| Toolhead config and load cell probing | In use on Kalico. |
-| Filament macros | My printer runs a modified version. The version here is tested in simulation only. |
+| PCB holder, 5015 part cooling, Sovol Zero mount and bed spacers | Installed and in use. |
+| Toolhead config and load cell probing | In use with autopa. |
+| Filament macros | The one provided here are simplified. On the printer itself I'm running with "Prusa" routines, as in, same loading/unloading process as if it would be a Prusa Core One. |
 
 If you build one, please open an issue and tell me how it went.
 
 ## Building one
 
-1. Get a Core One Nextruder with its cables.
+1. Get a Core One/L/XL Nextruder.
 2. Order the board: [hardware/](hardware/README.md).
 3. Print the [PCB holder](cad/pcb_holder/README.md) and a [part-cooling shroud](cad/part_cooling/README.md) (5015 or 5020 blower).
 4. Make the mount. For a Sovol Zero, use [the one here](cad/sovol_zero/README.md). For another printer, see [what a mount has to provide](cad/README.md#making-a-mount-for-your-printer).
@@ -45,7 +45,6 @@ There are more in [photos/](photos/).
 ## To do
 
 - Build and test a v2 board.
-- Test the filament macros from this repository on a printer.
 - Design a cover for the back of the board.
 
 ## Credits and license

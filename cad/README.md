@@ -1,11 +1,11 @@
 # CAD
 
-Printed and machined parts, all made in Python with [build123d](https://github.com/gumyr/build123d). STEP and STL files are next to each script, so you don't need to run anything to print or machine the parts.
+Printed and machined parts with STEP and STL files available.
 
 | Folder | |
 |---|---|
-| [pcb_holder/](pcb_holder/README.md) | Holds the board behind the extruder motor. Any printer. |
-| [part_cooling/](part_cooling/README.md) | Shroud for a 5015 or 5020 blower. Any printer. |
+| [pcb_holder/](pcb_holder/README.md) | Holds the PCB behind the extruder motor. Any printer. |
+| [part_cooling/](part_cooling/README.md) | Shroud for a 5015 or 5020 blower. Any printer. You can of course bring your own cooling solution. |
 | [sovol_zero/](sovol_zero/README.md) | Mount and bed spacers for the Sovol Zero. |
 | [references/](references/README.md) | Models from Prusa and Sovol that the parts are designed around, and where they come from. |
 
