@@ -1,8 +1,8 @@
 # Machining the Sovol Zero mount
 
-How to cut the [front plate and top bridge](README.md) from 5 mm 6061 aluminum on a Makera Carvera, Carvera Air or Z1. I made mine on a Z1. The depths and the order work for other small CNCs too.
+How to cut the [front plate and top bridge](README.md) from 5 mm 6061 aluminum on a Makera Carvera, Carvera Air or Z1. I made mine on a Z1, and the steps, depths and speeds below are the ones I used unless it says otherwise. They should work on other small CNCs too.
 
-Both plates are cut flat in one go (Op 1). After that, three edges get threaded holes with the part standing in a vise (Op 2–4). For feeds and speeds, start with the 6061 presets in Makera Studio.
+Both plates are cut flat in one go (Op 1). After that, three edges get threaded holes with the part standing in a vise (Op 2–4). Makera Studio estimates about 40 minutes for Op 1 and about 10 minutes for each edge, without tool changes.
 
 | Op 1 | Edge holes in the vise | Finished plates |
 | :---: | :---: | :---: |
@@ -10,17 +10,18 @@ Both plates are cut flat in one go (Op 1). After that, three edges get threaded 
 
 ## Tools
 
-All with a 1/8" (3.175 mm) shank.
+All with a 1/8" (3.175 mm) shank. The speeds are for 6061 on a Z1. Feed and plunge are in mm/min, and step is the depth per turn or peck in mm.
 
-| | Tool | For |
-|---|---|---|
-| T1 | Drill Ø2.5, 12 mm flute | All 14 M3 threads |
-| T2 | Drill Ø2.4 | The two M2 holes. Skip it if you use the stock X switch. |
-| T3 | Flat end mill Ø2.0 × 8, single flute | Ø3.4 holes, counterbores, hexagons |
-| T4 | Chamfer bit, 90° | Spot drilling, countersinks, thread lead-ins |
-| T5 | Thread mill M3, 0.5 pitch, 9 mm reach | All 14 M3 threads |
-| T6 | Flat end mill Ø3.175 × 12, single flute | Outer contours |
+| | Tool | For | RPM | Feed | Plunge | Step |
+|---|---|---|---|---|---|---|
+| T1 | Drill Ø2.5, 12 mm flute | All 14 M3 threads | 10,000 | | 100 | 0.2 |
+| T2 | Drill Ø2.1 | The two M2 holes. Skip it if you use the stock X switch. | 10,000 | | 100 | 0.2 |
+| T3 | Flat end mill Ø2.0 × 8, single flute | Ø3.4 holes, counterbores, hexagons | 12,000 | 500 | 200 | 0.15 |
+| T4 | Chamfer bit 90°, 0.1 mm tip | Spot drilling, countersinks, thread lead-ins | 12,000 | 600 | 200 | 0.1–0.2 |
+| T5 | Thread mill M3, 0.5 pitch, 9 mm reach | All 14 M3 threads | 13,000 (max on the Z1) | 60 | 60 | |
+| T6 | Flat end mill Ø3.175 × 12, single flute | Outer contours | 12,000 | 500 | 200 | 0.2 |
 
+The M2 holes are Ø2.4 in the model. A Ø2.4 drill gives the screws a bit more room, but Ø2.1 is enough.
 
 ## Holes
 
@@ -46,61 +47,65 @@ M3 threads are M3x0.5, drilled Ø2.5. All sizes in mm.
 
 ## Stock and clamping
 
-The stock is a 150 × 100 × 5 mm plate, with the long side along X. Open [Sovol_Zero_Mount_CNC_Nested.step](Sovol_Zero_Mount_CNC_Nested.step) in Makera Studio and rotate it 90°, so that it takes 91.1 mm along X and 54.5 mm along Y. That leaves about 22 mm at the front and back for clamps. For the hex version, swap in [that front plate](Sovol_Zero_Mount_Front_Plate_Hex.step).
+The stock is a 150 × 100 × 5 mm plate, with the long side along X. Open [Sovol_Zero_Mount_CNC_Nested.step](Sovol_Zero_Mount_CNC_Nested.step) in Makera Studio and leave it as it is, with the bridge behind the front plate. Place it at X 16 and Y 4.5 from the front left corner of the stock. For the hex version, swap in [that front plate](Sovol_Zero_Mount_Front_Plate_Hex.step). I haven't cut that one.
 
 ![Both plates side by side](renders/Sovol_Zero_Mount_CNC_Nested.png)
 
-- **Hold it down** with painter's tape and CA glue under the whole plate, plus 2–3 clamps outside the toolpath. The tape stops the middle from chattering and keeps the parts from coming loose at the end. Heat or acetone releases it.
-- **With clamps only,** leave 3 tabs per part, about 3 × 0.6 mm. Put two clamps at the back edge and one at the front right, with a 5 mm spacer under the tail of each so that they press flat. Jog Y slowly to both ends to check that they clear the enclosure.
+- **Fit:** the parts take 91.1 of the 100 mm along Y, so only 1.3 mm of the stock is left outside the cut at the front and back. Check that your plate really is 100 mm, and that it sits square against the L-bracket.
+- **Clamps:** the L-bracket at the front left, two clamps at the back edge and one at the front right. The tools need X 13 to 74 free, so put the back clamps in the left corner and to the right of the parts. Put a 5 mm spacer under the tail of each clamp so that it presses flat. Jog Y slowly to both ends to check that the clamps clear the enclosure.
+- **Tabs:** the parts have to stay attached to the stock. I used 5 tabs on the front plate and 4 on the bridge, set to 5 mm long and 1 mm high. That leaves about 0.4 mm of metal in the middle of each, which is easy to cut.
 - **Steel inserts:** the tools go up to 1.1 mm below the plate. On the Z1, check that no hole or contour is above one of the M6 inserts in the bed, or put a thin sheet of MDF under the plate.
-- **Zero** is at the corner or center of the stock in XY, and on top of the stock in Z.
+- **Zero** is at the front left corner of the stock, on top.
 
 ## Op 1: both plates, flat
 
-The front of the front plate and the top of the bridge face up. When drilling, use a drop of cutting oil, WD-40 or IPA per hole, retract fully every 0.5–0.8 mm, and stay around 6,000–8,000 RPM so that the aluminum doesn't stick to the drill.
+The front of the front plate and the top of the bridge face up. When drilling, use a drop of cutting oil, WD-40 or IPA per hole, and retract fully after each peck.
 
-1. **T4, spot drill.** 1.45 mm deep on the six M3 holes, which also makes the thread lead-in. 0.4 mm on the M2 holes. You can skip this if your drills are short solid carbide ones.
+1. **T4, spot drill** the six M3 holes 1.4 mm deep, which also makes the thread lead-in, and the two M2 holes 1.0 mm deep.
 2. **T1, drill** the six M3 holes, 6.1 mm deep at the tip.
-3. **T2, drill** the two M2 holes, 6.1 mm deep at the tip.
+3. **T2, drill** the two M2 holes, 6.0 mm deep at the tip.
 4. **T3, mill:**
-   - ten Ø3.4 holes, 5.3 mm deep
+   - ten Ø3.4 holes, 5.2 mm deep
    - four counterbores in the front plate, Ø6.0 × 2.2
    - four counterbores in the bridge, Ø6.6 × 0.3
-   - the four hexagons, 5.2 mm deep, with ramped entry (hex version)
-5. **T4, countersink** the four holes in the bridge, Ø6.0 to Ø3.4, from Z -0.3 to -1.6. Run it as a circular chamfer in 2–3 passes, not as a plunge, since the countersink is wider than the bit. Only 0.1–0.2 mm of the bit is left at the shoulder, so enter the tip diameter of your bit correctly. Chamfer the M3 holes 0.2–0.3 mm if you skipped step 1.
-6. **Check a countersunk M3 screw** in the bridge before you release anything. The head must be below the surface.
-7. **T5, thread** the six M3 holes the full 5 mm. Climb mill from the bottom up, in 2–3 passes. The tool goes about 0.5 mm into the bed.
-8. **T6, cut the contours,** 5.2 mm deep, with ramped entry and a light last pass.
-9. **T4, break the outer edges** 0.3 mm, if you want to and the parts are taped down without tabs.
-10. Release the parts, deburr the bottom, and try an M3 screw in every thread.
+   - the four hexagons, 5.2 mm deep (hex version)
+5. **T4, countersink** the four holes in the bridge, Ø6.0 to Ø3.4, down to 1.6 mm. Run it as a contour that spirals down around the hole, not as a plunge, since the countersink is wider than the bit. The bit cuts with almost its full width here, so enter its tip diameter correctly.
+6. **T5, thread** the six M3 holes through the full 5 mm. Climb mill from the bottom up, in 3 passes, and repeat the last one.
+7. **T6, cut the contours,** 5.2 mm deep, spiraling down, with the tabs.
+8. **Check a countersunk M3 screw** in the bridge before you take the plate off the machine. The head must be below the surface.
+9. Cut the tabs, deburr the edges and the bottom, and try an M3 screw in every thread.
 
 ## Op 2–4: edge holes
 
-Clamp the plate standing on parallels in a vise, with the edge up and level. Find the center of the 5 mm thickness by probing both faces. If you are 0.3 mm off, the wall on one side is only 0.95 mm.
+Clamp the plate standing in a vise, with the edge up and level. Place it so that the holes are along Y, and the 5 mm thickness is along X.
 
-| Op | Edge up | Hole centers |
-|---|---|---|
-| 2 | Front plate, left (the side with the switch ear) | 8.0 and 30.0 mm from the top edge |
-| 3 | Front plate, right | 8.0 and 30.0 mm from the top edge |
-| 4 | Top bridge, front (the edge with square corners) | 2.5, 11.0, 18.0 and 26.5 mm from the right end, which is the end closest to the single PCB holder hole |
+| Op | Edge up | Toward you | Hole centers along Y, from the end toward you |
+|---|---|---|---|
+| 2 | Front plate, left (the side with the switch ear) | Top edge of the plate | 8.0 and 30.0 mm |
+| 3 | Front plate, right | Top edge of the plate | 8.0 and 30.0 mm |
+| 4 | Top bridge, front (the edge with square corners) | Left end, the one farthest from the single PCB holder hole | 8.5, 17.0, 24.0 and 32.5 mm |
+
+Op 2 and 3 can use the same program, since the holes are in the same place. Just turn the plate over.
+
+**Zero:** X and Y at the corner toward you, and Z on the edge with the holes. The holes are in the middle of the thickness, 2.5 mm in. Probe both faces to check that. If you are 0.3 mm off, the wall on one side is only 0.95 mm.
 
 For each edge:
 
-1. **T4, spot drill** 1.45 mm deep. This centers the drill and makes the thread lead-in.
+1. **T4, spot drill** 1.4 mm deep. This centers the drill and makes the thread lead-in.
 2. **T1, drill** 6.5 mm deep, 7.25 mm at the tip, with oil and full retracts.
-3. **T5, thread** 6.0 mm deep, or 5.5–5.8 mm if your thread mill has a blunt nose, so that it doesn't hit the bottom.
+3. **T5, thread** 6.0 mm deep, in 3 passes like in Op 1. Don't stop earlier, because the belt clamp screws go 6 mm into the plate. I only threaded mine to 5.5 mm, which is too short on paper. Don't go deeper either, since the hole is only 6.5 mm.
 
 Before you start:
 
 - **Height:** check that the vise, the part (up to 60.2 mm) and the tool fit under the spindle. The Z1 has 100 mm of Z travel.
-- **Op 2:** the switch ear stands 10.5 mm above the edge, only 5.3 mm from the lower hole. Let the tools stick out at least 20 mm, or the collet nut hits it.
-- **Op 4:** the first hole is 2.5 mm from the end. Let the jaws support the full length of the bridge.
+- **Op 2:** the switch ear stands 10.5 mm above the edge, only 5.3 mm from the lower hole. Zero Z on the edge, not on top of the ear, and set the moves to and from the holes at least 15 mm above it. Let the tools stick out at least 20 mm, or the collet nut hits the ear.
+- **Op 4:** the last hole is 2.5 mm from the end. Let the jaws support the full length of the bridge.
 
-The spot drilling depths are for a sharp tip. With a flat tip, subtract half its diameter.
+The spot drilling depths are for a chamfer bit with a 0.1 mm tip. If yours is wider, go less deep by half the difference.
 
 ## Check
 
-Bolt the two plates together and to the rail block before you mount anything else.
+Bolt the two plates together and to the rail block before you mount anything else. Also check that the belt clamp screws tighten all the way. If they stop before the clamp is tight, the thread is too short.
 
 | From above | From the front |
 | :---: | :---: |
