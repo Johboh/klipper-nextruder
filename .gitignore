@@ -6,8 +6,8 @@ __pycache__/
 fp-info-cache
 ~*.lck
 
-# Generated JLCPCB manufacturing outputs (hardware/v1/export_fab.py)
-hardware/v1/fab/
+# Generated JLCPCB manufacturing outputs (hardware/*/export_fab.py)
+hardware/*/fab/
 
 # Local instructions for coding agents
 .agents/
