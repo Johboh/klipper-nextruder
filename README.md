@@ -36,9 +36,9 @@ If you build one, please open an issue and tell me how it went.
 
 ## Photos
 
-| First print (video) | Finished toolhead | Rear, wired up | Board in its holder | Milling the mount |
-| :---: | :---: | :---: | :---: | :---: |
-| [<img src="photos/sovol_zero_first_print_thumb.jpg" alt="Video of the first print" width="155">](photos/sovol_zero_first_print.mp4) | [<img src="photos/sovol_zero_05_complete_front.jpg" alt="Finished toolhead from the front" width="155">](photos/sovol_zero_05_complete_front.jpg) | [<img src="photos/pcb_03_installed_rear_powered.jpg" alt="Board wired and powered, seen from the rear" width="155">](photos/pcb_03_installed_rear_powered.jpg) | [<img src="photos/pcb_02_holder_mounted.jpg" alt="v1 board in the printed holder" width="155">](photos/pcb_02_holder_mounted.jpg) | [<img src="photos/cnc_01_op1_nested.jpg" alt="Aluminum plates on a Makera Z1" width="155">](photos/cnc_01_op1_nested.jpg) |
+| First print (video) | Finished toolhead | Rear, wired up | Board in its holder | Milling the mount | Desoldered accelerometer. very smol |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| [<img src="photos/sovol_zero_first_print_thumb.jpg" alt="Video of the first print" width="135">](photos/sovol_zero_first_print.mp4) | [<img src="photos/sovol_zero_05_complete_front.jpg" alt="Finished toolhead from the front" width="135">](photos/sovol_zero_05_complete_front.jpg) | [<img src="photos/pcb_03_installed_rear_powered.jpg" alt="Board wired and powered, seen from the rear" width="135">](photos/pcb_03_installed_rear_powered.jpg) | [<img src="photos/pcb_02_holder_mounted.jpg" alt="v1 board in the printed holder" width="135">](photos/pcb_02_holder_mounted.jpg) | [<img src="photos/cnc_01_op1_nested.jpg" alt="Aluminum plates on a Makera Z1" width="135">](photos/cnc_01_op1_nested.jpg) | [<img src="photos/pcb_04_desoldered_accelerometer.jpg" alt="Desoldered accelerometer. very smol" width="135">](photos/pcb_04_desoldered_accelerometer.jpg) |
 
 There are more in [photos/](photos/).
 
